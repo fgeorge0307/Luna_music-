@@ -141,6 +141,7 @@ class MainActivity : ComponentActivity() {
 
         WindowCompat.setDecorFitsSystemWindows(window, false)
         enableEdgeToEdge()
+        com.varun.obsidian.core.utils.DisplayRefreshRate.applyHighRefreshRate(this)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
@@ -222,6 +223,11 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         playbackController.playerUiVisible = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.varun.obsidian.core.utils.DisplayRefreshRate.applyHighRefreshRate(this)
     }
 
     override fun onStop() {

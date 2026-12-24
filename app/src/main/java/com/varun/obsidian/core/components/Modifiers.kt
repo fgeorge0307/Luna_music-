@@ -147,7 +147,9 @@ fun Modifier.obsidianGlassEffect(hazeState: HazeState?, shape: Shape, blurRadius
     var modifier = this.clip(shape)
 
     modifier = if (hazeState != null) {
-        modifier.backdropEffect(state = hazeState, style = style)
+        modifier.backdropEffect(state = hazeState, style = style) {
+            inputScale = dev.chrisbanes.haze.HazeInputScale.Fixed(0.25f)
+        }
     } else {
         modifier.background(GlassFallbackColor)
     }
@@ -179,7 +181,7 @@ fun Modifier.obsidianMinimalGlassEffect(
 
     modifier = if (hazeState != null) {
         modifier.backdropEffect(state = hazeState, style = style) {
-            inputScale = dev.chrisbanes.haze.HazeInputScale.Fixed(0.5f)
+            inputScale = dev.chrisbanes.haze.HazeInputScale.Fixed(0.25f)
             blurEnabled = blurEnabledProvider()
             canDrawArea = { blurEnabledProvider() }
         }
@@ -207,7 +209,9 @@ fun Modifier.lightObsidianGlassEffect(hazeState: HazeState?, shape: Shape, blurR
     var modifier = this.clip(shape)
 
     modifier = if (hazeState != null) {
-        modifier.backdropEffect(state = hazeState, style = style)
+        modifier.backdropEffect(state = hazeState, style = style) {
+            inputScale = dev.chrisbanes.haze.HazeInputScale.Fixed(0.25f)
+        }
     } else {
         modifier.background(Color.White.copy(alpha = 0.15f))
     }

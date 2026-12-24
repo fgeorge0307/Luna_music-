@@ -230,12 +230,12 @@ class NerdStatsAndResolverTest {
         assertEquals(44100, NerdStats.current.value?.sampleRateHz)
         NerdStats.clear()
 
-        assertEquals(0.12, com.varun.obsidian.ImageCacheBudget.memoryCachePercent(2048L, isLowRamDevice = false), 0.001)
-        assertEquals(0.22, com.varun.obsidian.ImageCacheBudget.memoryCachePercent(8192L, isLowRamDevice = false), 0.001)
+        assertEquals(0.08, com.varun.obsidian.ImageCacheBudget.memoryCachePercent(2048L, isLowRamDevice = false), 0.001)
+        assertEquals(0.14, com.varun.obsidian.ImageCacheBudget.memoryCachePercent(8192L, isLowRamDevice = false), 0.001)
         assertEquals(16L * 1024 * 1024, com.varun.obsidian.ImageCacheBudget.diskCacheBytes(0L, isLowRamDevice = false))
-        assertEquals(16 * 1024, com.varun.obsidian.ImageCacheBudget.artworkBitmapPoolKb(256L * 1024 * 1024).let { poolKb ->
-            assertTrue("256MB heap pool should cap <=28MB and >=8MB, got $poolKb", poolKb in 8 * 1024..28 * 1024)
-            16 * 1024
+        assertEquals(10 * 1024, com.varun.obsidian.ImageCacheBudget.artworkBitmapPoolKb(256L * 1024 * 1024).let { poolKb ->
+            assertTrue("256MB heap pool should cap <=14MB and >=6MB, got $poolKb", poolKb in 6 * 1024..14 * 1024)
+            10 * 1024
         })
         assertFalse(com.varun.obsidian.ImageCacheBudget.hasDownloadStorageHeadroom(50L * 1024 * 1024, 500L * 1024 * 1024))
         assertFalse(com.varun.obsidian.ImageCacheBudget.hasDownloadStorageHeadroom(140L * 1024 * 1024, 140L * 1024 * 1024, expectedFileBytes = 120L * 1024 * 1024))

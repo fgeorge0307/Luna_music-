@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.varun.obsidian.core.utils.ArtworkUtils
 import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
 import com.varun.obsidian.theme.SectionHeadingFontFamily
@@ -64,6 +66,7 @@ fun RadioScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val playbackState by viewModel.playbackController.playbackState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val activeMediaId = playbackState.nowPlaying.mediaId
     val isPlaying = playbackState.isPlaying
     val liveRadioTitle = playbackState.liveRadioTitle
@@ -201,7 +204,7 @@ fun RadioScreen(
                 }
             }
 
-            items(RadioRegion.entries, key = { it.id }) { region ->
+            items(RadioRegion.entries, key = { it.id }, contentType = { "region_tab" }) { region ->
                 val selected = !uiState.showFavoritesOnly && region == uiState.selectedRegion
                 Box(
                     modifier = Modifier
@@ -241,7 +244,7 @@ fun RadioScreen(
                         onClick = { viewModel.selectGenre(null) },
                     )
                 }
-                items(RadioGenre.entries, key = { "genre_${it.id}" }) { genre ->
+                items(RadioGenre.entries, key = { "genre_${it.id}" }, contentType = { "genre_chip" }) { genre ->
                     GenreChip(
                         label = genre.label,
                         selected = uiState.selectedGenre == genre,
@@ -264,7 +267,7 @@ fun RadioScreen(
                         onClick = { viewModel.selectCountry(null) },
                     )
                 }
-                items(uiState.availableCountries, key = { "country_$it" }) { country ->
+                items(uiState.availableCountries, key = { "country_$it" }, contentType = { "country_chip" }) { country ->
                     CountryChip(
                         label = country,
                         selected = uiState.selectedCountry.equals(country, ignoreCase = true),
@@ -341,11 +344,12 @@ fun RadioScreen(
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 120.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    items(uiState.stations, key = { it.id }) { station ->
+                    items(uiState.stations, key = { it.id }, contentType = { "radio_station" }) { station ->
                         val isCurrent = activeMediaId == station.mediaId
                         val isFavorite = station.streamUrl.lowercase(Locale.US) in uiState.favoriteStreamUrls
                         RadioStationRow(
                             station = station,
+                            context = context,
                             isCurrent = isCurrent,
                             isPlaying = isCurrent && isPlaying,
                             isFavorite = isFavorite,
@@ -425,6 +429,7 @@ private fun CountryChip(
 @Composable
 private fun RadioStationRow(
     station: RadioStation,
+    context: android.content.Context,
     isCurrent: Boolean,
     isPlaying: Boolean,
     isFavorite: Boolean,
@@ -466,7 +471,9 @@ private fun RadioStationRow(
             )
             if (!station.faviconUrl.isNullOrBlank()) {
                 AsyncImage(
-                    model = station.faviconUrl,
+                    model = androidx.compose.runtime.remember(station.faviconUrl) {
+                        ArtworkUtils.buildFastThumbnailModel(context, station.faviconUrl, 150)
+                    },
                     contentDescription = station.name,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,

@@ -31,9 +31,9 @@ internal object ImageCacheBudget {
     const val MIN_DOWNLOAD_FREE_BYTES = 128L * 1024 * 1024
 
     fun memoryCachePercent(totalSysMemMb: Long, isLowRamDevice: Boolean): Double = when {
-        isLowRamDevice || totalSysMemMb in 1L..3_072L -> 0.12
-        totalSysMemMb in 3_073L..4_096L -> 0.18
-        else -> 0.22
+        isLowRamDevice || totalSysMemMb in 1L..3_072L -> 0.08
+        totalSysMemMb in 3_073L..4_096L -> 0.11
+        else -> 0.14
     }
 
     fun diskCacheBytes(availStorageBytes: Long, isLowRamDevice: Boolean): Long {
@@ -43,8 +43,8 @@ internal object ImageCacheBudget {
     }
 
     fun artworkBitmapPoolKb(maxHeapBytes: Long): Int {
-        if (maxHeapBytes <= 0L) return 16 * 1024
-        return ((maxHeapBytes / 1024L) / 10L).coerceIn(8L * 1024L, 28L * 1024L).toInt()
+        if (maxHeapBytes <= 0L) return 10 * 1024
+        return ((maxHeapBytes / 1024L) / 24L).coerceIn(6L * 1024L, 14L * 1024L).toInt()
     }
 
     fun hasDownloadStorageHeadroom(
@@ -119,7 +119,8 @@ class ObsidianApplication : Application(), Configuration.Provider, ImageLoaderFa
                     .build()
             }
             .respectCacheHeaders(false) // Aggressively cache CDN artwork
-            .crossfade(150)
+            .crossfade(120)
+            .allowRgb565(true) // Halves decoded RAM/GPU texture memory for opaque album covers
             .allowHardware(!isLowRam)
             .build()
     }
@@ -142,7 +143,8 @@ class ObsidianApplication : Application(), Configuration.Provider, ImageLoaderFa
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+        if (level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
             level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
             level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
         ) {
@@ -153,6 +155,9 @@ class ObsidianApplication : Application(), Configuration.Provider, ImageLoaderFa
             }
             com.varun.obsidian.core.artwork.ArtworkContourExtractor.trimMemory(aggressive)
             com.varun.obsidian.features.widget.WidgetBitmapCache.trimMemory(aggressive)
+            if (aggressive || level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+                com.varun.obsidian.core.sources.ObsidianPoTokenBridge.releaseIdleWebView()
+            }
             runCatching { coil.Coil.imageLoader(this).memoryCache?.trimMemory(level) }
         }
     }
@@ -182,8 +187,10 @@ class ObsidianApplication : Application(), Configuration.Provider, ImageLoaderFa
             )
         }
         if (!inCrashLoopSafeMode) {
+            // Initialize lazily (no eager startup WebView) to avoid ~80MB Chromium RAM & main-thread jank.
             com.varun.obsidian.core.sources.ObsidianPoTokenBridge.init(
                 this,
+                warmDelayMs = -1L,
                 regionProvider = { userPreferencesManager.region },
             )
         }

@@ -139,6 +139,14 @@ object ObsidianPoTokenBridge : PoTokenProvider {
         }
     }
 
+    /** Tears down the offscreen Chromium WebView while preserving already-minted tokens in memory. */
+    fun releaseIdleWebView() {
+        if (activeSession == null) return
+        warmScope.launch {
+            resetSession()
+        }
+    }
+
     private suspend fun resetSession() {
         sessionLock.withLock {
             runCatching { activeSession?.close() }

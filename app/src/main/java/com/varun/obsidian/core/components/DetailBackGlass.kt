@@ -54,7 +54,7 @@ internal fun Modifier.detailBackGlass(backdrop: HazeState? = null): Modifier {
         supportsLiveDetailBlur() -> Modifier.hazeEffect(backdrop, liveStyle) {
             // This dedicated small surface does not depend on the app's broad effects shortcut.
             blurEnabled = true
-            inputScale = HazeInputScale.Fixed(0.65f)
+            inputScale = HazeInputScale.Fixed(0.33f)
             canDrawArea = { area -> area.key === DetailBackPageLayer }
         }
         else -> Modifier.detailBackdropPreview(backdrop)

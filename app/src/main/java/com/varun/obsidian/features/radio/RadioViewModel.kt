@@ -1,6 +1,5 @@
 package com.varun.obsidian.features.radio
 
-import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.varun.obsidian.core.playback.PlaybackController
@@ -16,7 +15,6 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
 
-@Immutable
 data class RadioUiState(
     val selectedRegion: RadioRegion = RadioRegion.UK_EU,
     val selectedGenre: RadioGenre? = null,

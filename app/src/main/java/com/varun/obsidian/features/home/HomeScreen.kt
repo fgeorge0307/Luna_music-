@@ -929,6 +929,22 @@ private fun ShelvesLazyColumn(
             key = { index ->
                 val shelf = displayShelves.getOrNull(index)
                 if (shelf != null) "${shelf.id}_${shelf.title}_$index" else "shelf_$index"
+            },
+            contentType = { index ->
+                val shelf = displayShelves.getOrNull(index)
+                when {
+                    shelf == null -> "empty"
+                    shelf.id == "shelf_user_playlists" -> "yt_library"
+                    shelf.id == "shelf_quick_picks" ||
+                        shelf.title.equals("Quick Picks", ignoreCase = true) ||
+                        index == 0 -> "quick_picks"
+                    shelf.title.contains("Featured", ignoreCase = true) ||
+                        shelf.title.contains("Mixed", ignoreCase = true) ||
+                        shelf.title.contains("Today's Hits", ignoreCase = true) ||
+                        shelf.title.contains("Charts", ignoreCase = true) ||
+                        shelf.title.contains("Trending", ignoreCase = true) -> "hero_shelf"
+                    else -> "standard_shelf"
+                }
             }
         ) { index ->
             val shelf = displayShelves.getOrNull(index) ?: return@items
@@ -1108,13 +1124,15 @@ private fun OfflineDownloadedPlaylistsRow(
     onPlaylistClick: (OfflineDownloadedPlaylist) -> Unit,
     onPlayClick: (OfflineDownloadedPlaylist) -> Unit
 ) {
+    val context = LocalContext.current
     LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(
             count = playlists.size,
-            key = { idx -> "offline_dl_${playlists[idx].id}" }
+            key = { idx -> "offline_dl_${playlists[idx].id}" },
+            contentType = { "offline_dl" }
         ) { idx ->
             val folder = playlists[idx]
             Column(
@@ -1132,7 +1150,9 @@ private fun OfflineDownloadedPlaylistsRow(
                 ) {
                     if (folder.coverUrl.isNotBlank()) {
                         AsyncImage(
-                            model = folder.coverUrl,
+                            model = remember(folder.coverUrl) {
+                                ArtworkUtils.buildFastThumbnailModel(context, folder.coverUrl, 300)
+                            },
                             contentDescription = folder.name,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
@@ -1275,16 +1295,18 @@ private fun RecentShelfSection(
             Spacer(modifier = Modifier.height(12.dp))
         }
 
+        val context = LocalContext.current
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             val columnWidth = minOf(maxWidth * 0.88f, 380.dp)
+            val columns = remember(shelf.tracks) { shelf.tracks.chunked(4) }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                val columns = shelf.tracks.chunked(4)
                 items(
                     count = columns.size,
-                    key = { columnIndex -> "${shelf.id}_col_${columnIndex}" }
+                    key = { columnIndex -> "${shelf.id}_col_${columnIndex}" },
+                    contentType = { "compact_col" }
                 ) { columnIndex ->
                     val columnTracks = columns.getOrNull(columnIndex) ?: return@items
                     Column(modifier = Modifier.width(columnWidth)) {
@@ -1293,6 +1315,7 @@ private fun RecentShelfSection(
                             val isLoading = (track.videoId == loadingTrackId) || (isCurrent && isBuffering)
                             CompactTrackRow(
                                 track = track,
+                                context = context,
                                 isCurrent = isCurrent,
                                 isLoading = isLoading,
                                 onClick = { onTrackClick(track, shelf.tracks) }
@@ -1310,13 +1333,14 @@ private fun RecentShelfSection(
 @Composable
 private fun CompactTrackRow(
     track: HomeTrack,
+    context: android.content.Context,
     isCurrent: Boolean,
     isLoading: Boolean,
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val pressAlpha by animateFloatAsState(
+    val pressAlpha = animateFloatAsState(
         targetValue = if (isPressed) 0.08f else 0f,
         animationSpec = tween(durationMillis = 120),
         label = "compact_track_press"
@@ -1326,7 +1350,10 @@ private fun CompactTrackRow(
             .fillMaxWidth()
             .pressableScale(pressedScale = 0.98f, hapticsEnabled = false)
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.White.copy(alpha = pressAlpha))
+            .drawBehind {
+                val a = pressAlpha.value
+                if (a > 0f) drawRect(Color.White.copy(alpha = a))
+            }
             .tapHapticClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -1342,7 +1369,6 @@ private fun CompactTrackRow(
                 .background(Color(0xFF1E212B)),
             contentAlignment = Alignment.Center
         ) {
-            val context = LocalContext.current
             if (track.thumbnailUrl.isNotBlank()) {
                 AsyncImage(
                     model = remember(track.thumbnailUrl) {
@@ -1475,7 +1501,8 @@ private fun HeroShelfSection(
                     key = { index ->
                         val track = shelf.tracks.getOrNull(index)
                         "${shelf.id}_hero_${track?.videoId ?: "track"}_$index"
-                    }
+                    },
+                    contentType = { "hero_card" }
                 ) { index ->
                     val track = shelf.tracks.getOrNull(index) ?: return@items
                     val isCurrent = track.videoId == currentlyPlayingId
@@ -1637,6 +1664,9 @@ private fun StandardShelfSection(
                 key = { index ->
                     val track = shelf.tracks.getOrNull(index)
                     "${shelf.id}_std_${track?.videoId ?: "track"}_$index"
+                },
+                contentType = { index ->
+                    if (shelf.tracks.getOrNull(index)?.type == "artist") "artist_card" else "std_card"
                 }
             ) { index ->
                 val track = shelf.tracks.getOrNull(index) ?: return@items
