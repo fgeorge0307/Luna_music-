@@ -376,7 +376,10 @@ import androidx.compose.runtime.LaunchedEffect
 
 import androidx.compose.runtime.collectAsState
 
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 
 import androidx.compose.runtime.getValue
 
@@ -5384,8 +5387,6 @@ fun SyncedLyricsView(
 
 ) {
 
-    val currentPosition by currentPositionFlow.collectAsStateWithLifecycle()
-
     val lyricsKey = remember(lyrics, displaySource) {
 
         if (lyrics.isEmpty()) "" else {
@@ -5409,23 +5410,42 @@ fun SyncedLyricsView(
 
 
 
-    LaunchedEffect(currentPosition, playbackState.playbackSpeed, playbackState.isPlaying, lyricsKey) {
+    var livePositionMs by remember(lyricsKey) { mutableLongStateOf(currentPositionFlow.value) }
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-        val raw = currentPosition.coerceAtLeast(0L)
+    // Collect the flow instead of reading it in composition so position ticks re-anchor without recomposing.
+    LaunchedEffect(currentPositionFlow, playbackState.playbackSpeed, playbackState.isPlaying, lyricsKey, maxSongMs, lifecycleOwner) {
 
-        if (maxSongMs == Long.MAX_VALUE || raw <= maxSongMs + 2000L) {
+        val speed = playbackState.playbackSpeed
+        val playing = playbackState.isPlaying
+        val reanchorMs = anchorClock.currentPosition()
+        anchorClock.reAnchor(reanchorMs, speed, playing)
+        if (!playing) livePositionMs = anchorClock.anchoredPositionMs
 
-            anchorClock.reAnchor(raw, playbackState.playbackSpeed, playbackState.isPlaying)
-
+        var firstEmission = true
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            currentPositionFlow.collect { raw ->
+                val pos = raw.coerceAtLeast(0L)
+                if (firstEmission && !playing) {
+                    // StateFlow replays its last (up to one 100ms tick stale) value on collect; never
+                    // snap the freshly extrapolated pause anchor backwards to that older tick.
+                    firstEmission = false
+                    val pausedPos = maxOf(pos, reanchorMs)
+                    anchorClock.reAnchor(pausedPos, speed, playing)
+                    livePositionMs = pausedPos
+                    return@collect
+                }
+                firstEmission = false
+                if (maxSongMs == Long.MAX_VALUE || pos <= maxSongMs + 2000L) {
+                    anchorClock.reAnchor(pos, speed, playing)
+                }
+                if (!playing) livePositionMs = pos
+            }
         }
 
     }
 
-
-
-    var livePositionMs by remember { mutableLongStateOf(currentPosition) }
-
-    LaunchedEffect(playbackState.isPlaying) {
+    LaunchedEffect(playbackState.isPlaying, anchorClock) {
 
         if (playbackState.isPlaying) {
 
@@ -5439,25 +5459,11 @@ fun SyncedLyricsView(
 
             }
 
-        } else {
-
-            livePositionMs = currentPosition
-
         }
 
     }
 
     var isSyncedProviderExpanded by remember { mutableStateOf(false) }
-
-    LaunchedEffect(currentPosition) {
-
-        if (!playbackState.isPlaying) {
-
-            livePositionMs = currentPosition
-
-        }
-
-    }
 
 
 

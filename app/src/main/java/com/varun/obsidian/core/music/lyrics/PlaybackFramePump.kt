@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 
 /**
@@ -49,14 +51,20 @@ fun rememberPlaybackPosition(
 
     val clock = remember { AnchorClock() }
 
+    // The collector coroutine is keyed only on the flow, so read latest speed/playing via snapshot state.
+    val currentSpeed by rememberUpdatedState(speed)
+    val currentIsPlaying by rememberUpdatedState(isPlaying)
+
     // Re-anchor on every authoritative emission from the player flow.
     LaunchedEffect(currentPositionFlow) {
         currentPositionFlow.collect { raw ->
             val pos = raw.coerceAtLeast(0L)
-            clock.reAnchor(pos, speed, isPlaying)
+            val authoritativeSpeed = currentSpeed
+            val authoritativePlaying = currentIsPlaying
+            clock.reAnchor(pos, authoritativeSpeed, authoritativePlaying)
             anchorPos.longValue = pos
-            anchorSpeed.floatValue = speed
-            anchorPlaying.value = isPlaying
+            anchorSpeed.floatValue = authoritativeSpeed
+            anchorPlaying.value = authoritativePlaying
         }
     }
 
