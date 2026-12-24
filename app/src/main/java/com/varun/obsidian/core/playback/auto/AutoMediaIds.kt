@@ -21,6 +21,9 @@ object AutoMediaIds {
     const val DOWNLOADS_ALL = "obsidian:downloads:all"
     const val LOCAL_FOLDERS = "obsidian:local:folders"
     const val LOCAL_FOLDER_PREFIX = "obsidian:local:folder:"
+    const val RADIO_ROOT = "obsidian:radio:root"
+    const val RADIO_SAVED = "obsidian:radio:saved"
+    const val RADIO_REGION_PREFIX = "obsidian:radio:region:"
 
     const val PLAY_HOME_PREFIX = "obsidian:play:home:"
     const val PLAY_PLAYLIST_PREFIX = "obsidian:play:playlist:"
@@ -28,12 +31,16 @@ object AutoMediaIds {
     const val PLAY_LOCAL_PREFIX = "obsidian:play:local:"
     const val PLAY_HISTORY_PREFIX = "obsidian:play:history:"
     const val PLAY_SEARCH_PREFIX = "obsidian:play:search:"
+    const val PLAY_RADIO_SAVED_PREFIX = "obsidian:play:radio:saved:"
+    const val PLAY_RADIO_REGION_PREFIX = "obsidian:play:radio:region:"
 
     fun homeShelf(shelfId: String): String = "$HOME_SHELF_PREFIX${encodeUrlSafeBase64(shelfId)}"
 
     fun playlist(playlistId: Long): String = "$PLAYLIST_PREFIX$playlistId"
 
     fun localFolder(folderPath: String): String = "$LOCAL_FOLDER_PREFIX${encodeUrlSafeBase64(folderPath)}"
+
+    fun radioRegion(regionId: String): String = "$RADIO_REGION_PREFIX$regionId"
 
     fun playHome(shelfId: String, videoId: String): String =
         "$PLAY_HOME_PREFIX${encodeUrlSafeBase64(shelfId)}:$videoId"
@@ -50,6 +57,12 @@ object AutoMediaIds {
 
     fun playSearch(videoId: String): String = "$PLAY_SEARCH_PREFIX$videoId"
 
+    fun playRadioSaved(streamUrl: String): String =
+        "$PLAY_RADIO_SAVED_PREFIX${encodeUrlSafeBase64(streamUrl)}"
+
+    fun playRadioRegion(regionId: String, streamUrl: String): String =
+        "$PLAY_RADIO_REGION_PREFIX$regionId:${encodeUrlSafeBase64(streamUrl)}"
+
     fun isAutoId(mediaId: String?): Boolean = mediaId?.startsWith("obsidian:") == true
 
     fun parse(mediaId: String?): ParsedAutoId {
@@ -63,6 +76,13 @@ object AutoMediaIds {
             mediaId == TAB_HISTORY -> ParsedAutoId.TabHistory
             mediaId == DOWNLOADS_ALL -> ParsedAutoId.DownloadsAll
             mediaId == LOCAL_FOLDERS -> ParsedAutoId.LocalFolders
+            mediaId == RADIO_ROOT -> ParsedAutoId.RadioRoot
+            mediaId == RADIO_SAVED -> ParsedAutoId.RadioSaved
+            mediaId.startsWith(RADIO_REGION_PREFIX) -> {
+                val regionId = mediaId.removePrefix(RADIO_REGION_PREFIX)
+                if (regionId.isBlank()) ParsedAutoId.Unknown(mediaId)
+                else ParsedAutoId.RadioRegionFolder(regionId)
+            }
             mediaId.startsWith(HOME_SHELF_PREFIX) -> {
                 val encoded = mediaId.removePrefix(HOME_SHELF_PREFIX)
                 val shelfId = decodeUrlSafeBase64(encoded)
@@ -124,6 +144,21 @@ object AutoMediaIds {
                 val videoId = mediaId.removePrefix(PLAY_SEARCH_PREFIX)
                 if (videoId.isBlank()) ParsedAutoId.Unknown(mediaId)
                 else ParsedAutoId.PlaySearch(videoId)
+            }
+            mediaId.startsWith(PLAY_RADIO_SAVED_PREFIX) -> {
+                val encoded = mediaId.removePrefix(PLAY_RADIO_SAVED_PREFIX)
+                val streamUrl = decodeUrlSafeBase64(encoded)
+                if (streamUrl.isNullOrEmpty()) ParsedAutoId.Unknown(mediaId)
+                else ParsedAutoId.PlayRadioSaved(streamUrl)
+            }
+            mediaId.startsWith(PLAY_RADIO_REGION_PREFIX) -> {
+                val rest = mediaId.removePrefix(PLAY_RADIO_REGION_PREFIX)
+                val sep = rest.indexOf(':')
+                if (sep <= 0 || sep == rest.lastIndex) return ParsedAutoId.Unknown(mediaId)
+                val regionId = rest.substring(0, sep)
+                val streamUrl = decodeUrlSafeBase64(rest.substring(sep + 1))
+                if (regionId.isBlank() || streamUrl.isNullOrEmpty()) ParsedAutoId.Unknown(mediaId)
+                else ParsedAutoId.PlayRadioRegion(regionId, streamUrl)
             }
             mediaId.startsWith("obsidian:") -> ParsedAutoId.Unknown(mediaId)
             else -> ParsedAutoId.RawTrack(mediaId)
@@ -213,6 +248,9 @@ sealed class ParsedAutoId {
     data object TabHistory : ParsedAutoId()
     data object DownloadsAll : ParsedAutoId()
     data object LocalFolders : ParsedAutoId()
+    data object RadioRoot : ParsedAutoId()
+    data object RadioSaved : ParsedAutoId()
+    data class RadioRegionFolder(val regionId: String) : ParsedAutoId()
     data class HomeShelf(val shelfId: String) : ParsedAutoId()
     data class Playlist(val playlistId: Long) : ParsedAutoId()
     data class LocalFolder(val folderPath: String) : ParsedAutoId()
@@ -223,6 +261,8 @@ sealed class ParsedAutoId {
     data class PlayLocal(val folderPath: String, val mediaId: String) : ParsedAutoId()
     data class PlayHistory(val videoId: String) : ParsedAutoId()
     data class PlaySearch(val videoId: String) : ParsedAutoId()
+    data class PlayRadioSaved(val streamUrl: String) : ParsedAutoId()
+    data class PlayRadioRegion(val regionId: String, val streamUrl: String) : ParsedAutoId()
     data class RawTrack(val rawId: String) : ParsedAutoId()
     data class Unknown(val rawId: String) : ParsedAutoId()
 }

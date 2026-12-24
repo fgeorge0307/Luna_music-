@@ -78,6 +78,25 @@ class AutoMediaIdsTest {
     }
 
     @Test
+    fun `world radio container and play IDs round trip with stream urls`() {
+        val streamUrl = "https://icecast.radiofrance.fr/fip-midfi.mp3?token=abc&v=1"
+        assertEquals(ParsedAutoId.RadioRoot, AutoMediaIds.parse(AutoMediaIds.RADIO_ROOT))
+        assertEquals(ParsedAutoId.RadioSaved, AutoMediaIds.parse(AutoMediaIds.RADIO_SAVED))
+        assertEquals(
+            ParsedAutoId.RadioRegionFolder("uk_eu"),
+            AutoMediaIds.parse(AutoMediaIds.radioRegion("uk_eu"))
+        )
+        assertEquals(
+            ParsedAutoId.PlayRadioSaved(streamUrl),
+            AutoMediaIds.parse(AutoMediaIds.playRadioSaved(streamUrl))
+        )
+        assertEquals(
+            ParsedAutoId.PlayRadioRegion("uk_eu", streamUrl),
+            AutoMediaIds.parse(AutoMediaIds.playRadioRegion("uk_eu", streamUrl))
+        )
+    }
+
+    @Test
     fun `raw track IDs and malformed IDs handled safely`() {
         assertEquals(ParsedAutoId.RawTrack("dQw4w9WgXcQ"), AutoMediaIds.parse("dQw4w9WgXcQ"))
         assertFalse(AutoMediaIds.isAutoId("dQw4w9WgXcQ"))

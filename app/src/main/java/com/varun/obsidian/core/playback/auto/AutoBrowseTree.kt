@@ -25,6 +25,9 @@ import com.varun.obsidian.core.music.SearchResult
 import com.varun.obsidian.core.utils.TrackNormalizer
 import com.varun.obsidian.features.home.data.local.HomeDao
 import com.varun.obsidian.features.home.data.local.model.HomeShelfWithTracks
+import com.varun.obsidian.features.radio.RadioBrowserRepository
+import com.varun.obsidian.features.radio.RadioRegion
+import com.varun.obsidian.features.radio.RadioStation
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -44,6 +47,9 @@ interface AutoLibraryDataSource {
     suspend fun hasLocalStoragePermission(): Boolean
     suspend fun getLocalFolders(): List<LocalFolderItem>
     suspend fun getSongsInLocalFolder(folderPath: String): List<SearchResult>
+    suspend fun getSavedRadioStations(): List<RadioStation> = emptyList()
+    suspend fun getRadioStationsForRegion(region: RadioRegion): List<RadioStation> =
+        RadioBrowserRepository.fallbackStationsFor(region)
 }
 
 @Singleton
@@ -53,6 +59,7 @@ class RoomAutoLibraryDataSource @Inject constructor(
     private val playlistDao: PlaylistDao,
     private val downloadDao: DownloadDao,
     private val historyDao: HistoryDao,
+    private val radioRepository: RadioBrowserRepository,
 ) : AutoLibraryDataSource {
     override suspend fun getHomeShelves(): List<HomeShelfWithTracks> =
         homeDao.getAllHomeShelvesOnce()
@@ -94,6 +101,12 @@ class RoomAutoLibraryDataSource @Inject constructor(
 
     override suspend fun getSongsInLocalFolder(folderPath: String): List<SearchResult> =
         LocalFolderScanner.getSongsInFolder(context, folderPath)
+
+    override suspend fun getSavedRadioStations(): List<RadioStation> =
+        radioRepository.favoritesFlow.value
+
+    override suspend fun getRadioStationsForRegion(region: RadioRegion): List<RadioStation> =
+        radioRepository.getStationsForRegion(region)
 }
 
 interface AutoArtworkUriResolver {
@@ -212,6 +225,9 @@ class AutoBrowseTree(
             ParsedAutoId.DownloadsAll -> buildDownloadedTracks()
             ParsedAutoId.LocalFolders -> buildLocalFolderContainers()
             is ParsedAutoId.LocalFolder -> buildLocalFolderTracks(parsed.folderPath)
+            ParsedAutoId.RadioRoot -> buildRadioRootChildren()
+            ParsedAutoId.RadioSaved -> buildSavedRadioItems()
+            is ParsedAutoId.RadioRegionFolder -> buildRadioRegionItems(parsed.regionId)
             else -> emptyList()
         }
 
@@ -228,6 +244,9 @@ class AutoBrowseTree(
             ParsedAutoId.TabHistory -> buildRootTabs().firstOrNull { it.mediaId == AutoMediaIds.TAB_HISTORY }
             ParsedAutoId.DownloadsAll -> buildDownloadsTabChildren().firstOrNull { it.mediaId == AutoMediaIds.DOWNLOADS_ALL }
             ParsedAutoId.LocalFolders -> buildDownloadsTabChildren().firstOrNull { it.mediaId == AutoMediaIds.LOCAL_FOLDERS }
+            ParsedAutoId.RadioRoot -> buildLibraryChildren().firstOrNull { it.mediaId == AutoMediaIds.RADIO_ROOT }
+            ParsedAutoId.RadioSaved -> buildRadioRootChildren().firstOrNull { it.mediaId == AutoMediaIds.RADIO_SAVED }
+            is ParsedAutoId.RadioRegionFolder -> buildRadioRootChildren().firstOrNull { it.mediaId == mediaId }
             is ParsedAutoId.HomeShelf -> {
                 dataSource.getHomeShelves()
                     .firstOrNull { it.shelf.id == parsed.shelfId }
@@ -274,6 +293,8 @@ class AutoBrowseTree(
             is ParsedAutoId.PlayDownload -> buildDownloadedTracks().firstOrNull { it.mediaId == mediaId }
             is ParsedAutoId.PlayLocal -> buildLocalFolderTracks(parsed.folderPath).firstOrNull { it.mediaId == mediaId }
             is ParsedAutoId.PlayHistory -> buildRecentItems().firstOrNull { it.mediaId == mediaId }
+            is ParsedAutoId.PlayRadioSaved -> buildSavedRadioItems().firstOrNull { it.mediaId == mediaId }
+            is ParsedAutoId.PlayRadioRegion -> buildRadioRegionItems(parsed.regionId).firstOrNull { it.mediaId == mediaId }
             is ParsedAutoId.RawTrack -> {
                 dataSource.getCompletedDownloads().firstOrNull { it.videoId == parsed.rawId }?.let { dl ->
                     playableTrack(
@@ -383,7 +404,16 @@ class AutoBrowseTree(
                     .thenByDescending { it.lastPlayedTimestamp }
                     .thenByDescending { it.id }
             )
-        return playlists.map { playlist ->
+        val radioEntry = browsableFolder(
+            mediaId = AutoMediaIds.RADIO_ROOT,
+            title = "World Radio",
+            subtitle = "Free live stations worldwide",
+            artworkUri = artworkResolver.folderIconUri(),
+            mediaType = MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS,
+            contentStyleBrowsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+            groupTitle = "World Radio",
+        )
+        return listOf(radioEntry) + playlists.map { playlist ->
             val rawArt = playlist.customCoverUri?.takeIf { it.isNotBlank() } ?: playlist.coverArtUrl
             val artUri = artworkResolver.trackArtworkUri(rawArt) ?: artworkResolver.folderIconUri()
             browsableFolder(
@@ -396,6 +426,66 @@ class AutoBrowseTree(
                 groupTitle = if (playlist.isLikedSongs) "Pinned" else "Playlists",
             )
         }
+    }
+
+    private suspend fun buildRadioRootChildren(): List<MediaItem> {
+        val savedCount = dataSource.getSavedRadioStations().size
+        val savedFolder = browsableFolder(
+            mediaId = AutoMediaIds.RADIO_SAVED,
+            title = "Saved Stations",
+            subtitle = if (savedCount == 1) "1 saved station" else "$savedCount saved stations",
+            artworkUri = artworkResolver.folderIconUri(),
+            mediaType = MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS,
+            contentStyleBrowsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+            groupTitle = "Favorites",
+        )
+        val regionFolders = RadioRegion.entries.map { region ->
+            browsableFolder(
+                mediaId = AutoMediaIds.radioRegion(region.id),
+                title = region.label,
+                subtitle = "Live stations",
+                artworkUri = artworkResolver.folderIconUri(),
+                mediaType = MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS,
+                contentStyleBrowsable = MediaConstants.EXTRAS_VALUE_CONTENT_STYLE_LIST_ITEM,
+                groupTitle = "Regions",
+            )
+        }
+        return listOf(savedFolder) + regionFolders
+    }
+
+    private suspend fun buildSavedRadioItems(): List<MediaItem> =
+        dataSource.getSavedRadioStations().map { station ->
+            playableRadioStation(
+                mediaId = AutoMediaIds.playRadioSaved(station.streamUrl),
+                station = station,
+            )
+        }
+
+    private suspend fun buildRadioRegionItems(regionId: String): List<MediaItem> {
+        val region = RadioRegion.entries.firstOrNull { it.id == regionId } ?: return emptyList()
+        return dataSource.getRadioStationsForRegion(region).map { station ->
+            playableRadioStation(
+                mediaId = AutoMediaIds.playRadioRegion(region.id, station.streamUrl),
+                station = station,
+            )
+        }
+    }
+
+    private fun playableRadioStation(mediaId: String, station: RadioStation): MediaItem {
+        val metadata = MediaMetadata.Builder()
+            .setTitle(station.name)
+            .setArtist(station.subtitle.ifBlank { "Live Online Radio" })
+            .setIsBrowsable(false)
+            .setIsPlayable(true)
+            .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
+            .apply {
+                artworkResolver.trackArtworkUri(station.faviconUrl)?.let { setArtworkUri(it) }
+            }
+            .build()
+        return MediaItem.Builder()
+            .setMediaId(mediaId)
+            .setMediaMetadata(metadata)
+            .build()
     }
 
     private suspend fun buildPlaylistTracks(playlistId: Long): List<MediaItem> {

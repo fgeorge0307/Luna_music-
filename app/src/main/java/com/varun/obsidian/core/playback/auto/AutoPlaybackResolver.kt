@@ -127,6 +127,22 @@ class AutoPlaybackResolver @Inject constructor(
             ParsedAutoId.TabHistory, ParsedAutoId.RecentRoot -> {
                 resolveHistoryQueue(null, downloadsById)
             }
+            is ParsedAutoId.PlayRadioSaved -> {
+                resolveRadioQueue(dataSource.getSavedRadioStations(), parsed.streamUrl, "radio_saved")
+            }
+            ParsedAutoId.RadioSaved -> {
+                resolveRadioQueue(dataSource.getSavedRadioStations(), null, "radio_saved")
+            }
+            is ParsedAutoId.PlayRadioRegion -> {
+                val region = com.varun.obsidian.features.radio.RadioRegion.entries.firstOrNull { it.id == parsed.regionId }
+                    ?: return null
+                resolveRadioQueue(dataSource.getRadioStationsForRegion(region), parsed.streamUrl, "radio_${region.id}")
+            }
+            is ParsedAutoId.RadioRegionFolder -> {
+                val region = com.varun.obsidian.features.radio.RadioRegion.entries.firstOrNull { it.id == parsed.regionId }
+                    ?: return null
+                resolveRadioQueue(dataSource.getRadioStationsForRegion(region), null, "radio_${region.id}")
+            }
             is ParsedAutoId.PlaySearch -> {
                 val cachedList = searchResultLookup?.invoke(parsed.videoId)
                 if (!cachedList.isNullOrEmpty()) {
@@ -142,10 +158,35 @@ class AutoPlaybackResolver @Inject constructor(
                 }
             }
             is ParsedAutoId.RawTrack -> {
-                resolveSingleTrackFallback(parsed.rawId, item, downloadsById, QueueSourceType.SINGLE_TRACK)
+                if (AudioStreamRepository.isRadioMediaId(parsed.rawId)) {
+                    val streamUri = AudioStreamRepository.toRadioStreamUri(parsed.rawId)
+                    val built = item.buildUpon()
+                        .setMediaId(parsed.rawId)
+                        .setUri(streamUri)
+                        .build()
+                        .withQueueEntryId()
+                    syncQueueManager(QueueSourceType.FOLDER, "radio_direct", listOf(built), 0)
+                    MediaItemsWithStartPosition(listOf(built), 0, C.TIME_UNSET)
+                } else {
+                    resolveSingleTrackFallback(parsed.rawId, item, downloadsById, QueueSourceType.SINGLE_TRACK)
+                }
             }
             else -> null
         }
+    }
+
+    private suspend fun resolveRadioQueue(
+        stations: List<com.varun.obsidian.features.radio.RadioStation>,
+        targetStreamUrl: String?,
+        sourceId: String,
+    ): MediaItemsWithStartPosition? {
+        if (stations.isEmpty()) return null
+        val built = stations.map { it.toMediaItem().withQueueEntryId() }
+        val startIdx = if (!targetStreamUrl.isNullOrBlank()) {
+            stations.indexOfFirst { it.streamUrl.equals(targetStreamUrl, ignoreCase = true) }.coerceAtLeast(0)
+        } else 0
+        syncQueueManager(QueueSourceType.FOLDER, sourceId, built, startIdx)
+        return MediaItemsWithStartPosition(built, startIdx, C.TIME_UNSET)
     }
 
     private suspend fun resolvePlaylistQueue(

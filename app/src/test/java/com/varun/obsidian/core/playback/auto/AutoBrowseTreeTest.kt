@@ -157,4 +157,40 @@ class AutoBrowseTreeTest {
         assertNotNull(items[0])
         assertEquals(AutoMediaIds.playHome("shelf1", "v1"), items[0].mediaId)
     }
+
+    @Test
+    fun `library exposes World Radio with saved stations and all five regions`() = runTest {
+        val savedStation = com.varun.obsidian.features.radio.RadioStation(
+            id = "fip",
+            name = "FIP",
+            streamUrl = "https://icecast.radiofrance.fr/fip-midfi.mp3",
+            country = "France",
+            countryCode = "FR",
+            tags = listOf("Jazz"),
+            faviconUrl = null,
+            bitrateKbps = 128,
+            codec = "MP3",
+            votes = 5000,
+        )
+        val ds = object : AutoLibraryDataSource by FakeDataSource() {
+            override suspend fun getSavedRadioStations() = listOf(savedStation)
+        }
+        val tree = AutoBrowseTree(ds, noOpArtworkResolver)
+
+        val libraryItems = tree.getChildrenItems(AutoMediaIds.TAB_LIBRARY, 0, 20)
+        assertTrue(libraryItems.any { it.mediaId == AutoMediaIds.RADIO_ROOT && it.mediaMetadata.isBrowsable == true })
+
+        val radioFolders = tree.getChildrenItems(AutoMediaIds.RADIO_ROOT, 0, 20)
+        assertEquals(6, radioFolders.size) // Saved + 5 regions
+        assertEquals(AutoMediaIds.RADIO_SAVED, radioFolders.first().mediaId)
+
+        val savedItems = tree.getChildrenItems(AutoMediaIds.RADIO_SAVED, 0, 20)
+        assertEquals(1, savedItems.size)
+        assertEquals(AutoMediaIds.playRadioSaved(savedStation.streamUrl), savedItems[0].mediaId)
+        assertTrue(savedItems[0].mediaMetadata.isPlayable == true)
+
+        val ukEuStations = tree.getChildrenItems(AutoMediaIds.radioRegion("uk_eu"), 0, 20)
+        assertTrue(ukEuStations.isNotEmpty())
+        assertTrue(ukEuStations.all { it.mediaMetadata.isPlayable == true })
+    }
 }
