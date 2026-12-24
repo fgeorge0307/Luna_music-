@@ -96,6 +96,7 @@ import com.varun.obsidian.core.components.elasticGridOverscrollItem
 import com.varun.obsidian.core.components.elasticListOverscrollItem
 import com.varun.obsidian.core.components.rememberElasticGridOverscroll
 import com.varun.obsidian.core.components.rememberElasticListOverscroll
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import com.varun.obsidian.core.music.SearchResult
 import com.varun.obsidian.core.utils.ArtworkUtils
@@ -136,7 +137,7 @@ private fun adaptedArtworkSaturation(source: Float, minimum: Float, maximum: Flo
 private fun darkAdapt(color: Color): Color {
     return color.withHsl(
         saturation = { adaptedArtworkSaturation(it, minimum = 0.18f, maximum = 0.55f) },
-        lightness = { 0.10f }
+        lightness = { if (ObsidianPalette.isDark) 0.10f else 0.94f }
     )
 }
 
@@ -146,17 +147,17 @@ private fun darkAdapt(color: Color): Color {
 private fun washAdapt(color: Color): Color {
     return color.withHsl(
         saturation = { adaptedArtworkSaturation(it, minimum = 0.16f, maximum = 0.50f) },
-        lightness = { it.coerceIn(0.14f, 0.22f) }
+        lightness = { if (ObsidianPalette.isDark) it.coerceIn(0.14f, 0.22f) else it.coerceIn(0.86f, 0.92f) }
     )
 }
 
 /**
- * Bright, vibrant accent color that is always clearly legible against dark surfaces.
+ * Bright, vibrant accent color that is always clearly legible against the page background.
  */
 private fun accentAdapt(color: Color): Color {
     return color.withHsl(
         saturation = { adaptedArtworkSaturation(it, minimum = 0.55f, maximum = 1f) },
-        lightness = { it.coerceIn(0.65f, 0.85f) }
+        lightness = { if (ObsidianPalette.isDark) it.coerceIn(0.65f, 0.85f) else it.coerceIn(0.32f, 0.48f) }
     )
 }
 
@@ -239,10 +240,10 @@ fun SharedArtistProfileContent(
     }
 
     val dynamicBg = remember(motionArt) {
-        motionArt?.let { darkAdapt(Color(it.background)) } ?: Color(0xFF000000)
+        motionArt?.let { darkAdapt(Color(it.background)) } ?: ObsidianPalette.ground
     }
     val dynamicAccent = remember(motionArt) {
-        motionArt?.let { accentAdapt(Color(it.accent)) } ?: Color.White
+        motionArt?.let { accentAdapt(Color(it.accent)) } ?: ObsidianPalette.ink
     }
     val playColor = remember(motionArt) {
         motionArt?.keyColor?.let { Color(it) } ?: Color.White
@@ -449,7 +450,7 @@ fun SharedArtistProfileContent(
                                     fontWeight = FontWeight.Black,
                                     letterSpacing = (-1.0).sp
                                 ),
-                                color = Color.White,
+                                color = ObsidianPalette.ink,
                                 textAlign = TextAlign.Center,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
@@ -476,7 +477,7 @@ fun SharedArtistProfileContent(
                                 modifier = Modifier
                                     .size(50.dp)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.16f), CircleShape)
+                                    .background(ObsidianPalette.ink.copy(alpha = 0.16f), CircleShape)
                                     .pressableScale(hapticsEnabled = false)
                                     .tapHapticClickable(
                                         interactionSource = remember { MutableInteractionSource() },
@@ -488,7 +489,7 @@ fun SharedArtistProfileContent(
                                 Icon(
                                     imageVector = Icons.Rounded.Shuffle,
                                     contentDescription = "Shuffle",
-                                    tint = Color.White,
+                                    tint = ObsidianPalette.ink,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -524,7 +525,7 @@ fun SharedArtistProfileContent(
                                     .clip(CircleShape)
                                     .background(
                                         if (isFavorite) Color(0xFFFFD700).copy(alpha = 0.20f)
-                                        else Color.White.copy(alpha = 0.16f),
+                                        else ObsidianPalette.ink.copy(alpha = 0.16f),
                                         CircleShape
                                     )
                                     .pressableScale(hapticsEnabled = false)
@@ -538,7 +539,7 @@ fun SharedArtistProfileContent(
                                 Icon(
                                     imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,
                                     contentDescription = "Favorite",
-                                    tint = if (isFavorite) Color(0xFFFFD700) else Color.White,
+                                    tint = if (isFavorite) Color(0xFFFFD700) else ObsidianPalette.ink,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -557,8 +558,8 @@ fun SharedArtistProfileContent(
                                     .fillMaxWidth()
                                     .padding(horizontal = 18.dp, vertical = 6.dp)
                                     .clip(RoundedCornerShape(22.dp))
-                                    .background(Color.White.copy(alpha = 0.08f))
-                                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                                    .background(ObsidianPalette.ink.copy(alpha = 0.08f))
+                                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
                                     .clickable { onTrackClick(latestRelease) }
                                     .padding(14.dp),
                                 verticalAlignment = Alignment.CenterVertically
@@ -572,7 +573,7 @@ fun SharedArtistProfileContent(
                                     modifier = Modifier
                                         .size(82.dp)
                                         .clip(RoundedCornerShape(14.dp))
-                                        .background(Color.White.copy(alpha = 0.08f))
+                                        .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                                 )
 
                                 Spacer(Modifier.width(14.dp))
@@ -591,7 +592,7 @@ fun SharedArtistProfileContent(
                                         text = latestRelease.title,
                                         style = MaterialTheme.typography.titleMedium,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color.White,
+                                        color = ObsidianPalette.ink,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -600,7 +601,7 @@ fun SharedArtistProfileContent(
                                         Text(
                                             text = latestRelease.uploader,
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.copy(alpha = 0.65f),
+                                            color = ObsidianPalette.ink.copy(alpha = 0.65f),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -613,14 +614,14 @@ fun SharedArtistProfileContent(
                                     modifier = Modifier
                                         .size(40.dp)
                                         .clip(CircleShape)
-                                        .background(Color.White.copy(alpha = 0.14f))
-                                        .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
+                                        .background(ObsidianPalette.ink.copy(alpha = 0.14f))
+                                        .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.18f), CircleShape),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.PlayArrow,
                                         contentDescription = "Play",
-                                        tint = Color.White,
+                                        tint = ObsidianPalette.ink,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -777,14 +778,14 @@ fun SharedArtistProfileContent(
                                             modifier = Modifier
                                                 .size(110.dp)
                                                 .clip(CircleShape)
-                                                .background(Color.White.copy(alpha = 0.08f))
+                                                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                                         )
                                         Spacer(Modifier.height(8.dp))
                                         Text(
                                             text = artist.title,
                                             style = MaterialTheme.typography.bodyMedium,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                             textAlign = TextAlign.Center
@@ -792,7 +793,7 @@ fun SharedArtistProfileContent(
                                         Text(
                                             text = "Artist",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.White.copy(alpha = 0.55f),
+                                            color = ObsidianPalette.ink.copy(alpha = 0.55f),
                                             textAlign = TextAlign.Center
                                         )
                                     }
@@ -906,11 +907,11 @@ fun SharedArtistProfileContent(
                 onDismissRequest = { showAllSection = null },
                 sheetState = showAllSheetState,
                 shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp),
-                containerColor = Color(0xFF121212),
-                contentColor = Color.White,
+                containerColor = ObsidianPalette.surface,
+                contentColor = ObsidianPalette.ink,
                 dragHandle = {
                     BottomSheetDefaults.DragHandle(
-                        color = Color.White.copy(alpha = 0.25f)
+                        color = ObsidianPalette.ink.copy(alpha = 0.25f)
                     )
                 }
             ) {
@@ -931,7 +932,7 @@ fun SharedArtistProfileContent(
                         Text(
                             text = "${activeShowAll.first} (${uniqueItems.size})",
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -940,14 +941,14 @@ fun SharedArtistProfileContent(
                             modifier = Modifier
                                 .size(32.dp)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.09f))
+                                .background(ObsidianPalette.ink.copy(alpha = 0.09f))
                                 .obsidianClickable { showAllSection = null },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = "Close",
-                                tint = Color.White.copy(alpha = 0.85f),
+                                tint = ObsidianPalette.ink.copy(alpha = 0.85f),
                                 modifier = Modifier.size(18.dp)
                             )
                         }
@@ -1051,7 +1052,7 @@ private fun SectionHeading(
                 fontFamily = SectionHeadingFontFamily,
                 fontWeight = FontWeight.Bold
             ),
-            color = Color.White
+            color = ObsidianPalette.ink
         )
         if (onShowAll != null) {
             Text(
@@ -1096,7 +1097,7 @@ private fun CompactSongRow(
                 modifier = Modifier
                     .fillMaxSize()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(ObsidianPalette.ink.copy(alpha = 0.08f))
             )
             if (isCurrent && isPlaying) {
                 SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -1109,7 +1110,7 @@ private fun CompactSongRow(
             Text(
                 text = song.title,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = if (isCurrent) accentColor else Color.White,
+                color = if (isCurrent) accentColor else ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1117,7 +1118,7 @@ private fun CompactSongRow(
                 Text(
                     text = song.uploader,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.6f),
+                    color = ObsidianPalette.ink.copy(alpha = 0.6f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1155,13 +1156,13 @@ private fun MediaShelfCard(
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
         )
         Spacer(Modifier.height(8.dp))
         Text(
             text = item.title,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -1169,7 +1170,7 @@ private fun MediaShelfCard(
             Text(
                 text = item.uploader,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.White.copy(alpha = 0.55f),
+                color = ObsidianPalette.ink.copy(alpha = 0.55f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1202,7 +1203,7 @@ private fun AboutArtistBlock(
                 fontFamily = SectionHeadingFontFamily,
                 fontWeight = FontWeight.Bold
             ),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             modifier = Modifier.padding(bottom = 8.dp)
         )
 
@@ -1210,7 +1211,7 @@ private fun AboutArtistBlock(
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.75f),
+                color = ObsidianPalette.ink.copy(alpha = 0.75f),
                 maxLines = if (expanded) Int.MAX_VALUE else 3,
                 overflow = TextOverflow.Ellipsis,
                 onTextLayout = { result ->
@@ -1294,21 +1295,21 @@ private fun FrostedStatChip(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.08f))
-            .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+            .background(ObsidianPalette.ink.copy(alpha = 0.08f))
+            .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), CircleShape)
             .padding(horizontal = 14.dp, vertical = 7.dp)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White.copy(alpha = 0.85f),
+            tint = ObsidianPalette.ink.copy(alpha = 0.85f),
             modifier = Modifier.size(16.dp)
         )
         Spacer(Modifier.width(8.dp))
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.90f),
+            color = ObsidianPalette.ink.copy(alpha = 0.90f),
             fontWeight = FontWeight.Medium
         )
     }

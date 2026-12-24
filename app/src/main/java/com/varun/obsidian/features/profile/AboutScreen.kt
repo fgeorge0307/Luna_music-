@@ -42,6 +42,7 @@ import com.varun.obsidian.core.data.local.UserAccountManager
 import com.varun.obsidian.core.utils.AppDiagnosticManager
 import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -79,8 +80,8 @@ fun AboutScreen(
                     .fillMaxWidth(0.82f)
                     .widthIn(max = 420.dp)
                     .clip(RoundedCornerShape(24.dp))
-                    .background(Color.Black)
-                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(24.dp))
+                    .background(ObsidianPalette.surface)
+                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.10f), RoundedCornerShape(24.dp))
                     .verticalScroll(rememberScrollState())
                     .padding(28.dp),
                 contentAlignment = Alignment.Center
@@ -99,7 +100,7 @@ fun AboutScreen(
                             )
                         } else {
                             CircularProgressIndicator(
-                                color = Color.White,
+                                color = ObsidianPalette.ink,
                                 strokeWidth = 3.dp,
                                 modifier = Modifier.size(40.dp)
                             )
@@ -111,7 +112,7 @@ fun AboutScreen(
                     Text(
                         text = logStatus,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         textAlign = TextAlign.Center
                     )
                 }
@@ -122,7 +123,7 @@ fun AboutScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(ObsidianPalette.ground)
             .animatedStatusBarsPadding()
             .landscapeSafeHorizontalPadding()
     ) {
@@ -143,7 +144,7 @@ fun AboutScreen(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.4.sp
                 ),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
 
             Spacer(modifier = Modifier.height(28.dp))
@@ -157,7 +158,7 @@ fun AboutScreen(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF141417)),
+                        .background(ObsidianPalette.surface),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -179,13 +180,13 @@ fun AboutScreen(
                             fontWeight = FontWeight.Bold,
                             fontSize = 22.sp
                         ),
-                        color = Color.White
+                        color = ObsidianPalette.ink
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = "Version $appVersionName · Build $appVersionCode",
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                        color = Color(0xFF8E95A5)
+                        color = ObsidianPalette.inkSecondary
                     )
                 }
             }
@@ -199,7 +200,7 @@ fun AboutScreen(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp
                 ),
-                color = Color(0xFF71717A)
+                color = ObsidianPalette.inkMuted
             )
 
             Spacer(modifier = Modifier.height(6.dp))
@@ -210,7 +211,7 @@ fun AboutScreen(
                 onClick = { uriHandler.openUri("https://github.com/fgeorge0307/Luna_music-") }
             )
 
-            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f))
 
             AboutActionRow(
                 icon = Icons.AutoMirrored.Rounded.Send,
@@ -218,7 +219,7 @@ fun AboutScreen(
                 onClick = { uriHandler.openUri("https://github.com/fgeorge0307/Luna_music-/issues") }
             )
 
-            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f))
 
             AboutActionRow(
                 icon = Icons.Rounded.Star,
@@ -226,7 +227,7 @@ fun AboutScreen(
                 onClick = { uriHandler.openUri("https://github.com/Varun7009/Obsidian-Music") }
             )
 
-            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f))
 
             AboutActionRow(
                 icon = Icons.Rounded.Download,
@@ -272,7 +273,7 @@ fun AboutScreen(
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                 contentDescription = "Back",
-                tint = Color.White,
+                tint = ObsidianPalette.ink,
                 modifier = Modifier.size(24.dp)
             )
         }
@@ -296,7 +297,7 @@ private fun AboutActionRow(
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color.White,
+            tint = ObsidianPalette.ink,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(14.dp))
@@ -306,13 +307,13 @@ private fun AboutActionRow(
                 fontWeight = FontWeight.Medium,
                 fontSize = 15.5.sp
             ),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             modifier = Modifier.weight(1f)
         )
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = Color(0xFF8E95A5),
+            tint = ObsidianPalette.inkSecondary,
             modifier = Modifier.size(20.dp)
         )
     }

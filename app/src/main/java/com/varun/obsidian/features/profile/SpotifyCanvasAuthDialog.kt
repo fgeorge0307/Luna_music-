@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.sp
 import com.varun.obsidian.core.components.ObsidianDialog
 import com.varun.obsidian.core.components.ObsidianSwitch
 import com.varun.obsidian.core.data.local.UserPreferencesManager
+import com.varun.obsidian.theme.ObsidianPalette
 
 @Composable
 fun SpotifyCanvasAuthDialog(
@@ -27,8 +28,8 @@ fun SpotifyCanvasAuthDialog(
 
     ObsidianDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.Black,
-        borderColor = Color.White.copy(alpha = 0.10f),
+        containerColor = ObsidianPalette.ground,
+        borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
         title = "Spotify Canvas Setup",
         confirmText = "Save",
         dismissText = "Cancel",
@@ -49,13 +50,13 @@ fun SpotifyCanvasAuthDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF141417))
+                        .background(ObsidianPalette.surface)
                         .padding(12.dp)
                 ) {
                     Text(
                         text = "1. Sign in at open.spotify.com in a web browser.\n2. Open Developer Tools, then Application > Cookies.\n3. Copy the value of the sp_dc cookie.\n4. Paste it into the box below.",
                         style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                        color = Color(0xFF8E95A5)
+                        color = ObsidianPalette.inkSecondary
                     )
                 }
 
@@ -65,15 +66,15 @@ fun SpotifyCanvasAuthDialog(
                 OutlinedTextField(
                     value = tokenInput,
                     onValueChange = { tokenInput = it },
-                    placeholder = { Text("Paste sp_dc cookie here", color = Color(0xFF6B7280)) },
-                    label = { Text("sp_dc token", color = Color(0xFF9CA3AF)) },
+                    placeholder = { Text("Paste sp_dc cookie here", color = ObsidianPalette.inkMuted) },
+                    label = { Text("sp_dc token", color = ObsidianPalette.inkSecondary) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White.copy(alpha = 0.5f),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
-                        cursorColor = Color.White
+                        focusedTextColor = ObsidianPalette.ink,
+                        unfocusedTextColor = ObsidianPalette.ink,
+                        focusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.5f),
+                        unfocusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.15f),
+                        cursorColor = ObsidianPalette.ink
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -85,7 +86,7 @@ fun SpotifyCanvasAuthDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF141417))
+                        .background(ObsidianPalette.surface)
                         .clickable { autoHideInput = !autoHideInput }
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -94,13 +95,13 @@ fun SpotifyCanvasAuthDialog(
                     Text(
                         text = "Auto-hide controls after 5 seconds",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
                     ObsidianSwitch(
                         checked = autoHideInput,
                         onCheckedChange = { autoHideInput = it },
-                        activeColor = Color.White
+                        activeColor = ObsidianPalette.ink
                     )
                 }
 

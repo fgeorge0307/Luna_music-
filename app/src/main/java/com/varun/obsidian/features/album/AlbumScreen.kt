@@ -34,6 +34,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +60,7 @@ import com.varun.obsidian.core.ui.LocalHazeState
 import com.varun.obsidian.core.ui.optimizedHazeEffect
 import com.varun.obsidian.core.utils.ArtworkUtils
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.features.category.FolderUiState
 import com.varun.obsidian.features.category.FolderViewModel
 import dev.chrisbanes.haze.HazeInputScale
@@ -77,12 +79,24 @@ internal val NUMBERED_ROW_DIVIDER_INSET = 56.dp
 
 data class AlbumArtworkPalette(
     val wash: Color,
-    val onBackground: Color = Color.White,
-    val onBackgroundVariant: Color = Color.White.copy(alpha = 0.70f),
-    val accent: Color = Color.White,
-    val divider: Color = Color.White.copy(alpha = 0.12f),
-    val elevated: Color = Color.White.copy(alpha = 0.08f),
+    val onBackground: Color = ObsidianPalette.ink,
+    val onBackgroundVariant: Color = ObsidianPalette.ink.copy(alpha = 0.70f),
+    val accent: Color = ObsidianPalette.ink,
+    val divider: Color = ObsidianPalette.ink.copy(alpha = 0.12f),
+    val elevated: Color = ObsidianPalette.ink.copy(alpha = 0.08f),
 )
+
+internal fun artworkPaletteFor(wash: Color): AlbumArtworkPalette {
+    val foreground = if (wash.luminance() > 0.45f) ObsidianPalette.ink else Color.White
+    return AlbumArtworkPalette(
+        wash = wash,
+        onBackground = foreground,
+        onBackgroundVariant = foreground.copy(alpha = 0.70f),
+        accent = foreground,
+        divider = foreground.copy(alpha = 0.10f),
+        elevated = foreground.copy(alpha = 0.08f)
+    )
+}
 
 @Composable
 fun AlbumScreen(
@@ -111,27 +125,18 @@ fun AlbumScreen(
         }
     }
 
-    var dominantColor by remember { mutableStateOf(Color(0xFF121212)) }
+    var dominantColor by remember { mutableStateOf(ObsidianPalette.surface) }
     val albumHazeState = remember { HazeState() }
 
     var searching by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
 
-    val palette = remember(dominantColor) {
-        AlbumArtworkPalette(
-            wash = dominantColor,
-            onBackground = Color.White,
-            onBackgroundVariant = Color.White.copy(alpha = 0.70f),
-            accent = Color.White,
-            divider = Color.White.copy(alpha = 0.10f),
-            elevated = Color.White.copy(alpha = 0.08f)
-        )
-    }
+    val palette = remember(dominantColor) { artworkPaletteFor(dominantColor) }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = palette.wash
+        containerColor = ObsidianPalette.ground
     ) { paddingValues ->
         CompositionLocalProvider(LocalHazeState provides albumHazeState) {
             Box(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
@@ -144,7 +149,7 @@ fun AlbumScreen(
                     is FolderUiState.Error -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(text = state.message, color = Color.Gray)
+                                Text(text = state.message, color = ObsidianPalette.inkMuted)
                                 Spacer(Modifier.height(16.dp))
                                 TextButton(onClick = {
                                     if (browseId.startsWith("MPRE") || browseId.startsWith("OLAK5uy_") || browseId.startsWith("VL") || browseId.startsWith("PL")) {
@@ -549,7 +554,7 @@ internal fun ReleaseHeader(
                         modifier = Modifier
                             .size(circleSize)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(palette.onBackground.copy(alpha = 0.14f))
                             .pressableScale(hapticsEnabled = false)
                             .tapHapticClickable(onClick = onShuffle),
                         contentAlignment = Alignment.Center
@@ -557,7 +562,7 @@ internal fun ReleaseHeader(
                         Icon(
                             imageVector = Icons.Rounded.Shuffle,
                             contentDescription = "Shuffle",
-                            tint = Color.White,
+                            tint = palette.onBackground,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -597,7 +602,7 @@ internal fun ReleaseHeader(
                         modifier = Modifier
                             .size(circleSize)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(palette.onBackground.copy(alpha = 0.14f))
                             .pressableScale(hapticsEnabled = false)
                             .tapHapticClickable(onClick = onSearch),
                         contentAlignment = Alignment.Center
@@ -605,7 +610,7 @@ internal fun ReleaseHeader(
                         Icon(
                             imageVector = if (searching) Icons.Rounded.Close else Icons.Rounded.Search,
                             contentDescription = "Search",
-                            tint = Color.White,
+                            tint = palette.onBackground,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -616,7 +621,7 @@ internal fun ReleaseHeader(
                             modifier = Modifier
                                 .size(circleSize)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.14f))
+                                .background(palette.onBackground.copy(alpha = 0.14f))
                                 .pressableScale(),
                             contentAlignment = Alignment.Center
                         ) {
@@ -645,7 +650,7 @@ internal fun DetailSearchField(
             .fillMaxWidth()
             .padding(horizontal = HEADER_GUTTER, vertical = 8.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color.White.copy(alpha = 0.12f))
+            .background(palette.onBackground.copy(alpha = 0.12f))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -655,7 +660,7 @@ internal fun DetailSearchField(
             value = query,
             onValueChange = onQueryChange,
             singleLine = true,
-            textStyle = MaterialTheme.typography.bodyLarge.copy(color = Color.White),
+            textStyle = MaterialTheme.typography.bodyLarge.copy(color = palette.onBackground),
             cursorBrush = SolidColor(palette.accent),
             modifier = Modifier.weight(1f),
             decorationBox = { innerTextField ->

@@ -44,6 +44,7 @@ import com.varun.obsidian.core.updater.UpdateManager
 import com.varun.obsidian.core.updater.UpdateState
 import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
@@ -103,7 +104,7 @@ fun CheckUpdateScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF000000))
+            .background(ObsidianPalette.ground)
             .animatedStatusBarsPadding()
     ) {
         // Top Navigation Bar with Back Chevron
@@ -143,8 +144,8 @@ fun CheckUpdateScreen(
                     .fillMaxWidth()
                     .aspectRatio(2f) // Exact 2:1 ratio matching the 1280x640 banner
                     .clip(RoundedCornerShape(20.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
-                    .background(Color(0xFF101116)),
+                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+                    .background(ObsidianPalette.surface),
                 contentAlignment = Alignment.Center
             ) {
                 if (bannerFile != null && bannerFile!!.exists()) {
@@ -187,7 +188,7 @@ fun CheckUpdateScreen(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.3).sp
                 ),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
 
             Spacer(modifier = Modifier.height(12.dp))
@@ -209,13 +210,13 @@ fun CheckUpdateScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 24.dp, top = 8.dp)
         ) {
             HorizontalDivider(
-                color = Color.White.copy(alpha = 0.12f),
+                color = ObsidianPalette.ink.copy(alpha = 0.12f),
                 thickness = 0.8.dp,
                 modifier = Modifier.padding(bottom = 14.dp)
             )
@@ -226,7 +227,7 @@ fun CheckUpdateScreen(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 ),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -286,7 +287,7 @@ fun CheckUpdateScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .animatedStatusBarsPadding()
                 .landscapeSafeHorizontalPadding()
                 .navigationBarsPadding()
@@ -336,8 +337,8 @@ fun CheckUpdateScreen(
                             .fillMaxWidth()
                             .aspectRatio(2f)
                             .clip(RoundedCornerShape(16.dp))
-                            .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
-                            .background(Color(0xFF101116)),
+                            .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                            .background(ObsidianPalette.surface),
                         contentAlignment = Alignment.Center
                     ) {
                         if (bannerFile != null && bannerFile!!.exists()) {
@@ -426,7 +427,7 @@ fun CheckUpdateScreen(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = (-0.3).sp
                         ),
-                        color = Color.White
+                        color = ObsidianPalette.ink
                     )
                     Spacer(modifier = Modifier.height(10.dp))
                     Column(
@@ -493,7 +494,7 @@ fun FormattedChangelog(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         ),
-                        color = Color.White
+                        color = ObsidianPalette.ink
                     )
                     Text(
                         text = item.title,
@@ -503,7 +504,7 @@ fun FormattedChangelog(
                             letterSpacing = (-0.2).sp,
                             lineHeight = 21.sp
                         ),
-                        color = Color.White
+                        color = ObsidianPalette.ink
                     )
                 }
 
@@ -516,7 +517,7 @@ fun FormattedChangelog(
                             fontWeight = FontWeight.Normal,
                             lineHeight = 20.sp
                         ),
-                        color = Color(0xFFD1D5DB),
+                        color = ObsidianPalette.inkSecondary,
                         modifier = Modifier.padding(start = 14.dp)
                     )
                 }
@@ -533,7 +534,7 @@ fun FormattedChangelog(
                 fontSize = 12.5.sp,
                 lineHeight = 18.sp
             ),
-            color = Color(0xFF8E95A5)
+            color = ObsidianPalette.inkSecondary
         )
     }
 }
@@ -549,17 +550,17 @@ private fun InfoBullet(label: String, value: String) {
         Text(
             text = "• ",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-            color = Color(0xFF8E95A5)
+            color = ObsidianPalette.inkSecondary
         )
         Text(
             text = "$label: ",
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.Normal),
-            color = Color(0xFF9E9EA7)
+            color = ObsidianPalette.inkMuted
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-            color = Color(0xFFE2E8F0)
+            color = ObsidianPalette.ink
         )
     }
 }
@@ -588,8 +589,8 @@ fun AdaptiveUpdateButton(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(26.dp))
-                        .background(Color(0xFF161820))
-                        .border(1.dp, Color.White.copy(alpha = 0.25f), RoundedCornerShape(26.dp))
+                        .background(ObsidianPalette.surface)
+                        .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.25f), RoundedCornerShape(26.dp))
                         .padding(horizontal = 20.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -602,13 +603,13 @@ fun AdaptiveUpdateButton(
                             text = "Downloading Update...",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                         Text(
                             text = "${(progress * 100).toInt()}%",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                     }
 
@@ -620,8 +621,8 @@ fun AdaptiveUpdateButton(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(CircleShape),
-                        color = Color.White,
-                        trackColor = Color.White.copy(alpha = 0.12f)
+                        color = ObsidianPalette.ink,
+                        trackColor = ObsidianPalette.ink.copy(alpha = 0.12f)
                     )
                 }
             }
@@ -693,21 +694,21 @@ fun AdaptiveUpdateButton(
                         .fillMaxWidth()
                         .height(52.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF161820))
-                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
+                        .background(ObsidianPalette.surface)
+                        .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.35f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Already on latest version",
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp
                         )
@@ -722,18 +723,18 @@ fun AdaptiveUpdateButton(
                         .fillMaxWidth()
                         .height(52.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF161820)),
+                        .background(ObsidianPalette.surface),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         SwirlingLoader(
                             modifier = Modifier.size(20.dp),
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Checking for updates...",
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             fontWeight = FontWeight.Medium,
                             fontSize = 15.sp
                         )

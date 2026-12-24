@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -37,7 +38,7 @@ fun SwipeToQueueContainer(
     onSwipeToQueue: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    surfaceColor: Color = Color(0xFF000000),
+    surfaceColor: Color = ObsidianPalette.ground,
     content: @Composable () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -108,12 +109,18 @@ fun SwipeToQueueContainer(
         // Reveal layer behind the card (when swiping past threshold, turns pure White with Black content)
         if (isSwiping) {
             val actionBgColor by animateColorAsState(
-                targetValue = if (isPastThreshold) Color.White else Color(0xFF1E1E1E),
+                targetValue = if (isPastThreshold) {
+                    ObsidianPalette.ink
+                } else if (ObsidianPalette.isDark) {
+                    Color(0xFF1E1E1E)
+                } else {
+                    ObsidianPalette.surfaceElevated
+                },
                 animationSpec = tween(durationMillis = 180),
                 label = "swipeActionBg"
             )
             val actionContentColor by animateColorAsState(
-                targetValue = if (isPastThreshold) Color.Black else Color.White.copy(alpha = 0.85f),
+                targetValue = if (isPastThreshold) ObsidianPalette.ground else ObsidianPalette.ink.copy(alpha = 0.85f),
                 animationSpec = tween(durationMillis = 180),
                 label = "swipeActionContent"
             )

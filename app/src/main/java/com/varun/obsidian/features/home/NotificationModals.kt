@@ -44,6 +44,7 @@ import com.varun.obsidian.core.components.MorphingDialogOverlay
 import com.varun.obsidian.core.components.obsidianClickable
 import com.varun.obsidian.core.notifications.Notification
 import com.varun.obsidian.core.notifications.NotificationManager
+import com.varun.obsidian.theme.ObsidianPalette
 import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -69,13 +70,13 @@ fun NotificationMorphingBox(
         onDismissRequest    = { isExpanded = false },
         collapsedPaddingTop = topPadding,
         collapsedPaddingEnd = endPadding,
-        panelColor          = Color(0xFF16161E).copy(alpha = 0.97f),
+        panelColor          = ObsidianPalette.surfaceElevated.copy(alpha = 0.97f),
         collapsedContent = {
             Box(
                 modifier = Modifier
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF18181B))
+                    .background(ObsidianPalette.surfaceElevated)
                     .obsidianClickable {
                         if (!isHistoryOpen && !isExpanded) {
                             isExpanded = true
@@ -91,7 +92,7 @@ fun NotificationMorphingBox(
                 Icon(
                     Icons.Rounded.Notifications,
                     contentDescription = "Notifications",
-                    tint               = Color.White,
+                    tint               = ObsidianPalette.ink,
                     modifier           = Modifier.size(24.dp)
                 )
                 if (hasUnread) {
@@ -129,20 +130,20 @@ fun NotificationMorphingBox(
                             fontWeight = FontWeight.Bold,
                             fontSize   = 20.sp
                         ),
-                        color = Color.White
+                        color = ObsidianPalette.ink
                     )
                     Box(
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                             .obsidianClickable { isExpanded = false },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Rounded.Close,
                             contentDescription = "Close",
-                            tint               = Color.White,
+                            tint               = ObsidianPalette.ink,
                             modifier           = Modifier.size(16.dp)
                         )
                     }
@@ -157,7 +158,7 @@ fun NotificationMorphingBox(
                             .height(200.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("No new notifications", color = Color.Gray)
+                        Text("No new notifications", color = ObsidianPalette.inkMuted)
                     }
                 } else {
                     LazyColumn(
@@ -185,13 +186,13 @@ private fun NotificationItem(notification: Notification) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.06f))
+            .background(ObsidianPalette.ink.copy(alpha = 0.06f))
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(
             text = notification.subject,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             fontSize = 14.sp
         )
         if (!notification.body.isNullOrBlank()) {
@@ -199,7 +200,7 @@ private fun NotificationItem(notification: Notification) {
             Text(
                 text = notification.body,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFFB4BCD0),
+                color = ObsidianPalette.inkSecondary,
                 fontSize = 12.5.sp
             )
         }
@@ -207,7 +208,7 @@ private fun NotificationItem(notification: Notification) {
         Text(
             text = formattedDate,
             style = MaterialTheme.typography.labelSmall,
-            color = Color(0xFF7B8499),
+            color = ObsidianPalette.inkMuted,
             fontSize = 11.sp
         )
     }

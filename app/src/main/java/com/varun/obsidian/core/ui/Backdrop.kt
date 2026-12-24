@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.round
 import com.varun.obsidian.features.player.fluid.canvas.StackBlur
+import com.varun.obsidian.theme.ObsidianPalette
 import dev.chrisbanes.haze.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -141,18 +142,23 @@ internal fun Modifier.backdropEffect(
 ): Modifier = composed {
     if (nativeBackdrop()) return@composed this.hazeEffect(state, style) {
         block?.invoke(this)
-        fallbackTint = HazeTint(Color(0xE61A1C24))
+        fallbackTint = HazeTint(
+            if (ObsidianPalette.isDark) Color(0xE61A1C24)
+            else ObsidianPalette.surfaceElevated.copy(alpha = 0.90f)
+        )
     }
     val backdrop = remember(state) { backdrops.getOrPut(state) { Backdrop() } }
     DisposableEffect(backdrop) {
         backdrop.readers++
         onDispose { backdrop.readers-- }
     }
+    val fallbackBase = if (ObsidianPalette.isDark) Color(0xF01A1C24) else ObsidianPalette.surfaceElevated.copy(alpha = 0.94f)
+    val fallbackOverlay = if (ObsidianPalette.isDark) Color(0x700F1117) else ObsidianPalette.ground.copy(alpha = 0.44f)
     var origin by remember { mutableStateOf(Offset.Unspecified) }
     onGloballyPositioned { origin = it.positionOnScreen() }
         .drawWithContent {
             clipRect {
-                drawRect(Color(0xF01A1C24))
+                drawRect(fallbackBase)
                 if (origin.isSpecified) {
                     for (frame in backdrop.previews) {
                         val image = frame.image ?: continue
@@ -160,7 +166,7 @@ internal fun Modifier.backdropEffect(
                         drawImage(image, dstOffset = (frame.origin - origin).round(), dstSize = frame.dimensions)
                     }
                 }
-                drawRect(Color(0x700F1117))
+                drawRect(fallbackOverlay)
             }
             drawContent()
         }

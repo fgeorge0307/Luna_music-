@@ -6,12 +6,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.varun.obsidian.features.category.FolderUiState
 import com.varun.obsidian.features.category.FolderViewModel
+import com.varun.obsidian.theme.ObsidianPalette
 
 @Composable
 fun ArtistScreen(
@@ -33,13 +33,13 @@ fun ArtistScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = Color(0xFF000000)
+        containerColor = ObsidianPalette.ground
     ) { paddingValues ->
         Box(
             modifier = Modifier
                 .padding(paddingValues)
                 .fillMaxSize()
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
         ) {
             when (val state = uiState) {
                 is FolderUiState.Loading -> {
@@ -49,7 +49,7 @@ fun ArtistScreen(
                 }
                 is FolderUiState.Error -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(text = state.message, color = Color.Gray)
+                        Text(text = state.message, color = ObsidianPalette.inkMuted)
                     }
                 }
                 is FolderUiState.Success -> {

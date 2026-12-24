@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlin.math.roundToInt
 
 /**
@@ -48,7 +49,7 @@ fun ObsidianDurationSlider(
     valueRange: ClosedFloatingPointRange<Float> = 5f..30f,
     modifier: Modifier = Modifier,
     activeColor: Color = MaterialTheme.colorScheme.primary,
-    inactiveColor: Color = Color(0xFF222530),
+    inactiveColor: Color = ObsidianPalette.surfaceHigh,
     thumbColor: Color = Color.White
 ) {
     val haptic = LocalHapticFeedback.current
@@ -112,19 +113,19 @@ fun ObsidianDurationSlider(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Overlap Duration",
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = ObsidianPalette.ink.copy(alpha = 0.85f),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium
                 )
             }
 
             val boxBorderColor by animateColorAsState(
-                targetValue = if (isDragging) activeColor.copy(alpha = 0.75f) else Color(0xFF262938),
+                targetValue = if (isDragging) activeColor.copy(alpha = 0.75f) else ObsidianPalette.surfaceHigh,
                 animationSpec = tween(200),
                 label = "box_border"
             )
             val boxBgColor by animateColorAsState(
-                targetValue = if (isDragging) activeColor.copy(alpha = 0.08f) else Color(0xFF13151E),
+                targetValue = if (isDragging) activeColor.copy(alpha = 0.08f) else ObsidianPalette.surface,
                 animationSpec = tween(200),
                 label = "box_bg"
             )
@@ -214,7 +215,7 @@ fun ObsidianDurationSlider(
                         // 2. Core Text: dissolves into fog and emerges into razor-sharp focus (Unbounded edge treatment)
                         Text(
                             text = "${targetNum}s",
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
@@ -353,17 +354,23 @@ fun ObsidianDurationSlider(
             presets.forEach { preset ->
                 val isSelected = value.roundToInt() == preset
                 val chipBg by animateColorAsState(
-                    targetValue = if (isSelected) activeColor.copy(alpha = 0.18f) else Color(0xFF13151E),
+                    targetValue = if (isSelected) activeColor.copy(alpha = 0.18f) else ObsidianPalette.surface,
                     animationSpec = tween(200),
                     label = "chip_bg"
                 )
                 val chipBorder by animateColorAsState(
-                    targetValue = if (isSelected) activeColor.copy(alpha = 0.7f) else Color(0xFF242735),
+                    targetValue = if (isSelected) activeColor.copy(alpha = 0.7f) else ObsidianPalette.surfaceHigh,
                     animationSpec = tween(200),
                     label = "chip_border"
                 )
                 val chipTextColor by animateColorAsState(
-                    targetValue = if (isSelected) Color.White else Color(0xFF7A8090),
+                    targetValue = if (isSelected) {
+                        ObsidianPalette.ink
+                    } else if (ObsidianPalette.isDark) {
+                        Color(0xFF7A8090)
+                    } else {
+                        ObsidianPalette.inkMuted
+                    },
                     animationSpec = tween(200),
                     label = "chip_text"
                 )

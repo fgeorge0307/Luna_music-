@@ -60,12 +60,13 @@ import com.varun.obsidian.core.components.pressableScale
 import com.varun.obsidian.core.components.tapHapticClickable
 import androidx.compose.ui.zIndex
 import com.varun.obsidian.core.components.rememberElasticListOverscroll
-import com.varun.obsidian.features.album.AlbumArtworkPalette
 import com.varun.obsidian.features.album.ReleaseHeader
 import com.varun.obsidian.features.album.PageBackground
+import com.varun.obsidian.features.album.artworkPaletteFor
 import com.varun.obsidian.features.album.DetailSearchField
 import com.varun.obsidian.features.album.SLEEVE_RATIO
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
+import com.varun.obsidian.theme.ObsidianPalette
 
 @Composable
 fun RemotePlaylistScreen(
@@ -85,13 +86,12 @@ fun RemotePlaylistScreen(
         viewModel.loadFolder(browseId, "playlist")
     }
 
-    var themeColor by remember { mutableStateOf(Color(0xFF000000)) }
     val playlistHazeState = remember { HazeState() }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = themeColor
+        containerColor = ObsidianPalette.ground
     ) { paddingValues ->
         CompositionLocalProvider(LocalHazeState provides playlistHazeState) {
             Box(
@@ -107,21 +107,12 @@ fun RemotePlaylistScreen(
                 }
                 is FolderUiState.Error -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(text = state.message, color = Color.Gray)
+                        Text(text = state.message, color = ObsidianPalette.inkMuted)
                     }
                 }
                 is FolderUiState.Success -> {
-                    var dominantColor by remember { mutableStateOf(Color(0xFF121212)) }
-                    val palette = remember(dominantColor) {
-                        AlbumArtworkPalette(
-                            wash = dominantColor,
-                            onBackground = Color.White,
-                            onBackgroundVariant = Color.White.copy(alpha = 0.70f),
-                            accent = Color.White,
-                            divider = Color.White.copy(alpha = 0.10f),
-                            elevated = Color.White.copy(alpha = 0.08f)
-                        )
-                    }
+                    var dominantColor by remember { mutableStateOf(ObsidianPalette.surface) }
+                    val palette = remember(dominantColor) { artworkPaletteFor(dominantColor) }
 
                     var searching by remember { mutableStateOf(false) }
                     var query by remember { mutableStateOf("") }
@@ -288,7 +279,7 @@ fun RemotePlaylistScreen(
                                             Text(
                                                 text = "Loading more tracks...",
                                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                                color = Color.White.copy(alpha = 0.7f)
+                                                color = palette.onBackground.copy(alpha = 0.7f)
                                             )
                                         }
                                     }

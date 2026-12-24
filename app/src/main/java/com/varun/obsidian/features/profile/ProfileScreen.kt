@@ -105,6 +105,7 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import com.varun.obsidian.R
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import com.varun.obsidian.core.data.local.UserAccountManager
 import com.varun.obsidian.features.auth.YouTubeLoginDialog
@@ -288,7 +289,7 @@ fun ProfileScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .backdropSource(state = localHazeState)
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .animatedStatusBarsPadding()
                 .landscapeSafeHorizontalPadding()
         ) {
@@ -308,7 +309,7 @@ fun ProfileScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = "Back",
-                            tint = Color.White
+                            tint = ObsidianPalette.ink
                         )
                     }
                 }
@@ -320,7 +321,7 @@ fun ProfileScreen(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp
                     ),
-                    color = Color.White
+                    color = ObsidianPalette.ink
                 )
             }
 
@@ -359,10 +360,10 @@ fun ProfileScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(Color.Black)
+                                    .background(ObsidianPalette.surface)
                                     .border(
                                         1.dp,
-                                        if (needsRelogin) Color(0xFFEF4444).copy(alpha = 0.55f) else Color.White.copy(alpha = 0.10f),
+                                        if (needsRelogin) Color(0xFFEF4444).copy(alpha = 0.55f) else ObsidianPalette.ink.copy(alpha = 0.10f),
                                         RoundedCornerShape(20.dp)
                                     )
                                     .clickable(enabled = needsRelogin) { showLoginDialog = true }
@@ -377,7 +378,7 @@ fun ProfileScreen(
                                         modifier = Modifier
                                             .size(50.dp)
                                             .clip(CircleShape)
-                                            .background(Color(0xFF2E313D)),
+                                            .background(ObsidianPalette.surfaceHigh),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (account?.avatarUrl?.isNotBlank() == true) {
@@ -392,7 +393,7 @@ fun ProfileScreen(
                                                 painter = painterResource(id = R.drawable.ic_profile_placeholder_white),
                                                 contentDescription = null,
                                                 contentScale = ContentScale.Fit,
-                                                colorFilter = ColorFilter.tint(Color.White),
+                                                colorFilter = ColorFilter.tint(ObsidianPalette.ink),
                                                 modifier = Modifier.size(24.dp)
                                             )
                                         }
@@ -408,7 +409,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 16.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -431,7 +432,7 @@ fun ProfileScreen(
                                                 style = MaterialTheme.typography.bodySmall.copy(
                                                     fontSize = 13.sp
                                                 ),
-                                                color = Color(0xFF9E9EA7),
+                                                color = ObsidianPalette.inkSecondary,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -460,8 +461,8 @@ fun ProfileScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(Color.Black)
-                                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(20.dp))
+                                    .background(ObsidianPalette.surface)
+                                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.10f), RoundedCornerShape(20.dp))
                                     .clickable { showLoginDialog = true }
                                     .padding(16.dp)
                             ) {
@@ -473,14 +474,14 @@ fun ProfileScreen(
                                         modifier = Modifier
                                             .size(48.dp)
                                             .clip(CircleShape)
-                                            .background(Color(0xFF2E313D)),
+                                            .background(ObsidianPalette.surfaceHigh),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Image(
                                             painter = painterResource(id = R.drawable.ic_profile_placeholder_white),
                                             contentDescription = null,
                                             contentScale = ContentScale.Fit,
-                                            colorFilter = ColorFilter.tint(Color.White),
+                                            colorFilter = ColorFilter.tint(ObsidianPalette.ink),
                                             modifier = Modifier.size(24.dp)
                                         )
                                     }
@@ -494,7 +495,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White
+                                            color = ObsidianPalette.ink
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
@@ -502,7 +503,7 @@ fun ProfileScreen(
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontSize = 12.sp
                                             ),
-                                            color = Color(0xFF9E9EA7)
+                                            color = ObsidianPalette.inkSecondary
                                         )
                                     }
 
@@ -512,7 +513,7 @@ fun ProfileScreen(
                                     Box(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(10.dp))
-                                            .background(Color.White.copy(alpha = 0.12f))
+                                            .background(ObsidianPalette.ink.copy(alpha = 0.12f))
                                             .pressableScale(0.95f, hapticsEnabled = false)
                                             .tapHapticClickable { showLoginDialog = true }
                                             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -522,7 +523,7 @@ fun ProfileScreen(
                                             text = "Sign In",
                                             fontSize = 12.5.sp,
                                             fontWeight = FontWeight.SemiBold,
-                                            color = Color.White
+                                            color = ObsidianPalette.ink
                                         )
                                     }
                                 }
@@ -552,7 +553,7 @@ fun ProfileScreen(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 1.sp
                                 ),
-                                color = Color.White,
+                                color = ObsidianPalette.ink,
                                 modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
                             )
 
@@ -570,8 +571,8 @@ fun ProfileScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(Color(0xFF22242B))
-                                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
+                                    .background(ObsidianPalette.surfaceHigh)
+                                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), RoundedCornerShape(20.dp))
                                     .pressableScale(0.97f, hapticsEnabled = false)
                                     .tapHapticClickable { onNavigateToCheckUpdate() }
                                     .padding(horizontal = 16.dp, vertical = 14.dp)
@@ -584,13 +585,13 @@ fun ProfileScreen(
                                         modifier = Modifier
                                             .size(46.dp)
                                             .clip(CircleShape)
-                                            .background(Color.White.copy(alpha = 0.1f)),
+                                            .background(ObsidianPalette.ink.copy(alpha = 0.1f)),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Icon(
                                             imageVector = Icons.Rounded.SystemUpdate,
                                             contentDescription = "Update Available",
-                                            tint = Color.White,
+                                            tint = ObsidianPalette.ink,
                                             modifier = Modifier.size(24.dp)
                                         )
                                     }
@@ -604,7 +605,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = 15.5.sp
                                             ),
-                                            color = Color.White
+                                            color = ObsidianPalette.ink
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
@@ -612,7 +613,7 @@ fun ProfileScreen(
                                             style = MaterialTheme.typography.bodySmall.copy(
                                                 fontSize = 12.5.sp
                                             ),
-                                            color = Color(0xFF9E9EA7),
+                                            color = ObsidianPalette.inkSecondary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -623,7 +624,7 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
                                         contentDescription = "Open Update",
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -645,13 +646,13 @@ fun ProfileScreen(
                             title = "Playback",
                             onClick = { activeSubPage = SettingsSubPage.PLAYBACK }
                         )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                        HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
                         SettingsCategoryRow(
                             title = "Audio Quality",
                             onClick = { activeSubPage = SettingsSubPage.AUDIO_QUALITY }
                         )
                         if (showMonochromeCard) {
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
                             val monochromeVerified = hasValidMonochromeSession && !monochromeSessionAlert
                             SettingsCategoryRow(
                                 title = "Native Lossless",
@@ -660,12 +661,12 @@ fun ProfileScreen(
                                 onClick = { activeSubPage = SettingsSubPage.NATIVE_LOSSLESS }
                             )
                         }
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                        HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
                         SettingsCategoryRow(
                             title = "Downloads",
                             onClick = { activeSubPage = SettingsSubPage.DOWNLOADS }
                         )
-                        HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                        HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
                         SettingsCategoryRow(
                             title = "Appearance",
                             onClick = { activeSubPage = SettingsSubPage.APPEARANCE }
@@ -683,7 +684,7 @@ fun ProfileScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color.Black)
+                                .background(ObsidianPalette.surface)
                         ) {
                             val automixEnabled by spotifyViewModel.userPreferencesManager.automixEnabledFlow.collectAsStateWithLifecycle()
                             val automixPerformance by spotifyViewModel.userPreferencesManager.automixPerformanceModeFlow.collectAsStateWithLifecycle()
@@ -707,7 +708,7 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.automixEnabled = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
@@ -735,7 +736,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
 
@@ -744,7 +745,7 @@ fun ProfileScreen(
                                             onCheckedChange = { isChecked ->
                                                 spotifyViewModel.userPreferencesManager.automixAnalysisEnabled = isChecked
                                             },
-                                            activeColor = Color.White
+                                            activeColor = ObsidianPalette.ink
                                         )
                                     }
 
@@ -754,7 +755,7 @@ fun ProfileScreen(
                                         exit = shrinkVertically() + fadeOut()
                                     ) {
                                         Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-                                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f))
                                             Spacer(modifier = Modifier.height(10.dp))
                                             Text(
                                                 text = "Fallback Transition Time",
@@ -762,7 +763,7 @@ fun ProfileScreen(
                                                     fontWeight = FontWeight.SemiBold,
                                                     fontSize = 15.sp
                                                 ),
-                                                color = Color.White
+                                                color = ObsidianPalette.ink
                                             )
                                             Spacer(modifier = Modifier.height(8.dp))
                                             ObsidianDurationSlider(
@@ -772,7 +773,7 @@ fun ProfileScreen(
                                                     spotifyViewModel.userPreferencesManager.automixTransitionTime = automixTransitionTime.toInt()
                                                 },
                                                 valueRange = 5f..30f,
-                                                activeColor = Color.White,
+                                                activeColor = ObsidianPalette.ink,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                         }
@@ -780,7 +781,7 @@ fun ProfileScreen(
                                 }
                             }
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // ── 2. AUTOMIX PERFORMANCE ──
                             SettingsRow(
@@ -794,20 +795,20 @@ fun ProfileScreen(
                                         Text(
                                             text = automixPerformance.label,
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color(0xFF8E95A5)
+                                            color = ObsidianPalette.inkSecondary
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // ── 3. SKIP SILENCE ──
                             SettingsRow(
@@ -822,12 +823,12 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.skipSilenceEnabled = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // ── 5. SPATIAL AUDIO ──
                             SettingsRow(
@@ -842,12 +843,12 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.spatialAudioEnabled = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // ── 6. OUTPUT PRECISION ──
                             SettingsRow(
@@ -859,20 +860,20 @@ fun ProfileScreen(
                                         Text(
                                             text = outputPcmMode.label,
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color(0xFF8E95A5)
+                                            color = ObsidianPalette.inkSecondary
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // ── 7. AUDIO PIPELINE ──
                             SettingsRow(
@@ -883,13 +884,13 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.ChevronRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // ── 8. EQUALIZER (JADOO DSP) ──
                             SettingsRow(
@@ -900,7 +901,7 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.ChevronRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -919,7 +920,7 @@ fun ProfileScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color.Black)
+                                .background(ObsidianPalette.surface)
                         ) {
                             // Row 1: Sources
                             SettingsRow(
@@ -930,13 +931,13 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.ChevronRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Row 2: On Wi-Fi
                             SettingsRow(
@@ -949,12 +950,12 @@ fun ProfileScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(6.dp))
-                                                    .background(Color(0xFF262833))
+                                                    .background(ObsidianPalette.surfaceHigh)
                                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                                             ) {
                                                 Text(
                                                     text = "In use",
-                                                    color = Color(0xFFD1D5DB),
+                                                    color = ObsidianPalette.inkSecondary,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Medium
                                                 )
@@ -963,21 +964,21 @@ fun ProfileScreen(
                                         }
                                         Text(
                                             text = wifiQuality.label,
-                                            color = Color(0xFF8E95A5),
+                                            color = ObsidianPalette.inkSecondary,
                                             fontSize = 14.sp
                                         )
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Row 3: On mobile data
                             SettingsRow(
@@ -990,12 +991,12 @@ fun ProfileScreen(
                                             Box(
                                                 modifier = Modifier
                                                     .clip(RoundedCornerShape(6.dp))
-                                                    .background(Color(0xFF262833))
+                                                    .background(ObsidianPalette.surfaceHigh)
                                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                                             ) {
                                                 Text(
                                                     text = "In use",
-                                                    color = Color(0xFFD1D5DB),
+                                                    color = ObsidianPalette.inkSecondary,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Medium
                                                 )
@@ -1004,21 +1005,21 @@ fun ProfileScreen(
                                         }
                                         Text(
                                             text = cellularQuality.label,
-                                            color = Color(0xFF8E95A5),
+                                            color = ObsidianPalette.inkSecondary,
                                             fontSize = 14.sp
                                         )
                                         Spacer(Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Row 4: Dolby Atmos
                             SettingsRow(
@@ -1037,12 +1038,12 @@ fun ProfileScreen(
                                             spotifyViewModel.playbackController.reloadCurrentQuality()
                                         },
                                         enabled = true,
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Row 5: Bit-Perfect
                             SettingsRow(
@@ -1059,7 +1060,7 @@ fun ProfileScreen(
                                             spotifyViewModel.userPreferencesManager.bitPerfectMode = checked
                                         },
                                         enabled = true,
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
@@ -1082,7 +1083,7 @@ fun ProfileScreen(
                                     .fillMaxWidth()
                                     .padding(horizontal = 20.dp)
                                     .clip(RoundedCornerShape(20.dp))
-                                    .background(Color.Black)
+                                    .background(ObsidianPalette.surface)
                             ) {
                                 SettingsRow(
                                     icon = Icons.Rounded.HighQuality,
@@ -1092,21 +1093,21 @@ fun ProfileScreen(
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
                                                 text = monochromeFocusQuality.codecSummary,
-                                                color = Color(0xFF8E95A5),
+                                                color = ObsidianPalette.inkSecondary,
                                                 fontSize = 13.sp
                                             )
                                             Spacer(Modifier.width(4.dp))
                                             Icon(
                                                 imageVector = Icons.Rounded.ChevronRight,
                                                 contentDescription = null,
-                                                tint = Color(0xFF8E95A5),
+                                                tint = ObsidianPalette.inkSecondary,
                                                 modifier = Modifier.size(20.dp)
                                             )
                                         }
                                     }
                                 )
 
-                                HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                                HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                                 val sessionOk = hasValidMonochromeSession && !monochromeSessionAlert
                                 SettingsRow(
@@ -1140,7 +1141,7 @@ fun ProfileScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color.Black)
+                                .background(ObsidianPalette.surface)
                         ) {
                             SettingsRow(
                                 icon = Icons.Rounded.Download,
@@ -1151,13 +1152,13 @@ fun ProfileScreen(
                                         Text(
                                             text = downloadQuality.label,
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = Color.White.copy(alpha = 0.7f)
+                                            color = ObsidianPalette.ink.copy(alpha = 0.7f)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -1165,7 +1166,7 @@ fun ProfileScreen(
                             )
 
                             HorizontalDivider(
-                                color = Color.White.copy(alpha = 0.08f),
+                                color = ObsidianPalette.ink.copy(alpha = 0.08f),
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
 
@@ -1192,14 +1193,14 @@ fun ProfileScreen(
                                             onCheckedChange = {
                                                 spotifyViewModel.userPreferencesManager.downloadWifiOnly = it
                                             },
-                                            activeColor = Color.White
+                                            activeColor = ObsidianPalette.ink
                                         )
                                     }
                                 }
                             )
 
                             HorizontalDivider(
-                                color = Color.White.copy(alpha = 0.08f),
+                                color = ObsidianPalette.ink.copy(alpha = 0.08f),
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
 
@@ -1214,13 +1215,13 @@ fun ProfileScreen(
                                         Text(
                                             text = if (downloadDirectoryUri != null) "Custom" else "Default",
                                             style = MaterialTheme.typography.bodyMedium,
-                                            color = Color.White.copy(alpha = 0.7f)
+                                            color = ObsidianPalette.ink.copy(alpha = 0.7f)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -1240,7 +1241,7 @@ fun ProfileScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color.Black)
+                                .background(ObsidianPalette.surface)
                         ) {
                             val showCanvas by spotifyViewModel.userPreferencesManager.showCanvasFlow.collectAsStateWithLifecycle()
                             val currentStyle by spotifyViewModel.userPreferencesManager.lyricsStyleFlow.collectAsStateWithLifecycle()
@@ -1263,7 +1264,7 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.showCanvas = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
@@ -1274,7 +1275,7 @@ fun ProfileScreen(
                                 exit = shrinkVertically() + fadeOut()
                             ) {
                                 Column {
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                    HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                     // Stream over cellular
                                     Row(
                                         modifier = Modifier
@@ -1289,7 +1290,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
                                         ObsidianSwitch(
@@ -1297,11 +1298,11 @@ fun ProfileScreen(
                                             onCheckedChange = { isChecked ->
                                                 spotifyViewModel.userPreferencesManager.canvasOverCellular = isChecked
                                             },
-                                            activeColor = Color.White
+                                            activeColor = ObsidianPalette.ink
                                         )
                                     }
 
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                    HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                     // Canvas in Lyrics
                                     Row(
                                         modifier = Modifier
@@ -1316,7 +1317,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
                                         ObsidianSwitch(
@@ -1324,11 +1325,11 @@ fun ProfileScreen(
                                             onCheckedChange = { isChecked ->
                                                 spotifyViewModel.userPreferencesManager.showCanvasInLyrics = isChecked
                                             },
-                                            activeColor = Color.White
+                                            activeColor = ObsidianPalette.ink
                                         )
                                     }
 
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                    HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                     // Set up Spotify Canvas
                                     Row(
                                         modifier = Modifier
@@ -1344,13 +1345,13 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = "Configure Spotify Canvas",
-                                            tint = Color.White.copy(alpha = 0.4f)
+                                            tint = ObsidianPalette.ink.copy(alpha = 0.4f)
                                         )
                                     }
 
@@ -1360,7 +1361,7 @@ fun ProfileScreen(
                                         exit = shrinkVertically() + fadeOut()
                                     ) {
                                         Column {
-                                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                             // Prioritize Spotify Canvas
                                             Row(
                                                 modifier = Modifier
@@ -1375,7 +1376,7 @@ fun ProfileScreen(
                                                         fontWeight = FontWeight.SemiBold,
                                                         fontSize = 15.sp
                                                     ),
-                                                    color = Color.White,
+                                                    color = ObsidianPalette.ink,
                                                     modifier = Modifier.weight(1f)
                                                 )
                                                 ObsidianSwitch(
@@ -1383,7 +1384,7 @@ fun ProfileScreen(
                                                     onCheckedChange = { isChecked ->
                                                         spotifyViewModel.userPreferencesManager.prioritizeSpotifyCanvas = isChecked
                                                     },
-                                                    activeColor = Color.White
+                                                    activeColor = ObsidianPalette.ink
                                                 )
                                             }
                                         }
@@ -1391,7 +1392,7 @@ fun ProfileScreen(
                                 }
                             }
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Reduced effects for low-RAM / older devices
                             SettingsRow(
@@ -1404,12 +1405,12 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.reducedEffects = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // 2. Synced Lyrics
                             SettingsRow(
@@ -1421,7 +1422,7 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.syncedLyrics = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
@@ -1432,7 +1433,7 @@ fun ProfileScreen(
                                 exit = shrinkVertically() + fadeOut()
                             ) {
                                 Column {
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                    HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                     // Blur unfocused lyrics
                                     Row(
                                         modifier = Modifier
@@ -1447,7 +1448,7 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
                                         ObsidianSwitch(
@@ -1455,11 +1456,11 @@ fun ProfileScreen(
                                             onCheckedChange = { isChecked ->
                                                 spotifyViewModel.userPreferencesManager.lyricsBlur = isChecked
                                             },
-                                            activeColor = Color.White
+                                            activeColor = ObsidianPalette.ink
                                         )
                                     }
 
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                    HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                     // Lyrics sources
                                     Row(
                                         modifier = Modifier
@@ -1475,17 +1476,17 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = "Configure Lyrics Sources",
-                                            tint = Color.White.copy(alpha = 0.4f)
+                                            tint = ObsidianPalette.ink.copy(alpha = 0.4f)
                                         )
                                     }
 
-                                    HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
+                                    HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(start = 72.dp, end = 20.dp))
                                     // Translation language
                                     Row(
                                         modifier = Modifier
@@ -1501,19 +1502,19 @@ fun ProfileScreen(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 15.sp
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = Modifier.weight(1f)
                                         )
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = "Configure Translation Language",
-                                            tint = Color.White.copy(alpha = 0.4f)
+                                            tint = ObsidianPalette.ink.copy(alpha = 0.4f)
                                         )
                                     }
                                 }
                             }
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Lyrics Style
                             SettingsRow(
@@ -1525,20 +1526,20 @@ fun ProfileScreen(
                                         Text(
                                             text = currentStyle,
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color(0xFF8E95A5)
+                                            color = ObsidianPalette.inkSecondary
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Linear Progress Bar
                             SettingsRow(
@@ -1551,12 +1552,12 @@ fun ProfileScreen(
                                             val newStyle = if (isChecked) "Linear" else "Wave"
                                             spotifyViewModel.userPreferencesManager.progressBarStyle = newStyle
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Live Background
                             SettingsRow(
@@ -1568,12 +1569,12 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.liveBackgroundEnabled = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Immersive Player Mode
                             SettingsRow(
@@ -1585,12 +1586,12 @@ fun ProfileScreen(
                                         onCheckedChange = { isChecked ->
                                             spotifyViewModel.userPreferencesManager.immersiveModeEnabled = isChecked
                                         },
-                                        activeColor = Color.White
+                                        activeColor = ObsidianPalette.ink
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             // Music Change Transition
                             SettingsRow(
@@ -1602,13 +1603,13 @@ fun ProfileScreen(
                                         Text(
                                             text = trackTransitionStyle.shortLabel,
                                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color(0xFF8E95A5)
+                                            color = ObsidianPalette.inkSecondary
                                         )
                                         Spacer(modifier = Modifier.width(4.dp))
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
@@ -1630,7 +1631,7 @@ fun ProfileScreen(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.sp
                             ),
-                            color = Color.Gray,
+                            color = ObsidianPalette.inkMuted,
                             modifier = Modifier.padding(start = 32.dp, end = 20.dp, bottom = 8.dp)
                         )
                         Column(
@@ -1638,7 +1639,7 @@ fun ProfileScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color.Black)
+                                .background(ObsidianPalette.surface)
                         ) {
                             SettingsRow(
                                 icon = Icons.Rounded.FileDownload,
@@ -1649,13 +1650,13 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.ChevronRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
                             )
 
-                            HorizontalDivider(color = Color.White.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
+                            HorizontalDivider(color = ObsidianPalette.ink.copy(alpha = 0.06f), modifier = Modifier.padding(horizontal = 20.dp))
 
                             SettingsRow(
                                 icon = Icons.Rounded.FileUpload,
@@ -1666,7 +1667,7 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.ChevronRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -1685,7 +1686,7 @@ fun ProfileScreen(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.sp
                             ),
-                            color = Color.Gray,
+                            color = ObsidianPalette.inkMuted,
                             modifier = Modifier.padding(start = 32.dp, end = 20.dp, bottom = 8.dp)
                         )
                         Column(
@@ -1693,7 +1694,7 @@ fun ProfileScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 20.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .background(Color.Black)
+                                .background(ObsidianPalette.surface)
                         ) {
                             SettingsRow(
                                 icon = Icons.Rounded.SystemUpdate,
@@ -1711,14 +1712,14 @@ fun ProfileScreen(
                                                 modifier = Modifier
                                                     .size(8.dp)
                                                     .clip(CircleShape)
-                                                    .background(Color.White)
+                                                    .background(ObsidianPalette.ink)
                                             )
                                             Spacer(modifier = Modifier.width(8.dp))
                                         }
                                         Icon(
                                             imageVector = Icons.Rounded.ChevronRight,
                                             contentDescription = null,
-                                            tint = Color(0xFF8E95A5),
+                                            tint = ObsidianPalette.inkSecondary,
                                             modifier = Modifier.size(20.dp)
                                         )
                                     }
@@ -1726,7 +1727,7 @@ fun ProfileScreen(
                             )
 
                             HorizontalDivider(
-                                color = Color(0xFF1E2028),
+                                color = ObsidianPalette.ink.copy(alpha = 0.06f),
                                 thickness = 0.75.dp,
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
@@ -1740,7 +1741,7 @@ fun ProfileScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.ChevronRight,
                                         contentDescription = null,
-                                        tint = Color(0xFF8E95A5),
+                                        tint = ObsidianPalette.inkSecondary,
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -1761,8 +1762,8 @@ fun ProfileScreen(
                 onDismissRequest = { showMonochromeFocusDialog = false },
                 useDialogWindow = true,
                 hazeState = null,
-                containerColor = Color.Black,
-                borderColor = Color.White.copy(alpha = 0.10f),
+                containerColor = ObsidianPalette.surfaceElevated,
+                borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
                 title = "Native Lossless Quality",
                 showButtons = false,
                 scrollableContent = true
@@ -1773,7 +1774,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                            .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                             .clickable {
                                 spotifyViewModel.userPreferencesManager.monochromeFocusQuality = tier
                                 spotifyViewModel.playbackController.reloadCurrentQuality()
@@ -1785,14 +1786,14 @@ fun ProfileScreen(
                         Text(
                             text = tier.label,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             modifier = Modifier.weight(1f)
                         )
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -1831,8 +1832,8 @@ fun ProfileScreen(
                 },
                 useDialogWindow = true,
                 hazeState = null,
-                containerColor = Color.Black,
-                borderColor = Color.White.copy(alpha = 0.10f),
+                containerColor = ObsidianPalette.surfaceElevated,
+                borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
                 title = "Verify Native Lossless",
                 showButtons = false
             ) {
@@ -2011,7 +2012,7 @@ fun ProfileScreen(
                         if (monochromeChallengeError != null && !monochromeChallengeBusy) {
                             Text(
                                 text = "Retry",
-                                color = Color.White,
+                                color = ObsidianPalette.ink,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
@@ -2027,7 +2028,7 @@ fun ProfileScreen(
                         }
                         Text(
                             text = "Cancel",
-                            color = Color(0xFF8E95A5),
+                            color = ObsidianPalette.inkSecondary,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             modifier = Modifier
@@ -2077,8 +2078,8 @@ fun ProfileScreen(
                 onDismissRequest = { showLyricsStyleDialog = false },
                 useDialogWindow = true,
                 hazeState = null,
-                containerColor = Color.Black,
-                borderColor = Color.White.copy(alpha = 0.10f),
+                containerColor = ObsidianPalette.surfaceElevated,
+                borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
                 title = "Lyrics Style",
                 showButtons = false,
                 scrollableContent = true
@@ -2097,7 +2098,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                            .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                             .clickable {
                                 spotifyViewModel.userPreferencesManager.lyricsStyle = styleName
                                 showLyricsStyleDialog = false
@@ -2107,7 +2108,7 @@ fun ProfileScreen(
                     ) {
                         Text(
                             text = styleName,
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             fontSize = 16.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier.weight(1f)
@@ -2116,7 +2117,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = "Selected",
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -2132,8 +2133,8 @@ fun ProfileScreen(
                 onDismissRequest = { showTrackTransitionDialog = false },
                 useDialogWindow = true,
                 hazeState = null,
-                containerColor = Color.Black,
-                borderColor = Color.White.copy(alpha = 0.10f),
+                containerColor = ObsidianPalette.surfaceElevated,
+                borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
                 title = "Music Change Transition",
                 showButtons = false,
                 scrollableContent = true
@@ -2145,7 +2146,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                            .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                             .clickable {
                                 spotifyViewModel.userPreferencesManager.trackTransitionStyle = style
                                 showTrackTransitionDialog = false
@@ -2155,7 +2156,7 @@ fun ProfileScreen(
                     ) {
                         Text(
                             text = style.label,
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             fontSize = 16.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             modifier = Modifier.weight(1f)
@@ -2164,7 +2165,7 @@ fun ProfileScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = "Selected",
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -2180,8 +2181,8 @@ fun ProfileScreen(
             onDismissRequest = { showDownloadQualityDialog = false },
             useDialogWindow = true,
             hazeState = null,
-            containerColor = Color.Black,
-            borderColor = Color.White.copy(alpha = 0.10f),
+            containerColor = ObsidianPalette.surfaceElevated,
+            borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
             title = "Download Quality",
             showButtons = false,
             scrollableContent = true
@@ -2193,7 +2194,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                        .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                         .clickable {
                             spotifyViewModel.userPreferencesManager.downloadQuality = quality
                             if (quality == DownloadQuality.MONOCHROME_LOSSLESS) verifyNativeLosslessIfNeeded()
@@ -2204,7 +2205,7 @@ fun ProfileScreen(
                 ) {
                     Text(
                         text = quality.label,
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         fontSize = 16.sp,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.weight(1f)
@@ -2214,7 +2215,7 @@ fun ProfileScreen(
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = "Selected",
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -2232,8 +2233,8 @@ fun ProfileScreen(
             showButtons = false,
             useDialogWindow = true,
             hazeState = null,
-            containerColor = Color.Black,
-            borderColor = Color.White.copy(alpha = 0.10f),
+            containerColor = ObsidianPalette.surfaceElevated,
+            borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
             scrollableContent = true
         ) {
             val currentMode by spotifyViewModel.userPreferencesManager.automixPerformanceModeFlow.collectAsStateWithLifecycle()
@@ -2243,7 +2244,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                        .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                         .clickable {
                             spotifyViewModel.userPreferencesManager.automixPerformanceMode = mode
                             showAutomixPerformanceDialog = false
@@ -2254,14 +2255,14 @@ fun ProfileScreen(
                     Text(
                         text = mode.label,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         modifier = Modifier.weight(1f)
                     )
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -2277,8 +2278,8 @@ fun ProfileScreen(
             showButtons = false,
             useDialogWindow = true,
             hazeState = null,
-            containerColor = Color.Black,
-            borderColor = Color.White.copy(alpha = 0.10f),
+            containerColor = ObsidianPalette.surfaceElevated,
+            borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
             scrollableContent = true
         ) {
             val currentMode by spotifyViewModel.userPreferencesManager.outputPcmModeFlow.collectAsStateWithLifecycle()
@@ -2288,7 +2289,7 @@ fun ProfileScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                        .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                         .clickable {
                             spotifyViewModel.userPreferencesManager.outputPcmMode = mode
                             showOutputPrecisionDialog = false
@@ -2299,14 +2300,14 @@ fun ProfileScreen(
                     Text(
                         text = mode.label,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         modifier = Modifier.weight(1f)
                     )
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Rounded.Check,
                             contentDescription = null,
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -2322,8 +2323,8 @@ fun ProfileScreen(
                 onDismissRequest = { pickingQualityTarget = null },
                 useDialogWindow = true,
                 hazeState = null,
-                containerColor = Color.Black,
-                borderColor = Color.White.copy(alpha = 0.10f),
+                containerColor = ObsidianPalette.surfaceElevated,
+                borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
                 title = "Audio Quality",
                 showButtons = false,
                 scrollableContent = true
@@ -2334,7 +2335,7 @@ fun ProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                            .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                             .clickable {
                                 if (target == QualityTarget.WIFI) {
                                     spotifyViewModel.userPreferencesManager.audioQualityWifi = quality
@@ -2353,14 +2354,14 @@ fun ProfileScreen(
                         Text(
                             text = quality.label,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             modifier = Modifier.weight(1f)
                         )
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -2381,8 +2382,8 @@ fun ProfileScreen(
                         .fillMaxWidth(0.85f)
                         .widthIn(max = 460.dp)
                         .clip(RoundedCornerShape(28.dp))
-                        .background(Color.Black)
-                        .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(28.dp))
+                        .background(ObsidianPalette.surface)
+                        .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.10f), RoundedCornerShape(28.dp))
                         .padding(24.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -2398,7 +2399,7 @@ fun ProfileScreen(
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                         Spacer(modifier = Modifier.height(24.dp))
                         Row(
@@ -2410,8 +2411,8 @@ fun ProfileScreen(
                                 modifier = Modifier.weight(1f).height(46.dp),
                                 shape = RoundedCornerShape(14.dp),
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF222226),
-                                    contentColor = Color.White
+                                    containerColor = ObsidianPalette.surfaceHigh,
+                                    contentColor = ObsidianPalette.ink
                                 )
                             ) {
                                 Text("Cancel", fontWeight = FontWeight.SemiBold)
@@ -2510,7 +2511,7 @@ fun IntegrationsCard(
             .fillMaxWidth()
             .padding(horizontal = 20.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color(0xFF161820).copy(alpha = 0.85f))
+            .background(ObsidianPalette.surface.copy(alpha = 0.85f))
             .padding(20.dp)
     ) {
         // Header with Clean Title & Subtitle
@@ -2524,13 +2525,13 @@ fun IntegrationsCard(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.12f)),
+                        .background(ObsidianPalette.ink.copy(alpha = 0.12f)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.CloudDownload,
                         contentDescription = null,
-                        tint = Color.White,
+                        tint = ObsidianPalette.ink,
                         modifier = Modifier.size(17.dp)
                     )
                 }
@@ -2538,13 +2539,13 @@ fun IntegrationsCard(
                 Column {
                     Text(
                         text = "Quick Import",
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
                     Text(
                         text = "Sync playlists & songs instantly",
-                        color = Color.White.copy(alpha = 0.55f),
+                        color = ObsidianPalette.ink.copy(alpha = 0.55f),
                         fontSize = 12.sp
                     )
                 }
@@ -2559,7 +2560,7 @@ fun IntegrationsCard(
                 .fillMaxWidth()
                 .height(48.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                 .padding(4.dp)
         ) {
             val totalWidth = maxWidth
@@ -2601,8 +2602,8 @@ fun IntegrationsCard(
             val indicatorColor = lerp(Color(0xFF1DB954), Color(0xFFFF0000), progress)
 
             // Dynamic foreground colors based on continuous progress
-            val spotifyTextColor = lerp(Color.White, Color.White.copy(alpha = 0.6f), progress)
-            val ytTextColor = lerp(Color.White.copy(alpha = 0.6f), Color.White, progress)
+            val spotifyTextColor = lerp(ObsidianPalette.ink, ObsidianPalette.ink.copy(alpha = 0.6f), progress)
+            val ytTextColor = lerp(ObsidianPalette.ink.copy(alpha = 0.6f), ObsidianPalette.ink, progress)
 
             Box(
                 modifier = Modifier
@@ -2801,7 +2802,7 @@ fun IntegrationsCard(
                 } else {
                     "Import playlists or songs from YouTube & YouTube Music"
                 },
-                color = Color.White.copy(alpha = 0.58f),
+                color = ObsidianPalette.ink.copy(alpha = 0.58f),
                 fontSize = 13.sp
             )
         }
@@ -2899,7 +2900,7 @@ private fun AnimatedIntegrationInput(
     )
 
     val borderColor by animateColorAsState(
-        targetValue = if (isFocused) serviceColor else Color(0xFF282B38),
+        targetValue = if (isFocused) serviceColor else ObsidianPalette.border,
         animationSpec = tween(250),
         label = "input_border_color"
     )
@@ -2931,7 +2932,7 @@ private fun AnimatedIntegrationInput(
     )
 
     val buttonBgColor by animateColorAsState(
-        targetValue = if (isValid) serviceColor else Color(0xFF20232E),
+        targetValue = if (isValid) serviceColor else ObsidianPalette.surfaceHigh,
         animationSpec = tween(250),
         label = "arrow_btn_bg"
     )
@@ -2979,12 +2980,12 @@ private fun AnimatedIntegrationInput(
                     OutlinedTextField(
                         value = url,
                         onValueChange = onUrlChange,
-                        placeholder = { Text(placeholder, color = Color.Gray, fontSize = 13.sp) },
+                        placeholder = { Text(placeholder, color = ObsidianPalette.inkMuted, fontSize = 13.sp) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.Link,
                                 contentDescription = null,
-                                tint = if (isFocused || url.isNotEmpty()) serviceColor else Color(0xFF6B7280),
+                                tint = if (isFocused || url.isNotEmpty()) serviceColor else ObsidianPalette.inkMuted,
                                 modifier = Modifier.size(18.dp)
                             )
                         },
@@ -3004,7 +3005,7 @@ private fun AnimatedIntegrationInput(
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
                                         contentDescription = "Clear link",
-                                        tint = Color.Gray,
+                                        tint = ObsidianPalette.inkMuted,
                                         modifier = Modifier.size(17.dp)
                                     )
                                 }
@@ -3033,10 +3034,10 @@ private fun AnimatedIntegrationInput(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = borderColor,
                             unfocusedBorderColor = borderColor,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedContainerColor = Color(0xFF141414),
-                            unfocusedContainerColor = Color(0xFF141414)
+                            focusedTextColor = ObsidianPalette.ink,
+                            unfocusedTextColor = ObsidianPalette.ink,
+                            focusedContainerColor = ObsidianPalette.surface,
+                            unfocusedContainerColor = ObsidianPalette.surface
                         )
                     )
                 }
@@ -3128,7 +3129,7 @@ private fun AnimatedIntegrationInput(
                         Icon(
                             imageVector = Icons.Rounded.ArrowForward,
                             contentDescription = "Import",
-                            tint = if (isValid) Color.White else Color(0xFF6B7280),
+                            tint = if (isValid) Color.White else ObsidianPalette.inkMuted,
                             modifier = Modifier
                                 .size(22.dp)
                                 .offset { IntOffset(if (isValid) arrowNudgeX.dp.roundToPx() else 0, 0) }
@@ -3165,14 +3166,14 @@ private fun QualityWarningLine(icon: androidx.compose.ui.graphics.vector.ImageVe
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = Color(0xFF9CA3AF),
+            tint = ObsidianPalette.inkSecondary,
             modifier = Modifier.size(16.dp)
         )
         Spacer(modifier = Modifier.width(10.dp))
         Text(
             text = text,
             fontSize = 13.sp,
-            color = Color.White.copy(alpha = 0.9f),
+            color = ObsidianPalette.ink.copy(alpha = 0.9f),
             lineHeight = 18.sp
         )
     }
@@ -3207,13 +3208,13 @@ private fun SettingsRow(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF262833)),
+                .background(ObsidianPalette.surfaceHigh),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White,
+                tint = ObsidianPalette.ink,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -3227,14 +3228,14 @@ private fun SettingsRow(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 ),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
             if (!subtitle.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
-                    color = Color(0xFF8E95A5)
+                    color = ObsidianPalette.inkSecondary
                 )
             }
         }
@@ -3270,7 +3271,7 @@ private fun SettingsCategoryRow(
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 16.sp,
             ),
-            color = Color.White,
+            color = ObsidianPalette.ink,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (!statusText.isNullOrBlank()) {
@@ -3285,7 +3286,7 @@ private fun SettingsCategoryRow(
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
-                tint = Color(0xFF8E95A5),
+                tint = ObsidianPalette.inkSecondary,
                 modifier = Modifier.size(20.dp),
             )
         }

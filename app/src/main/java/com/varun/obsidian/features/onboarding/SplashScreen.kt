@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.varun.obsidian.R
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.delay
 
 @Composable
@@ -108,7 +109,7 @@ fun SplashScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0E0E10))
+            .background(ObsidianPalette.ground)
             .let { mod ->
                 val isLandscape = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
                 if (isLandscape) mod.padding(horizontal = 24.dp, vertical = 12.dp) else mod
@@ -162,7 +163,7 @@ fun SplashScreen(
                 fontWeight = FontWeight.Black,
                 letterSpacing = 2.sp
             ),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(top = 180.dp)
@@ -188,7 +189,7 @@ fun SplashScreen(
             style = MaterialTheme.typography.labelMedium.copy(
                 letterSpacing = 1.8.sp
             ),
-            color = Color(0xFF6B7280),
+            color = ObsidianPalette.inkMuted,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(top = 230.dp)

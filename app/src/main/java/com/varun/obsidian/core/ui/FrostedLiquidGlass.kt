@@ -16,6 +16,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import com.varun.obsidian.core.ui.backdropEffect
+import com.varun.obsidian.theme.ObsidianPalette
 
 /**
  * Renders an authentic Frosted Liquid Glass surface:
@@ -28,8 +29,8 @@ import com.varun.obsidian.core.ui.backdropEffect
 @Composable
 fun Modifier.frostedLiquidGlass(
     shape: Shape,
-    tint: Color = Color.White,
-    baseColor: Color = Color(0xFF1E222D),
+    tint: Color = ObsidianPalette.ink,
+    baseColor: Color = ObsidianPalette.surfaceElevated,
     hazeState: HazeState? = null,
     elevation: Dp = 0.dp,
     borderWidth: Dp = 1.dp,
@@ -38,11 +39,11 @@ fun Modifier.frostedLiquidGlass(
     rimAlphaTop: Float = 0.70f,
     rimAlphaBottom: Float = 0.16f,
 ): Modifier {
-    val rimBrush = remember(rimAlphaTop, rimAlphaBottom) {
+    val rimBrush = remember(rimAlphaTop, rimAlphaBottom, ObsidianPalette.isDark) {
         Brush.linearGradient(
-            0.0f to Color.White.copy(alpha = rimAlphaTop),
-            0.5f to Color.White.copy(alpha = rimAlphaBottom),
-            1.0f to Color.White.copy(alpha = rimAlphaTop * 0.75f),
+            0.0f to ObsidianPalette.ink.copy(alpha = rimAlphaTop),
+            0.5f to ObsidianPalette.ink.copy(alpha = rimAlphaBottom),
+            1.0f to ObsidianPalette.ink.copy(alpha = rimAlphaTop * 0.75f),
         )
     }
 

@@ -57,6 +57,7 @@ import coil.compose.AsyncImage
 import com.varun.obsidian.core.utils.ArtworkUtils
 import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import java.util.Locale
 
@@ -74,7 +75,7 @@ fun RadioScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black)
+            .background(ObsidianPalette.ground)
             .animatedStatusBarsPadding()
             .landscapeSafeHorizontalPadding()
     ) {
@@ -95,13 +96,13 @@ fun RadioScreen(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.2.sp,
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "Free live stations worldwide",
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                    color = Color(0xFF8E95A5),
+                    color = ObsidianPalette.inkSecondary,
                 )
             }
 
@@ -110,7 +111,7 @@ fun RadioScreen(
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = "Refresh stations",
-                        tint = Color.White.copy(alpha = 0.85f),
+                        tint = ObsidianPalette.ink.copy(alpha = 0.85f),
                     )
                 }
             }
@@ -123,15 +124,15 @@ fun RadioScreen(
                 .padding(horizontal = 20.dp, vertical = 6.dp)
                 .height(46.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color(0xFF141519))
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
+                .background(ObsidianPalette.surface)
+                .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
                 .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 imageVector = Icons.Rounded.Search,
                 contentDescription = null,
-                tint = Color(0xFF8E95A5),
+                tint = ObsidianPalette.inkSecondary,
                 modifier = Modifier.size(19.dp),
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -140,7 +141,7 @@ fun RadioScreen(
                     Text(
                         text = if (uiState.showFavoritesOnly) "Search saved stations" else "Search stations, genres, or cities",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = Color(0xFF6B7280),
+                        color = ObsidianPalette.inkMuted,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -149,8 +150,8 @@ fun RadioScreen(
                     value = uiState.searchQuery,
                     onValueChange = viewModel::onSearchQueryChange,
                     singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White),
-                    cursorBrush = SolidColor(Color.White),
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = ObsidianPalette.ink),
+                    cursorBrush = SolidColor(ObsidianPalette.ink),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -158,7 +159,7 @@ fun RadioScreen(
                 Icon(
                     imageVector = Icons.Rounded.Close,
                     contentDescription = "Clear search",
-                    tint = Color(0xFF8E95A5),
+                    tint = ObsidianPalette.inkSecondary,
                     modifier = Modifier
                         .size(18.dp)
                         .clickable { viewModel.onSearchQueryChange("") },
@@ -176,10 +177,10 @@ fun RadioScreen(
                 Row(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(if (selected) Color.White else Color(0xFF16171C))
+                        .background(if (selected) ObsidianPalette.ink else ObsidianPalette.surface)
                         .border(
                             width = 1.dp,
-                            color = if (selected) Color.White else Color.White.copy(alpha = 0.10f),
+                            color = if (selected) ObsidianPalette.ink else ObsidianPalette.ink.copy(alpha = 0.10f),
                             shape = CircleShape,
                         )
                         .clickable { viewModel.selectFavorites() }
@@ -199,7 +200,7 @@ fun RadioScreen(
                             fontSize = 13.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         ),
-                        color = if (selected) Color.Black else Color(0xFFD1D5DB),
+                        color = if (selected) ObsidianPalette.ground else ObsidianPalette.ink,
                     )
                 }
             }
@@ -209,10 +210,10 @@ fun RadioScreen(
                 Box(
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(if (selected) Color.White else Color(0xFF16171C))
+                        .background(if (selected) ObsidianPalette.ink else ObsidianPalette.surface)
                         .border(
                             width = 1.dp,
-                            color = if (selected) Color.White else Color.White.copy(alpha = 0.10f),
+                            color = if (selected) ObsidianPalette.ink else ObsidianPalette.ink.copy(alpha = 0.10f),
                             shape = CircleShape,
                         )
                         .clickable { viewModel.selectRegion(region) }
@@ -225,7 +226,7 @@ fun RadioScreen(
                             fontSize = 13.sp,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         ),
-                        color = if (selected) Color.Black else Color(0xFFD1D5DB),
+                        color = if (selected) ObsidianPalette.ground else ObsidianPalette.ink,
                     )
                 }
             }
@@ -287,7 +288,7 @@ fun RadioScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator(
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         strokeWidth = 2.5.dp,
                         modifier = Modifier.size(30.dp),
                     )
@@ -306,28 +307,28 @@ fun RadioScreen(
                         Icon(
                             imageVector = if (uiState.showFavoritesOnly) Icons.Rounded.FavoriteBorder else Icons.Rounded.Radio,
                             contentDescription = null,
-                            tint = Color(0xFF52525B),
+                            tint = ObsidianPalette.inkMuted,
                             modifier = Modifier.size(44.dp),
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = uiState.errorMessage ?: "No stations found",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF9CA3AF),
+                            color = ObsidianPalette.inkSecondary,
                         )
                         if (!uiState.showFavoritesOnly) {
                             Spacer(modifier = Modifier.height(16.dp))
                             Box(
                                 modifier = Modifier
                                     .clip(CircleShape)
-                                    .background(Color.White)
+                                    .background(ObsidianPalette.ink)
                                     .clickable { viewModel.refresh() }
                                     .padding(horizontal = 20.dp, vertical = 9.dp),
                             ) {
                                 Text(
                                     text = "Retry",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = Color.Black,
+                                    color = ObsidianPalette.ground,
                                 )
                             }
                         }
@@ -373,10 +374,10 @@ private fun GenreChip(
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) Color(0xFF2D1F4E) else Color(0xFF101115))
+            .background(if (selected) Color(0xFF2D1F4E) else ObsidianPalette.surface)
             .border(
                 width = 1.dp,
-                color = if (selected) Color(0xFFA78BFA).copy(alpha = 0.75f) else Color.White.copy(alpha = 0.08f),
+                color = if (selected) Color(0xFFA78BFA).copy(alpha = 0.75f) else ObsidianPalette.ink.copy(alpha = 0.08f),
                 shape = CircleShape,
             )
             .clickable(onClick = onClick)
@@ -389,7 +390,7 @@ private fun GenreChip(
                 fontSize = 11.5.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),
-            color = if (selected) Color(0xFFEDE9FE) else Color(0xFF9CA3AF),
+            color = if (selected) Color(0xFFEDE9FE) else ObsidianPalette.inkSecondary,
             maxLines = 1,
         )
     }
@@ -404,10 +405,10 @@ private fun CountryChip(
     Box(
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) Color(0xFF253252) else Color(0xFF101115))
+            .background(if (selected) Color(0xFF253252) else ObsidianPalette.surface)
             .border(
                 width = 1.dp,
-                color = if (selected) Color(0xFF5B8DEF).copy(alpha = 0.7f) else Color.White.copy(alpha = 0.08f),
+                color = if (selected) Color(0xFF5B8DEF).copy(alpha = 0.7f) else ObsidianPalette.ink.copy(alpha = 0.08f),
                 shape = CircleShape,
             )
             .clickable(onClick = onClick)
@@ -420,7 +421,7 @@ private fun CountryChip(
                 fontSize = 11.5.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             ),
-            color = if (selected) Color(0xFFDBEAFE) else Color(0xFF9CA3AF),
+            color = if (selected) Color(0xFFDBEAFE) else ObsidianPalette.inkSecondary,
             maxLines = 1,
         )
     }
@@ -441,10 +442,10 @@ private fun RadioStationRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isCurrent) Color(0xFF1A1E2B) else Color(0xFF111216))
+            .background(if (isCurrent) ObsidianPalette.surfaceElevated else ObsidianPalette.surface)
             .border(
                 width = 1.dp,
-                color = if (isCurrent) Color(0xFF5B8DEF).copy(alpha = 0.55f) else Color.White.copy(alpha = 0.06f),
+                color = if (isCurrent) Color(0xFF5B8DEF).copy(alpha = 0.55f) else ObsidianPalette.ink.copy(alpha = 0.06f),
                 shape = RoundedCornerShape(16.dp),
             )
             .clickable(onClick = onClick)
@@ -491,7 +492,7 @@ private fun RadioStationRow(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -544,7 +545,7 @@ private fun RadioStationRow(
             Text(
                 text = station.subtitle.ifBlank { "Live Online Radio" },
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = Color(0xFF9CA3AF),
+                color = ObsidianPalette.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -557,7 +558,7 @@ private fun RadioStationRow(
             Icon(
                 imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                 contentDescription = if (isFavorite) "Remove ${station.name} from saved" else "Save ${station.name}",
-                tint = if (isFavorite) Color(0xFFF43F5E) else Color(0xFF71717A),
+                tint = if (isFavorite) Color(0xFFF43F5E) else ObsidianPalette.inkMuted,
                 modifier = Modifier.size(19.dp),
             )
         }
@@ -568,13 +569,13 @@ private fun RadioStationRow(
             modifier = Modifier
                 .size(36.dp)
                 .clip(CircleShape)
-                .background(if (isCurrent) Color.White else Color.White.copy(alpha = 0.08f)),
+                .background(if (isCurrent) ObsidianPalette.ink else ObsidianPalette.ink.copy(alpha = 0.08f)),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = if (isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                 contentDescription = if (isPlaying) "Pause ${station.name}" else "Play ${station.name}",
-                tint = if (isCurrent) Color.Black else Color.White,
+                tint = if (isCurrent) ObsidianPalette.ground else ObsidianPalette.ink,
                 modifier = Modifier.size(20.dp),
             )
         }

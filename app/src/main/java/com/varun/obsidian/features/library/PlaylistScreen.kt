@@ -95,6 +95,8 @@ import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.core.utils.isLandscapeViewport
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
 
+import com.varun.obsidian.theme.ObsidianPalette
+
 enum class SongSort(val label: String) {
     DEFAULT("Default"),
     TITLE_ASC("Title (A–Z)"),
@@ -223,7 +225,7 @@ fun PlaylistScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF000000))
+            .background(ObsidianPalette.ground)
             .landscapeSafeHorizontalPadding()
     ) {
         val listOverscroll = rememberElasticListOverscroll(listState, headerCount = 1)
@@ -236,7 +238,7 @@ fun PlaylistScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .detailBackGlassSource(localHazeState)
-                .background(Color(0xFF000000)),
+                .background(ObsidianPalette.ground),
             contentPadding = PaddingValues(bottom = if (isSelectionModeActive) 120.dp else 120.dp)
         ) {
         item(key = "playlist_hero_header") {
@@ -248,8 +250,8 @@ fun PlaylistScreen(
                     Brush.verticalGradient(
                         colors = listOf(
                             MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
-                            Color(0xFF000000).copy(alpha = 0.95f),
-                            Color(0xFF000000)
+                            ObsidianPalette.ground.copy(alpha = 0.95f),
+                            ObsidianPalette.ground
                         )
                     )
                 )
@@ -302,13 +304,13 @@ fun PlaylistScreen(
                                 spotColor = MaterialTheme.colorScheme.primary
                             )
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFF1E2028)),
+                            .background(ObsidianPalette.surfaceElevated),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.MusicNote,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.45f),
+                            tint = ObsidianPalette.ink.copy(alpha = 0.45f),
                             modifier = Modifier.size(64.dp)
                         )
                         if (!playlist?.customCoverUri.isNullOrBlank()) {
@@ -338,7 +340,7 @@ fun PlaylistScreen(
                     Text(
                         text = playlist?.name ?: "Playlist",
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -356,7 +358,7 @@ fun PlaylistScreen(
                         Icon(
                             imageVector = Icons.Rounded.Edit,
                             contentDescription = "Edit Playlist",
-                            tint = Color.White.copy(alpha = 0.7f),
+                            tint = ObsidianPalette.ink.copy(alpha = 0.7f),
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -371,7 +373,7 @@ fun PlaylistScreen(
                 Text(
                     text = trackCountText,
                     style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.7.sp),
-                    color = Color.White.copy(alpha = 0.70f),
+                    color = ObsidianPalette.ink.copy(alpha = 0.70f),
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -394,7 +396,7 @@ fun PlaylistScreen(
                         modifier = Modifier
                             .size(circleSize)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(ObsidianPalette.ink.copy(alpha = 0.14f))
                             .pressableScale(hapticsEnabled = false)
                             .tapHapticClickable(
                                 interactionSource = remember { MutableInteractionSource() },
@@ -406,7 +408,7 @@ fun PlaylistScreen(
                         Icon(
                             imageVector = Icons.Rounded.Shuffle,
                             contentDescription = "Shuffle",
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -458,7 +460,7 @@ fun PlaylistScreen(
                                 modifier = Modifier
                                     .size(circleSize)
                                     .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.14f))
+                                    .background(ObsidianPalette.ink.copy(alpha = 0.14f))
                                     .pressableScale(hapticsEnabled = false)
                                     .tapHapticClickable(
                                         interactionSource = remember { MutableInteractionSource() },
@@ -470,7 +472,7 @@ fun PlaylistScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.Sort,
                                     contentDescription = "Sort tracks",
-                                    tint = Color.White,
+                                    tint = ObsidianPalette.ink,
                                     modifier = Modifier.size(22.dp)
                                 )
                             }
@@ -479,8 +481,8 @@ fun PlaylistScreen(
                                 expanded = sortMenuOpen,
                                 onDismissRequest = { sortMenuOpen = false },
                                 shape = RoundedCornerShape(16.dp),
-                                containerColor = Color(0xFF141416),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.15f)),
+                                containerColor = ObsidianPalette.surfaceElevated,
+                                border = androidx.compose.foundation.BorderStroke(1.dp, ObsidianPalette.ink.copy(alpha = 0.15f)),
                                 modifier = Modifier.width(240.dp)
                             ) {
                                 SongSort.entries.forEach { option ->
@@ -488,7 +490,7 @@ fun PlaylistScreen(
                                         text = {
                                             Text(
                                                 text = option.label,
-                                                color = if (option == sortOrder) MaterialTheme.colorScheme.primary else Color.White,
+                                                color = if (option == sortOrder) MaterialTheme.colorScheme.primary else ObsidianPalette.ink,
                                                 fontWeight = if (option == sortOrder) FontWeight.Bold else FontWeight.Normal,
                                                 fontSize = 14.sp,
                                                 maxLines = 1
@@ -521,7 +523,7 @@ fun PlaylistScreen(
                         modifier = Modifier
                             .size(circleSize)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(ObsidianPalette.ink.copy(alpha = 0.14f))
                             .pressableScale(hapticsEnabled = false)
                             .tapHapticClickable {
                                 showSearch = !showSearch
@@ -532,7 +534,7 @@ fun PlaylistScreen(
                         Icon(
                             imageVector = if (showSearch) Icons.Rounded.Close else Icons.Rounded.Search,
                             contentDescription = "Search",
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -555,7 +557,7 @@ fun PlaylistScreen(
                             modifier = Modifier
                                 .size(circleSize)
                                 .clip(CircleShape)
-                                .background(Color.White.copy(alpha = 0.14f))
+                                .background(ObsidianPalette.ink.copy(alpha = 0.14f))
                                 .pressableScale(hapticsEnabled = false)
                                 .tapHapticClickable {
                                     viewModel.syncSourcePlaylist { msg ->
@@ -567,7 +569,7 @@ fun PlaylistScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
                                 contentDescription = "Sync playlist",
-                                tint = if (isSyncingSource) MaterialTheme.colorScheme.primary else Color.White,
+                                tint = if (isSyncingSource) MaterialTheme.colorScheme.primary else ObsidianPalette.ink,
                                 modifier = Modifier
                                     .size(22.dp)
                                     .graphicsLayer { rotationZ = rotation?.value ?: 0f }
@@ -594,7 +596,7 @@ fun PlaylistScreen(
                         modifier = Modifier
                             .size(circleSize)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.14f))
+                            .background(ObsidianPalette.ink.copy(alpha = 0.14f))
                             .pressableScale(hapticsEnabled = false)
                             .tapHapticClickable {
                                 if (isFullyDownloaded) {
@@ -622,7 +624,7 @@ fun PlaylistScreen(
                             Icon(
                                 imageVector = if (showCheck) Icons.Rounded.Check else Icons.Rounded.FileDownload,
                                 contentDescription = if (showCheck) "All Downloaded" else "Download Playlist",
-                                tint = if (showCheck) MaterialTheme.colorScheme.primary else Color.White,
+                                tint = if (showCheck) MaterialTheme.colorScheme.primary else ObsidianPalette.ink,
                                 modifier = Modifier.size(22.dp)
                             )
                         }
@@ -639,7 +641,7 @@ fun PlaylistScreen(
                     text = if (syncMessage == "ERROR") "Import interrupted. Tap sync to retry." else syncMessage,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White
+                    color = ObsidianPalette.ink
                 )
             }
         }
@@ -674,7 +676,7 @@ fun PlaylistScreen(
                             Text(
                                 text = "Syncing songs from Spotify...",
                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Medium),
-                                color = Color.White
+                                color = ObsidianPalette.ink
                             )
                         }
                         Text(
@@ -691,7 +693,7 @@ fun PlaylistScreen(
                             .height(4.dp)
                             .clip(RoundedCornerShape(2.dp)),
                         color = MaterialTheme.colorScheme.primary,
-                        trackColor = Color.White.copy(alpha = 0.12f)
+                        trackColor = ObsidianPalette.ink.copy(alpha = 0.12f)
                     )
                 }
             }
@@ -719,7 +721,7 @@ fun PlaylistScreen(
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },
-                        placeholder = { Text("Search in this playlist", color = Color.White.copy(alpha = 0.5f), fontSize = 14.sp) },
+                        placeholder = { Text("Search in this playlist", color = ObsidianPalette.ink.copy(alpha = 0.5f), fontSize = 14.sp) },
                         singleLine = true,
                         leadingIcon = {
                             Icon(
@@ -739,7 +741,7 @@ fun PlaylistScreen(
                                     Icon(
                                         Icons.Rounded.Close,
                                         contentDescription = "Clear",
-                                        tint = Color.White.copy(alpha = 0.7f),
+                                        tint = ObsidianPalette.ink.copy(alpha = 0.7f),
                                         modifier = Modifier.size(18.dp)
                                     )
                                 }
@@ -751,11 +753,11 @@ fun PlaylistScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
-                            focusedContainerColor = Color(0xFF16181F),
-                            unfocusedContainerColor = Color(0xFF121318),
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
+                            unfocusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.15f),
+                            focusedContainerColor = ObsidianPalette.surfaceElevated,
+                            unfocusedContainerColor = ObsidianPalette.surface,
+                            focusedTextColor = ObsidianPalette.ink,
+                            unfocusedTextColor = ObsidianPalette.ink,
                             cursorColor = MaterialTheme.colorScheme.primary
                         )
                     )
@@ -763,7 +765,7 @@ fun PlaylistScreen(
                         Text(
                             text = "No songs match \"$searchQuery\" in this playlist",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.5f),
+                            color = ObsidianPalette.ink.copy(alpha = 0.5f),
                             modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
                         )
                     }
@@ -787,7 +789,7 @@ fun PlaylistScreen(
                 SwipeToQueueContainer(
                     enabled = !isSelectionModeActive,
                     onSwipeToQueue = { trackActionViewModel.addToQueue(searchResult) },
-                    surfaceColor = Color(0xFF000000)
+                    surfaceColor = ObsidianPalette.ground
                 ) {
                     PlaylistTrackItem(
                         track = track,
@@ -831,7 +833,7 @@ fun PlaylistScreen(
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         ),
-                        color = Color.White
+                        color = ObsidianPalette.ink
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
@@ -839,7 +841,7 @@ fun PlaylistScreen(
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 13.sp
                         ),
-                        color = Color.White.copy(alpha = 0.55f)
+                        color = ObsidianPalette.ink.copy(alpha = 0.55f)
                     )
                 }
             }
@@ -879,7 +881,7 @@ fun PlaylistScreen(
                             Text(
                                 text = "Finding recommendations...",
                                 fontSize = 13.sp,
-                                color = Color.White.copy(alpha = 0.6f)
+                                color = ObsidianPalette.ink.copy(alpha = 0.6f)
                             )
                         }
                     }
@@ -906,7 +908,7 @@ fun PlaylistScreen(
                                 onClick = { viewModel.refreshRecommendations() }
                             ),
                         shape = CircleShape,
-                        color = Color(0xFF18181A),
+                        color = ObsidianPalette.surfaceElevated,
                         border = null
                     ) {
                         Row(
@@ -917,14 +919,14 @@ fun PlaylistScreen(
                             if (isRecommendationsLoading) {
                                 CircularProgressIndicator(
                                     modifier = Modifier.size(16.dp),
-                                    color = Color.White,
+                                    color = ObsidianPalette.ink,
                                     strokeWidth = 2.dp
                                 )
                             } else {
                                 Icon(
                                     imageVector = Icons.Rounded.Refresh,
                                     contentDescription = "Refresh recommendations",
-                                    tint = Color.White,
+                                    tint = ObsidianPalette.ink,
                                     modifier = Modifier.size(17.dp)
                                 )
                             }
@@ -932,7 +934,7 @@ fun PlaylistScreen(
                                 text = if (isRecommendationsLoading) "Refreshing..." else "Refresh",
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = Color.White
+                                color = ObsidianPalette.ink
                             )
                         }
                     }
@@ -976,12 +978,12 @@ fun PlaylistScreen(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back", tint = ObsidianPalette.ink, modifier = Modifier.size(22.dp))
             }
             
             Surface(
                 shape = CircleShape,
-                color = Color(0xFF000000).copy(alpha = topBarAlpha.coerceAtLeast(0.3f)),
+                color = ObsidianPalette.ground.copy(alpha = topBarAlpha.coerceAtLeast(0.3f)),
                 modifier = Modifier
                     .clip(CircleShape)
                     .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), CircleShape)
@@ -1030,8 +1032,8 @@ fun PlaylistScreen(
                     .height(58.dp)
                     .shadow(18.dp, CircleShape, spotColor = Color.Black.copy(alpha = 0.5f))
                     .clip(CircleShape)
-                    .background(Color(0xFF141414))
-                    .border(1.dp, Color(0xFF242424), CircleShape)
+                    .background(ObsidianPalette.surfaceElevated)
+                    .border(1.dp, ObsidianPalette.border, CircleShape)
             ) {
                 Row(
                     modifier = Modifier
@@ -1050,7 +1052,7 @@ fun PlaylistScreen(
                         Text(
                             text = if (selectedTracks.size == tracks.size) "Deselect All" else "Select All",
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                     }
 
@@ -1097,7 +1099,7 @@ fun PlaylistScreen(
         Column {
             Text(
                 text = "Are you sure you want to remove '${trackToDelete?.title}'?",
-                color = Color.Gray,
+                color = ObsidianPalette.inkSecondary,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
             Row(
@@ -1105,7 +1107,7 @@ fun PlaylistScreen(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = { trackToDelete = null }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = ObsidianPalette.inkSecondary)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
@@ -1132,7 +1134,7 @@ fun PlaylistScreen(
         Column {
             Text(
                 text = "Are you sure you want to remove the selected songs?",
-                color = Color.Gray,
+                color = ObsidianPalette.inkSecondary,
                 modifier = Modifier.padding(bottom = 24.dp)
             )
             Row(
@@ -1140,7 +1142,7 @@ fun PlaylistScreen(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = { showBulkDeleteConfirm = false }) {
-                    Text("Cancel", color = Color.Gray)
+                    Text("Cancel", color = ObsidianPalette.inkSecondary)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
@@ -1208,8 +1210,8 @@ fun PlaylistScreen(
                     .size(110.dp)
                     .shadow(12.dp, RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1E2028))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                    .background(ObsidianPalette.surfaceElevated)
+                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .clickable { galleryLauncher.launch("image/*") },
                 contentAlignment = Alignment.Center
             ) {
@@ -1231,7 +1233,7 @@ fun PlaylistScreen(
                         Icon(
                             imageVector = Icons.Rounded.MusicNote,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.4f),
+                            tint = ObsidianPalette.ink.copy(alpha = 0.4f),
                             modifier = Modifier.size(44.dp)
                         )
                     }
@@ -1327,9 +1329,9 @@ fun PlaylistScreen(
                         .height(38.dp),
                     shape = RoundedCornerShape(10.dp),
                     colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = Color.White.copy(alpha = 0.85f)
+                        contentColor = ObsidianPalette.ink.copy(alpha = 0.85f)
                     ),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                    border = BorderStroke(1.dp, ObsidianPalette.ink.copy(alpha = 0.2f)),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Icon(
@@ -1358,9 +1360,9 @@ fun PlaylistScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White,
+                    unfocusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.15f),
+                    focusedTextColor = ObsidianPalette.ink,
+                    unfocusedTextColor = ObsidianPalette.ink,
                     cursorColor = MaterialTheme.colorScheme.primary
                 )
             )
@@ -1388,7 +1390,7 @@ fun PlaylistTrackItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color(0xFF000000))
+            .background(ObsidianPalette.ground)
             .clickable { 
                 if (isSelectionMode) onSelect(!isSelected) else onClick()
             }
@@ -1400,13 +1402,13 @@ fun PlaylistTrackItem(
                 .size(56.dp)
                 .shadow(4.dp, RoundedCornerShape(8.dp))
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E2028)),
+                .background(ObsidianPalette.surfaceElevated),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.4f),
+                tint = ObsidianPalette.ink.copy(alpha = 0.4f),
                 modifier = Modifier.size(24.dp)
             )
             var localArtFailed by remember(downloadEntity?.localArtworkPath) { mutableStateOf(false) }
@@ -1436,7 +1438,7 @@ fun PlaylistTrackItem(
             Text(
                 text = track.title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1444,7 +1446,7 @@ fun PlaylistTrackItem(
             Text(
                 text = track.artist,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                color = Color(0xFFA0A0A0),
+                color = ObsidianPalette.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1462,7 +1464,7 @@ fun PlaylistTrackItem(
                     onCheckedChange = { onSelect(it) },
                     colors = CheckboxDefaults.colors(
                         checkedColor = MaterialTheme.colorScheme.primary,
-                        uncheckedColor = Color.Gray
+                        uncheckedColor = ObsidianPalette.inkMuted
                     )
                 )
             } else {
@@ -1542,7 +1544,7 @@ private fun RecommendedTrackRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF000000))
+            .background(ObsidianPalette.ground)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -1557,13 +1559,13 @@ private fun RecommendedTrackRow(
                 .size(52.dp)
                 .shadow(3.dp, RoundedCornerShape(8.dp))
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E2028)),
+                .background(ObsidianPalette.surfaceElevated),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.4f),
+                tint = ObsidianPalette.ink.copy(alpha = 0.4f),
                 modifier = Modifier.size(24.dp)
             )
             if (!track.thumbnailUrl.isNullOrBlank()) {
@@ -1593,7 +1595,7 @@ private fun RecommendedTrackRow(
                     fontWeight = FontWeight.Medium,
                     fontSize = 15.sp
                 ),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
@@ -1603,7 +1605,7 @@ private fun RecommendedTrackRow(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 12.5.sp
                 ),
-                color = Color.White.copy(alpha = 0.55f)
+                color = ObsidianPalette.ink.copy(alpha = 0.55f)
             )
         }
 
@@ -1633,7 +1635,7 @@ private fun RecommendedTrackRow(
                 Icon(
                     imageVector = Icons.Rounded.Add,
                     contentDescription = "Add to playlist",
-                    tint = Color.White,
+                    tint = ObsidianPalette.ink,
                     modifier = Modifier.size(26.dp)
                 )
             }

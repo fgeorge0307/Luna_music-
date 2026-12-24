@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.varun.obsidian.core.components.pressableScale
 import com.varun.obsidian.core.components.tapHapticClickable
+import com.varun.obsidian.theme.ObsidianPalette
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
@@ -46,8 +47,8 @@ val LocalHazeState = compositionLocalOf<HazeState?> { null }
 fun FrostedGlassBox(
     modifier: Modifier = Modifier,
     shape: Shape = CircleShape,
-    backgroundColor: Color = Color.White.copy(alpha = 0.16f),
-    borderColor: Color = Color.White.copy(alpha = 0.22f),
+    backgroundColor: Color = ObsidianPalette.ink.copy(alpha = 0.16f),
+    borderColor: Color = ObsidianPalette.ink.copy(alpha = 0.22f),
     borderWidth: Dp = 1.dp,
     blurRadius: Dp = 20.dp,
     elevation: Dp = 0.dp,
@@ -57,11 +58,11 @@ fun FrostedGlassBox(
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val hazeStyle = remember(blurRadius, backgroundColor) {
+    val hazeStyle = remember(blurRadius, backgroundColor, ObsidianPalette.isDark) {
         HazeStyle(
             blurRadius = blurRadius,
             backgroundColor = backgroundColor,
-            tint = HazeTint(Color.White.copy(alpha = 0.08f)),
+            tint = HazeTint(ObsidianPalette.ink.copy(alpha = 0.08f)),
             noiseFactor = 0f
         )
     }
@@ -125,7 +126,7 @@ fun FrostedGlassBox(
                         // High quality frosted optical fallback when no HazeState is active:
                         // Richer translucent base so it never renders as an empty transparent hole
                         Modifier
-                            .background(Color(0xFF1E222D).copy(alpha = 0.60f), shape)
+                            .background(ObsidianPalette.surfaceElevated.copy(alpha = 0.60f), shape)
                             .background(backgroundBrush, shape)
                     }
                 )

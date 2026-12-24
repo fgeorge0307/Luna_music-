@@ -31,6 +31,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.varun.obsidian.core.music.SearchResult
 import com.varun.obsidian.features.player.PlayerActionViewModel
+import com.varun.obsidian.theme.ObsidianPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,7 +100,7 @@ fun TrackActionRow(
                 Icon(
                     imageVector = Icons.Rounded.MoreVert,
                     contentDescription = "Options",
-                    tint = Color(0xFF94A3B8),
+                    tint = if (ObsidianPalette.isDark) Color(0xFF94A3B8) else ObsidianPalette.inkSecondary,
                     modifier = Modifier.size(iconSize + 2.dp)
                 )
             }
@@ -108,15 +109,15 @@ fun TrackActionRow(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
                 modifier = Modifier
-                    .background(Color(0xFF1E212E), RoundedCornerShape(16.dp))
-                    .border(BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)), RoundedCornerShape(16.dp))
+                    .background(ObsidianPalette.surfaceElevated, RoundedCornerShape(16.dp))
+                    .border(BorderStroke(1.dp, ObsidianPalette.ink.copy(alpha = 0.08f)), RoundedCornerShape(16.dp))
             ) {
                 // Queue Option
                 DropdownMenuItem(
                     text = {
                         Text(
                             text = if (isQueued) "Remove from Queue" else "Add to Queue",
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                         )
                     },
@@ -124,7 +125,7 @@ fun TrackActionRow(
                         Icon(
                             imageVector = if (isQueued) Icons.Rounded.Check else Icons.Rounded.QueueMusic,
                             contentDescription = null,
-                            tint = if (isQueued) MaterialTheme.colorScheme.primary else Color.White
+                            tint = if (isQueued) MaterialTheme.colorScheme.primary else ObsidianPalette.ink
                         )
                     },
                     onClick = {
@@ -143,7 +144,7 @@ fun TrackActionRow(
                     text = {
                         Text(
                             text = if (isDownloadTriggered) "Downloaded" else "Download",
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                         )
                     },
@@ -151,7 +152,7 @@ fun TrackActionRow(
                         Icon(
                             imageVector = if (isDownloadTriggered) Icons.Rounded.Check else Icons.Rounded.FileDownload,
                             contentDescription = null,
-                            tint = if (isDownloadTriggered) MaterialTheme.colorScheme.primary else Color.White
+                            tint = if (isDownloadTriggered) MaterialTheme.colorScheme.primary else ObsidianPalette.ink
                         )
                     },
                     onClick = {
@@ -165,7 +166,7 @@ fun TrackActionRow(
                     text = {
                         Text(
                             text = "Add to Playlist",
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium)
                         )
                     },
@@ -173,7 +174,7 @@ fun TrackActionRow(
                         Icon(
                             imageVector = Icons.Rounded.Add,
                             contentDescription = null,
-                            tint = Color.White
+                            tint = ObsidianPalette.ink
                         )
                     },
                     onClick = {
@@ -247,13 +248,13 @@ fun TrackActionRow(
                             modifier = Modifier
                                 .size(50.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF2A2D35)),
+                                .background(ObsidianPalette.surfaceHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.FileDownload,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -261,7 +262,7 @@ fun TrackActionRow(
                         Text(
                             text = folder.name,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                     }
                 }
@@ -281,13 +282,13 @@ fun TrackActionRow(
                             modifier = Modifier
                                 .size(50.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF2A2D35)),
+                                .background(ObsidianPalette.surfaceHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -295,7 +296,7 @@ fun TrackActionRow(
                         Text(
                             text = "New Folder",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                     }
                 }
@@ -340,14 +341,14 @@ fun TrackActionRow(
         OutlinedTextField(
             value = newFolderName,
             onValueChange = { newFolderName = it },
-            placeholder = { Text("Enter folder name", color = Color.Gray) },
+            placeholder = { Text("Enter folder name", color = if (ObsidianPalette.isDark) Color.Gray else ObsidianPalette.inkMuted) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
+                focusedTextColor = ObsidianPalette.ink,
+                unfocusedTextColor = ObsidianPalette.ink,
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.DarkGray,
+                unfocusedBorderColor = if (ObsidianPalette.isDark) Color.DarkGray else ObsidianPalette.border,
                 cursorColor = MaterialTheme.colorScheme.primary
             )
         )
@@ -387,13 +388,13 @@ fun TrackActionRow(
                             modifier = Modifier
                                 .size(50.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF2A2D35)),
+                                .background(ObsidianPalette.surfaceHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.QueueMusic,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -401,7 +402,7 @@ fun TrackActionRow(
                         Text(
                             text = playlist.name,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                     }
                 }
@@ -421,13 +422,13 @@ fun TrackActionRow(
                             modifier = Modifier
                                 .size(50.dp)
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFF2A2D35)),
+                                .background(ObsidianPalette.surfaceHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
@@ -435,7 +436,7 @@ fun TrackActionRow(
                         Text(
                             text = "New Playlist",
                             style = MaterialTheme.typography.bodyLarge,
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
                     }
                 }
@@ -474,14 +475,14 @@ fun TrackActionRow(
         OutlinedTextField(
             value = newPlaylistName,
             onValueChange = { newPlaylistName = it },
-            placeholder = { Text("Enter playlist name", color = Color.Gray) },
+            placeholder = { Text("Enter playlist name", color = if (ObsidianPalette.isDark) Color.Gray else ObsidianPalette.inkMuted) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
+                focusedTextColor = ObsidianPalette.ink,
+                unfocusedTextColor = ObsidianPalette.ink,
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.DarkGray,
+                unfocusedBorderColor = if (ObsidianPalette.isDark) Color.DarkGray else ObsidianPalette.border,
                 cursorColor = MaterialTheme.colorScheme.primary
             )
         )

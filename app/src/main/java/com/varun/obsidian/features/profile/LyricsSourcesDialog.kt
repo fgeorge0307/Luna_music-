@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.varun.obsidian.core.components.ObsidianDialog
 import com.varun.obsidian.core.components.ObsidianSwitch
 import com.varun.obsidian.core.data.local.UserPreferencesManager
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.core.music.lyrics.LyricsSource
 
 @Composable
@@ -42,8 +43,8 @@ fun LyricsSourcesDialog(
 
     ObsidianDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.Black,
-        borderColor = Color.White.copy(alpha = 0.10f),
+        containerColor = ObsidianPalette.ground,
+        borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
         title = "Lyrics sources",
         confirmText = "Done",
         dismissText = "Cancel",
@@ -65,7 +66,7 @@ fun LyricsSourcesDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (prioritizeSyllable) Color(0xFF222226) else Color(0xFF141417))
+                        .background(if (prioritizeSyllable) ObsidianPalette.surfaceHigh else ObsidianPalette.surface)
                         .clickable { prioritizeSyllable = !prioritizeSyllable }
                         .padding(horizontal = 12.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -73,13 +74,13 @@ fun LyricsSourcesDialog(
                     Text(
                         text = "Prioritize word-by-word sync",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         modifier = Modifier.weight(1f).padding(end = 8.dp)
                     )
                     ObsidianSwitch(
                         checked = prioritizeSyllable,
                         onCheckedChange = { prioritizeSyllable = it },
-                        activeColor = Color.White
+                        activeColor = ObsidianPalette.ink
                     )
                 }
 
@@ -100,7 +101,7 @@ fun LyricsSourcesDialog(
                                 .fillMaxWidth()
                                 .padding(vertical = 4.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (isChecked) Color(0xFF222226) else Color.Transparent)
+                                .background(if (isChecked) ObsidianPalette.surfaceHigh else Color.Transparent)
                                 .clickable {
                                     selectedSources = if (isChecked) {
                                         selectedSources - source.name
@@ -116,9 +117,9 @@ fun LyricsSourcesDialog(
                                 modifier = Modifier
                                     .size(22.dp)
                                     .clip(RoundedCornerShape(6.dp))
-                                    .background(if (isChecked) Color.White else Color.Transparent)
+                                    .background(if (isChecked) ObsidianPalette.ink else Color.Transparent)
                                     .then(
-                                        if (!isChecked) Modifier.background(Color.White.copy(alpha = 0.15f)) else Modifier
+                                        if (!isChecked) Modifier.background(ObsidianPalette.ink.copy(alpha = 0.15f)) else Modifier
                                     ),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -126,7 +127,7 @@ fun LyricsSourcesDialog(
                                     Icon(
                                         Icons.Rounded.Check,
                                         contentDescription = null,
-                                        tint = Color.Black,
+                                        tint = ObsidianPalette.ground,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -142,7 +143,7 @@ fun LyricsSourcesDialog(
                                 Text(
                                     text = source.label,
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (isChecked) Color.White else Color(0xFF6B7280),
+                                    color = if (isChecked) ObsidianPalette.ink else ObsidianPalette.inkMuted,
                                     modifier = Modifier.weight(1f, fill = false),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -184,7 +185,7 @@ fun LyricsSourcesDialog(
                                     Icon(
                                         Icons.Rounded.KeyboardArrowUp,
                                         contentDescription = "Move up",
-                                        tint = if (index > 0) Color.White else Color.White.copy(alpha = 0.15f)
+                                        tint = if (index > 0) ObsidianPalette.ink else ObsidianPalette.ink.copy(alpha = 0.15f)
                                     )
                                 }
                                 IconButton(
@@ -202,7 +203,7 @@ fun LyricsSourcesDialog(
                                     Icon(
                                         Icons.Rounded.KeyboardArrowDown,
                                         contentDescription = "Move down",
-                                        tint = if (index < orderedSources.lastIndex) Color.White else Color.White.copy(alpha = 0.15f)
+                                        tint = if (index < orderedSources.lastIndex) ObsidianPalette.ink else ObsidianPalette.ink.copy(alpha = 0.15f)
                                     )
                                 }
                             }

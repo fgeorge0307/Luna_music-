@@ -94,6 +94,7 @@ import com.varun.obsidian.core.music.MoodGenreSection
 import com.varun.obsidian.core.music.MoodCategoryCurator
 import com.varun.obsidian.core.music.CuratedMoodInfo
 import com.varun.obsidian.theme.SectionHeadingFontFamily
+import com.varun.obsidian.theme.ObsidianPalette
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -254,7 +255,7 @@ fun SearchScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF000000))) {
+    Box(modifier = Modifier.fillMaxSize().background(ObsidianPalette.ground)) {
         val recordAudioPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
             contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
         ) { isGranted ->
@@ -417,7 +418,7 @@ fun SearchScreen(
                                                     .elasticListOverscrollItem(typeaheadOverscroll, "typeahead_divider")
                                                     .padding(horizontal = 20.dp, vertical = 6.dp),
                                                 thickness = 0.5.dp,
-                                                color = Color.White.copy(alpha = 0.15f)
+                                                color = ObsidianPalette.ink.copy(alpha = 0.15f)
                                             )
                                         }
                                         itemsIndexed(
@@ -526,7 +527,7 @@ fun SearchScreen(
                                                     fontSize = 20.sp,
                                                     fontWeight = FontWeight.Bold
                                                 ),
-                                                color = Color.White
+                                                color = ObsidianPalette.ink
                                             )
                                             if (isSearchFocused) {
                                                 Text(
@@ -574,7 +575,7 @@ fun SearchScreen(
                                                 fontSize = 20.sp,
                                                 fontWeight = FontWeight.Bold,
                                             ),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             modifier = browseMotion.padding(horizontal = 20.dp, vertical = 8.dp),
                                         )
                                     }
@@ -592,7 +593,7 @@ fun SearchScreen(
                                                 ) {
                                                     Text(
                                                         text = currentExploreState.message,
-                                                        color = Color.Gray,
+                                                        color = ObsidianPalette.inkSecondary,
                                                         style = MaterialTheme.typography.bodyLarge,
                                                     )
                                                     Spacer(Modifier.height(16.dp))
@@ -645,7 +646,7 @@ fun SearchScreen(
                                             modifier = Modifier.fillMaxWidth().padding(48.dp),
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Text("No recent searches", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                                            Text("No recent searches", style = MaterialTheme.typography.bodyMedium, color = ObsidianPalette.inkSecondary)
                                         }
                                     }
                                 }
@@ -691,19 +692,19 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Search,
                                 contentDescription = null,
-                                tint = Color(0xFF3A3D44),
+                                tint = ObsidianPalette.inkMuted,
                                 modifier = Modifier.size(64.dp)
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
                                 "No results found",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFF94A3B8)
+                                color = ObsidianPalette.inkSecondary
                             )
                             Text(
                                 "Try a different search term",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF64748B)
+                                color = ObsidianPalette.inkMuted
                             )
                         }
                     }
@@ -716,20 +717,20 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Rounded.MusicNote,
                                 contentDescription = null,
-                                tint = Color(0xFF3A3D44),
+                                tint = ObsidianPalette.inkMuted,
                                 modifier = Modifier.size(64.dp)
                             )
                             Spacer(modifier = Modifier.height(16.dp))
                             Text(
                                 "Something went wrong",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = Color(0xFF94A3B8)
+                                color = ObsidianPalette.inkSecondary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 state.message,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF64748B),
+                                color = ObsidianPalette.inkMuted,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center
                             )
                         }
@@ -768,9 +769,9 @@ fun SearchSkeletonLoader() {
 
     val shimmerBrush = Brush.linearGradient(
         colors = listOf(
-            Color(0xFF1A1D2B),
-            Color(0xFF262938),
-            Color(0xFF1A1D2B)
+            ObsidianPalette.surfaceElevated,
+            ObsidianPalette.surfaceHigh,
+            ObsidianPalette.surfaceElevated
         ),
         start = Offset(shimmerX, 0f),
         end = Offset(shimmerX + 400f, 200f)
@@ -787,7 +788,7 @@ fun SearchSkeletonLoader() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF141620))
+                    .background(ObsidianPalette.surface)
                     .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -850,7 +851,7 @@ private fun TopMatchCard(
             .fillMaxWidth()
             .padding(horizontal = 20.dp),
         shape = RoundedCornerShape(20.dp),
-        backgroundColor = Color(0xFF22242B).copy(alpha = 0.85f),
+        backgroundColor = ObsidianPalette.surfaceElevated.copy(alpha = 0.85f),
         borderColor = Color.Transparent,
         borderWidth = 0.dp,
         blurRadius = 24.dp,
@@ -880,14 +881,14 @@ private fun TopMatchCard(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(if (isArtist) CircleShape else RoundedCornerShape(12.dp))
-                        .background(Color(0xFF1E212E))
+                        .background(ObsidianPalette.surfaceElevated)
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(if (isArtist) CircleShape else RoundedCornerShape(12.dp))
-                        .background(Color(0xFF1E212E))
+                        .background(ObsidianPalette.surfaceElevated)
                 )
             }
             if (isSong && isCurrent && isPlaying) {
@@ -900,7 +901,7 @@ private fun TopMatchCard(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.title,
-                color = if (isSong && isCurrent) PlayingAccent else Color.White,
+                color = if (isSong && isCurrent) PlayingAccent else ObsidianPalette.ink,
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Bold,
                     fontSize = 17.sp
@@ -920,7 +921,7 @@ private fun TopMatchCard(
                         if (item.uploader.isNotBlank()) "Song • ${item.uploader}$viewsPart" else "Song$viewsPart"
                     }
                 },
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -949,7 +950,7 @@ private fun TopMatchCard(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.08f))
+                    .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -959,7 +960,7 @@ private fun TopMatchCard(
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
                     ),
-                    color = Color(0xFFE2E8F0)
+                    color = ObsidianPalette.ink
                 )
             }
         }
@@ -1020,8 +1021,8 @@ fun SearchFilterTabs(
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
                     .background(
-                        if (selected) Color.White
-                        else Color(0xFF1E212E)
+                        if (selected) ObsidianPalette.ink
+                        else ObsidianPalette.surfaceElevated
                     )
                     .clickable {
                         onFilterChange(entry)
@@ -1034,8 +1035,8 @@ fun SearchFilterTabs(
                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                         fontSize = 13.sp
                     ),
-                    color = if (selected) Color(0xFF0F111A)
-                    else Color(0xFFCBD5E1),
+                    color = if (selected) ObsidianPalette.ground
+                    else ObsidianPalette.inkSecondary,
                     maxLines = 1,
                 )
             }
@@ -1054,12 +1055,12 @@ private fun SearchSongRow(
 ) {
     SwipeToQueueContainer(
         onSwipeToQueue = { trackActionViewModel.addToQueue(item) },
-        surfaceColor = Color(0xFF000000)
+        surfaceColor = ObsidianPalette.ground
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .clickable { onClick() }
                 .padding(horizontal = 20.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -1075,7 +1076,7 @@ private fun SearchSongRow(
                     modifier = Modifier
                         .fillMaxSize()
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF1E212A)),
+                        .background(ObsidianPalette.surfaceElevated),
                 )
                 if (isCurrent && isPlaying) {
                     SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -1089,7 +1090,7 @@ private fun SearchSongRow(
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp
                     ),
-                    color = if (isCurrent) PlayingAccent else Color.White,
+                    color = if (isCurrent) PlayingAccent else ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1101,7 +1102,7 @@ private fun SearchSongRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = Color(0xFF94A3B8),
+                    color = ObsidianPalette.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -1117,7 +1118,7 @@ private fun SearchSongRow(
                 modifier = Modifier
                     .size(36.dp)
                     .clip(CircleShape)
-                    .background(if (isCurrent && isPlaying) PlayingAccent.copy(alpha = 0.2f) else Color(0xFF1E212E))
+                    .background(if (isCurrent && isPlaying) PlayingAccent.copy(alpha = 0.2f) else ObsidianPalette.surfaceElevated)
                     .clickable { onClick() },
                 contentAlignment = Alignment.Center
             ) {
@@ -1125,7 +1126,7 @@ private fun SearchSongRow(
                     isPlaying = isCurrent && isPlaying,
                     isBuffering = isBuffering,
                     iconSize = 18.dp,
-                    tint = if (isCurrent && isPlaying) PlayingAccent else Color.White
+                    tint = if (isCurrent && isPlaying) PlayingAccent else ObsidianPalette.ink
                 )
             }
         }
@@ -1155,7 +1156,7 @@ private fun SearchBrowseRow(
             modifier = Modifier
                 .size(52.dp)
                 .clip(if (isArtist) CircleShape else RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E212A)),
+                .background(ObsidianPalette.surfaceElevated),
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
@@ -1165,7 +1166,7 @@ private fun SearchBrowseRow(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp
                 ),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1175,7 +1176,7 @@ private fun SearchBrowseRow(
                     item.type.replaceFirstChar { it.uppercase() }
                 },
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -1184,7 +1185,7 @@ private fun SearchBrowseRow(
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             contentAlignment = Alignment.Center
         ) {
@@ -1194,7 +1195,7 @@ private fun SearchBrowseRow(
                     fontWeight = FontWeight.Medium,
                     fontSize = 11.sp
                 ),
-                color = Color(0xFFCBD5E1)
+                color = ObsidianPalette.inkSecondary
             )
         }
         if (!isArtist) {
@@ -1247,7 +1248,7 @@ fun RealSearchResults(
             Text(
                 text = "No results found",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFF94A3B8)
+                color = ObsidianPalette.inkSecondary
             )
         }
         return
@@ -1277,7 +1278,7 @@ fun RealSearchResults(
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp
                                     ),
-                                    color = Color.White,
+                                    color = ObsidianPalette.ink,
                                     modifier = Modifier.padding(start = 20.dp, top = 8.dp, bottom = 8.dp)
                                 )
 
@@ -1322,7 +1323,7 @@ fun RealSearchResults(
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 18.sp
                                         ),
-                                        color = Color.White
+                                        color = ObsidianPalette.ink
                                     )
                                     section.filter?.let { targetFilter ->
                                         Text(
@@ -1331,7 +1332,7 @@ fun RealSearchResults(
                                                 fontWeight = FontWeight.SemiBold,
                                                 fontSize = 13.sp
                                             ),
-                                            color = Color(0xFF94A3B8),
+                                            color = ObsidianPalette.inkSecondary,
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(10.dp))
                                                 .clickable { onFilterChange(targetFilter) }
@@ -1374,7 +1375,7 @@ fun RealSearchResults(
                                     HorizontalDivider(
                                         modifier = Modifier.padding(start = 86.dp, end = 20.dp),
                                         thickness = 0.5.dp,
-                                        color = Color.White.copy(alpha = 0.08f)
+                                        color = ObsidianPalette.ink.copy(alpha = 0.08f)
                                     )
                                 }
                             }
@@ -1414,7 +1415,7 @@ fun RealSearchResults(
                                 HorizontalDivider(
                                     modifier = Modifier.padding(start = 86.dp, end = 20.dp),
                                     thickness = 0.5.dp,
-                                    color = Color.White.copy(alpha = 0.08f)
+                                    color = ObsidianPalette.ink.copy(alpha = 0.08f)
                                 )
                             }
                         }
@@ -1440,7 +1441,7 @@ fun RealSearchResults(
                             Text(
                                 text = "Loading more...",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Color(0xFF64748B)
+                                color = ObsidianPalette.inkMuted
                             )
                         }
                     }
@@ -1481,7 +1482,7 @@ fun BrowseExploreCategories(
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                 )
             }
@@ -1499,7 +1500,7 @@ fun BrowseExploreCategories(
                         ) {
                             Text(
                                 text = exploreState.message,
-                                color = Color.Gray,
+                                color = ObsidianPalette.inkSecondary,
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Spacer(Modifier.height(16.dp))
@@ -1640,7 +1641,7 @@ private fun ExploreSkeletonRow(columns: Int, modifier: Modifier = Modifier) {
         repeat(columns) {
             Box(
                 modifier = Modifier.weight(1f).aspectRatio(MOOD_CARD_ASPECT)
-                    .clip(MOOD_CARD_SHAPE).background(Color.White.copy(alpha = 0.06f)),
+                    .clip(MOOD_CARD_SHAPE).background(ObsidianPalette.ink.copy(alpha = 0.06f)),
             )
         }
     }
@@ -1686,7 +1687,7 @@ fun SearchHistoryItemRow(
                 text = result.title,
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = FontWeight.SemiBold,
-                    color = if (isPlaying) MaterialTheme.colorScheme.primary else Color.White
+                    color = if (isPlaying) MaterialTheme.colorScheme.primary else ObsidianPalette.ink
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -1694,7 +1695,7 @@ fun SearchHistoryItemRow(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Song • ${result.uploader}",
-                style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray),
+                style = MaterialTheme.typography.bodyMedium.copy(color = ObsidianPalette.inkSecondary),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1703,7 +1704,7 @@ fun SearchHistoryItemRow(
         Icon(
             imageVector = Icons.Rounded.Close,
             contentDescription = "Remove",
-            tint = Color.Gray,
+            tint = ObsidianPalette.inkSecondary,
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
@@ -1724,13 +1725,13 @@ fun SearchHistoryList(
         Text(
             text = "Recents",
             style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp)
         )
         
         if (historyItems.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                Text("No recent searches", style = MaterialTheme.typography.bodyMedium, color = Color.Gray)
+                Text("No recent searches", style = MaterialTheme.typography.bodyMedium, color = ObsidianPalette.inkSecondary)
             }
         } else {
             LazyColumn(
@@ -1770,7 +1771,7 @@ fun HorizontalShelf(
                 fontWeight = FontWeight.Bold,
                 fontSize = 18.sp
             ),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             modifier = Modifier.padding(start = 20.dp, bottom = 12.dp)
         )
         
@@ -1793,13 +1794,13 @@ fun HorizontalShelf(
                         modifier = Modifier
                             .size(if (isCircular) 100.dp else 120.dp)
                             .clip(if (isCircular) CircleShape else RoundedCornerShape(12.dp))
-                            .background(Color(0xFF1E212A))
+                            .background(ObsidianPalette.surfaceElevated)
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = result.title,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = Color(0xFFE2E8F0),
+                        color = ObsidianPalette.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1807,7 +1808,7 @@ fun HorizontalShelf(
                         Text(
                             text = result.uploader,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF94A3B8),
+                            color = ObsidianPalette.inkSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1828,7 +1829,7 @@ fun VoiceSearchFeedbackBanner(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(20.dp))
-            .background(Color(0xFF161824).copy(alpha = 0.95f))
+            .background(ObsidianPalette.surfaceElevated.copy(alpha = 0.95f))
             .border(
                 width = 1.dp,
                 brush = Brush.horizontalGradient(
@@ -1868,7 +1869,7 @@ fun VoiceSearchFeedbackBanner(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp
                 ),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1878,7 +1879,7 @@ fun VoiceSearchFeedbackBanner(
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Normal
                 ),
-                color = Color(0xFF94A3B8)
+                color = ObsidianPalette.inkSecondary
             )
         }
 
@@ -1909,7 +1910,7 @@ fun VoiceSearchFeedbackBanner(
         Icon(
             imageVector = Icons.Rounded.Close,
             contentDescription = "Dismiss",
-            tint = Color(0xFF64748B),
+            tint = ObsidianPalette.inkMuted,
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
@@ -1993,14 +1994,14 @@ private fun SuggestionRow(
         Icon(
             imageVector = Icons.Rounded.Search,
             contentDescription = null,
-            tint = Color(0xFF94A3B8),
+            tint = ObsidianPalette.inkSecondary,
             modifier = Modifier.size(22.dp),
         )
         Spacer(Modifier.width(16.dp))
         Text(
             text = if (isQueryAction) "Search \"$term\"" else term,
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = ObsidianPalette.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
@@ -2016,7 +2017,7 @@ private fun SuggestionRow(
                 Icon(
                     imageVector = Icons.Rounded.NorthWest,
                     contentDescription = "Fill suggestion",
-                    tint = Color(0xFF94A3B8),
+                    tint = ObsidianPalette.inkSecondary,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -2036,12 +2037,12 @@ private fun TypeaheadSongRow(
 ) {
     SwipeToQueueContainer(
         onSwipeToQueue = { trackActionViewModel.addToQueue(song) },
-        surfaceColor = Color(0xFF000000)
+        surfaceColor = ObsidianPalette.ground
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -2057,7 +2058,7 @@ private fun TypeaheadSongRow(
                     modifier = Modifier
                         .size(52.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(Color(0xFF1E212A)),
+                        .background(ObsidianPalette.surfaceElevated),
                 )
                 if (isCurrent && isPlaying) {
                     SearchPlayingBars(Modifier.align(Alignment.Center))
@@ -2068,7 +2069,7 @@ private fun TypeaheadSongRow(
                 Text(
                     text = song.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (isCurrent) PlayingAccent else Color.White,
+                    color = if (isCurrent) PlayingAccent else ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -2078,7 +2079,7 @@ private fun TypeaheadSongRow(
                 Text(
                     text = displaySubtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF94A3B8),
+                    color = ObsidianPalette.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -2113,14 +2114,14 @@ private fun TypeaheadBrowseRow(
             modifier = Modifier
                 .size(52.dp)
                 .clip(if (isCircle) CircleShape else RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E212A)),
+                .background(ObsidianPalette.surfaceElevated),
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.title,
                 style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -2128,7 +2129,7 @@ private fun TypeaheadBrowseRow(
             Text(
                 text = item.uploader.ifBlank { item.type.replaceFirstChar { it.uppercase() } },
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )

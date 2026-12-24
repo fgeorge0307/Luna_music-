@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import com.varun.obsidian.theme.ObsidianPalette
 import dev.chrisbanes.haze.HazeState
 
 internal data class DialogLayoutMetrics(
@@ -92,7 +93,7 @@ fun ObsidianDialog(
     useDialogWindow: Boolean = true,
     hazeState: HazeState? = null,
     containerColor: Color? = null,
-    borderColor: Color? = Color.White.copy(alpha = 0.15f),
+    borderColor: Color? = ObsidianPalette.ink.copy(alpha = 0.15f),
     disableInternalAnimation: Boolean = false,
     scrollableContent: Boolean = false,
     liquidSourceBounds: androidx.compose.ui.geometry.Rect? = null,
@@ -143,7 +144,7 @@ fun ObsidianDialog(
                                     Modifier.obsidianGlassEffect(hazeState, cardShape, 80.dp)
                                 } else {
                                     Modifier
-                                        .background(Color(0xFF1E2028).copy(alpha = 0.92f))
+                                        .background(ObsidianPalette.surfaceElevated.copy(alpha = 0.92f))
                                         .then(if (borderColor != null) Modifier.border(1.dp, borderColor, cardShape) else Modifier)
                                 }
                             )
@@ -185,7 +186,7 @@ fun ObsidianDialog(
                             fontWeight = FontWeight.Bold,
                             fontSize = metrics.titleFontSizeSp.sp
                         ),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(bottom = metrics.titleBottomPadDp.dp)
                     )
@@ -199,7 +200,7 @@ fun ObsidianDialog(
                             fontSize = 15.sp,
                             lineHeight = 22.sp
                         ),
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = ObsidianPalette.ink.copy(alpha = 0.7f),
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(bottom = if (metrics.isCompact) 10.dp else 24.dp)
                     )
@@ -262,7 +263,7 @@ fun ObsidianDialog(
                             Text(
                                 text = confirmText,
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = if (isDestructive) Color(0xFFFF453A) else Color.White
+                                color = if (isDestructive) Color(0xFFFF453A) else ObsidianPalette.ink
                             )
                         }
                     }
@@ -411,7 +412,7 @@ fun ObsidianDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color.Black.copy(alpha = backdropAlpha))
+                        .background(ObsidianPalette.scrim.copy(alpha = backdropAlpha))
                 )
 
                 // Popup container

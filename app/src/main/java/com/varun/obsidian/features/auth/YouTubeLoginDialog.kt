@@ -29,6 +29,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.varun.obsidian.core.data.local.UserAccountManager
 import com.varun.obsidian.core.utils.ObsidianLog
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,7 +104,7 @@ fun YouTubeLoginDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .systemBarsPadding()
                 .imePadding()
         ) {
@@ -121,13 +122,13 @@ fun YouTubeLoginDialog(
                             text = "Sign in to YouTube",
                             style = MaterialTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = ObsidianPalette.ink
                             )
                         )
                         Text(
                             text = "Sync your music, playlists, and recommendations",
                             style = MaterialTheme.typography.bodySmall.copy(
-                                color = Color(0xFF8E95A5)
+                                color = ObsidianPalette.inkSecondary
                             )
                         )
                     }
@@ -138,20 +139,20 @@ fun YouTubeLoginDialog(
                         modifier = Modifier
                             .size(36.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF161820))
-                            .border(1.dp, Color.White.copy(alpha = 0.08f), CircleShape)
+                            .background(ObsidianPalette.surfaceElevated)
+                            .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.08f), CircleShape)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = "Close",
-                            tint = Color.White,
+                            tint = ObsidianPalette.ink,
                             modifier = Modifier.size(20.dp)
                         )
                     }
                 }
 
                 HorizontalDivider(
-                    color = Color.White.copy(alpha = 0.08f),
+                    color = ObsidianPalette.ink.copy(alpha = 0.08f),
                     thickness = 1.dp
                 )
 
@@ -248,7 +249,7 @@ fun YouTubeLoginDialog(
                         Box(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .background(Color(0xFF000000).copy(alpha = 0.92f)),
+                                .background(ObsidianPalette.ground.copy(alpha = 0.92f)),
                             contentAlignment = Alignment.Center
                         ) {
                             Column(
@@ -264,7 +265,7 @@ fun YouTubeLoginDialog(
                                 Text(
                                     text = "Signing in & loading profile...",
                                     style = MaterialTheme.typography.bodyLarge.copy(
-                                        color = Color.White,
+                                        color = ObsidianPalette.ink,
                                         fontWeight = FontWeight.Medium
                                     )
                                 )

@@ -32,6 +32,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
 import com.varun.obsidian.core.ui.backdropEffect
+import com.varun.obsidian.theme.ObsidianPalette
 
 fun Modifier.obsidianCard(): Modifier = composed {
     this
@@ -102,27 +103,35 @@ fun Modifier.shimmer(): Modifier = composed {
     this.background(brush)
 }
 
-// Pre-allocated constants to avoid recreation on every frame
-internal val GlassBorderBrush = Brush.linearGradient(
-    colors = listOf(
-        Color.White.copy(alpha = 0.25f),
-        Color.White.copy(alpha = 0.03f)
+// Theme-aware constants to avoid recreation on every frame
+internal val GlassBorderBrush: Brush
+    get() = Brush.linearGradient(
+        colors = listOf(
+            ObsidianPalette.ink.copy(alpha = 0.25f),
+            ObsidianPalette.ink.copy(alpha = 0.03f)
+        )
     )
-)
 
-internal val GlassFallbackColor = Color(0xFF121212).copy(alpha = 0.90f)
-internal val GlassBackgroundColor = Color(0xFF0F1117).copy(alpha = 0.38f)
-internal val GlassTintColor = Color.White.copy(alpha = 0.05f)
+internal val GlassFallbackColor: Color
+    get() = ObsidianPalette.surface.copy(alpha = 0.90f)
+internal val GlassBackgroundColor: Color
+    get() = if (ObsidianPalette.isDark) Color(0xFF0F1117).copy(alpha = 0.38f) else ObsidianPalette.surface.copy(alpha = 0.38f)
+internal val GlassTintColor: Color
+    get() = ObsidianPalette.ink.copy(alpha = 0.05f)
 
-private val MinimalBarBorderBrush = Brush.linearGradient(
-    colors = listOf(
-        Color.White.copy(alpha = 0.12f),
-        Color.White.copy(alpha = 0.02f)
+private val MinimalBarBorderBrush: Brush
+    get() = Brush.linearGradient(
+        colors = listOf(
+            ObsidianPalette.ink.copy(alpha = 0.12f),
+            ObsidianPalette.ink.copy(alpha = 0.02f)
+        )
     )
-)
-private val MinimalBarFallbackColor = Color(0xFF08080A).copy(alpha = 0.94f)
-private val MinimalBarBackgroundColor = Color.Black.copy(alpha = 0.72f)
-private val MinimalBarTintColor = Color.White.copy(alpha = 0.03f)
+private val MinimalBarFallbackColor: Color
+    get() = if (ObsidianPalette.isDark) Color(0xFF08080A).copy(alpha = 0.94f) else ObsidianPalette.ground.copy(alpha = 0.94f)
+private val MinimalBarBackgroundColor: Color
+    get() = ObsidianPalette.scrim.copy(alpha = 0.72f)
+private val MinimalBarTintColor: Color
+    get() = ObsidianPalette.ink.copy(alpha = 0.03f)
 
 /**
  * Flicker-free obsidian glass effect.
@@ -131,7 +140,7 @@ private val MinimalBarTintColor = Color.White.copy(alpha = 0.03f)
  * is never torn down and recreated on recomposition frames.
  */
 @Composable
-internal fun rememberObsidianGlassStyle(blurRadius: Dp = 25.dp): HazeStyle = remember(blurRadius) {
+internal fun rememberObsidianGlassStyle(blurRadius: Dp = 25.dp): HazeStyle = remember(blurRadius, ObsidianPalette.isDark) {
     HazeStyle(
         blurRadius = blurRadius,
         backgroundColor = GlassBackgroundColor,
@@ -167,7 +176,7 @@ fun Modifier.obsidianMinimalGlassEffect(
     blurRadius: Dp = 25.dp,
     blurEnabledProvider: () -> Boolean = { true },
 ): Modifier {
-    val style = remember(blurRadius) {
+    val style = remember(blurRadius, ObsidianPalette.isDark) {
         HazeStyle(
             blurRadius = blurRadius,
             backgroundColor = MinimalBarBackgroundColor,

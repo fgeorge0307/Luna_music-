@@ -104,6 +104,7 @@ import com.varun.obsidian.features.onboarding.SplashScreen
 import com.varun.obsidian.features.player.PlayerScreen
 import com.varun.obsidian.features.profile.ProfileScreen
 import com.varun.obsidian.features.search.SearchScreen
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.ObsidianTheme
 import com.varun.obsidian.ui.main.AppViewModel
 import com.varun.obsidian.features.player.FluidMorphCurve
@@ -159,7 +160,7 @@ class MainActivity : ComponentActivity() {
             ObsidianTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = Color(0xFF000000)
+                    color = ObsidianPalette.ground
                 ) {
                     ObsidianApp(playbackController, appViewModel, userAccountManager, userPreferencesManager, updateManager, jadooDspManager)
                 }
@@ -454,7 +455,7 @@ fun ObsidianApp(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = Color(0xFF000000)
+        containerColor = ObsidianPalette.ground
     ) { innerPadding ->
         // Edge-to-edge app: children manage their own insets, but Scaffold's padding is
         // still applied so gesture-nav areas are never drawn under.
@@ -771,7 +772,7 @@ fun ObsidianApp(
                             .graphicsLayer {
                                 alpha = computeMorphBackdropDimAlpha(morphController.currentProgress)
                             }
-                            .background(Color.Black)
+                            .background(ObsidianPalette.scrim)
                     )
 
                     UnifiedPlayerOverlay(

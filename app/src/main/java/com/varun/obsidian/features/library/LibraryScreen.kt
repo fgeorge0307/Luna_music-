@@ -90,6 +90,7 @@ import com.varun.obsidian.core.utils.isLandscapeViewport
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlin.math.roundToInt
 
 @Composable
@@ -174,7 +175,7 @@ private fun LibraryScreenContent(
             modifier = Modifier
                 .fillMaxSize()
                 .backdropSource(state = localHazeState)
-                .background(Color(0xFF000000))
+                .background(ObsidianPalette.ground)
                 .animatedStatusBarsPadding()
                 .landscapeSafeHorizontalPadding()
                 .padding(top = 12.dp)
@@ -229,13 +230,13 @@ private fun LibraryScreenContent(
                                             modifier = Modifier
                                                 .size(80.dp)
                                                 .clip(CircleShape)
-                                                .background(Color(0xFF1E2028)),
+                                                .background(ObsidianPalette.surfaceElevated),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.FileDownload,
                                                 contentDescription = null,
-                                                tint = Color(0xFF3A3D44),
+                                                tint = ObsidianPalette.inkMuted,
                                                 modifier = Modifier.size(40.dp)
                                             )
                                         }
@@ -243,7 +244,7 @@ private fun LibraryScreenContent(
                                         Text(
                                             text = "Your download folders will appear here",
                                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color(0xFF6B7280)
+                                            color = ObsidianPalette.inkMuted
                                         )
                                     }
                                 }
@@ -306,7 +307,7 @@ private fun LibraryScreenContent(
                                 Text(
                                     text = "No online playlists yet. Tap + above to create one, or like a song.",
                                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                    color = Color(0xFF64748B),
+                                    color = ObsidianPalette.inkMuted,
                                     modifier = Modifier
                                         .elasticListOverscrollItem(libraryOverscroll, "section_playlists_empty")
                                         .padding(horizontal = 20.dp, vertical = 8.dp)
@@ -431,7 +432,7 @@ private fun LibraryScreenContent(
                                 Text(
                                     text = "No audio folders detected in local storage. Use '+ Import local folder' below to add any directory.",
                                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                    color = Color(0xFF64748B),
+                                    color = ObsidianPalette.inkMuted,
                                     modifier = Modifier
                                         .elasticListOverscrollItem(libraryOverscroll, "local_empty_hint")
                                         .padding(horizontal = 20.dp, vertical = 6.dp)
@@ -646,7 +647,7 @@ private fun LibraryScreenContent(
             Icon(
                 imageVector = Icons.Rounded.Add,
                 contentDescription = if (selectedTab == "Library") "Create Playlist" else "Create Download Folder",
-                tint = Color.White,
+                tint = ObsidianPalette.ink,
                 modifier = Modifier.size(26.dp)
             )
         }
@@ -690,7 +691,7 @@ private fun LibraryHeaderBar(
                 .width(236.dp)
                 .height(44.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                 .padding(4.dp)
         ) {
             val tabWidth = 114.dp
@@ -728,8 +729,8 @@ private fun LibraryHeaderBar(
             val progress = (currentOffset / tabWidthPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
 
             val indicatorColor = lerp(MaterialTheme.colorScheme.primary, Color(0xFF0284C7), progress)
-            val libraryTextColor = lerp(Color.White, Color.White.copy(alpha = 0.6f), progress)
-            val downloadsTextColor = lerp(Color.White.copy(alpha = 0.6f), Color.White, progress)
+            val libraryTextColor = lerp(ObsidianPalette.ink, ObsidianPalette.ink.copy(alpha = 0.6f), progress)
+            val downloadsTextColor = lerp(ObsidianPalette.ink.copy(alpha = 0.6f), ObsidianPalette.ink, progress)
 
             Box(
                 modifier = Modifier
@@ -913,10 +914,10 @@ private fun LibraryHeaderBar(
             modifier = Modifier
                 .size(44.dp)
                 .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.08f))
+                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = true, color = Color.White.copy(alpha = 0.2f)),
+                    indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
                     onClick = onNavigateToHistory
                 ),
             contentAlignment = Alignment.Center
@@ -924,7 +925,7 @@ private fun LibraryHeaderBar(
             Icon(
                 imageVector = Icons.Rounded.History,
                 contentDescription = "History",
-                tint = Color.White,
+                tint = ObsidianPalette.ink,
                 modifier = Modifier.size(22.dp)
             )
         }
@@ -1302,8 +1303,8 @@ private fun LibraryEditPlaylistDialog(
                     .size(110.dp)
                     .shadow(12.dp, RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1E2028))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+                    .background(ObsidianPalette.surfaceElevated)
+                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .clickable { onPickCover() },
                 contentAlignment = Alignment.Center
             ) {
@@ -1325,7 +1326,7 @@ private fun LibraryEditPlaylistDialog(
                         Icon(
                             imageVector = Icons.Rounded.MusicNote,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.4f),
+                            tint = ObsidianPalette.ink.copy(alpha = 0.4f),
                             modifier = Modifier.size(44.dp)
                         )
                     }
@@ -1387,8 +1388,8 @@ private fun LibraryEditPlaylistDialog(
                     onClick = onPickCover,
                     modifier = Modifier.fillMaxWidth().height(38.dp),
                     shape = RoundedCornerShape(10.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White.copy(alpha = 0.85f)),
-                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.2f)),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = ObsidianPalette.ink.copy(alpha = 0.85f)),
+                    border = BorderStroke(1.dp, ObsidianPalette.ink.copy(alpha = 0.2f)),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
                 ) {
                     Icon(imageVector = Icons.Rounded.AddPhotoAlternate, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1495,7 +1496,7 @@ private fun LibrarySpotifyImportDialog(
             Text(
                 text = "Paste any public Spotify link (Playlist, Album, or Track). No login or token required.",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
             OutlinedTextField(
@@ -1541,7 +1542,7 @@ private fun LibraryYouTubeImportDialog(
             Text(
                 text = "Paste a YouTube or YouTube Music playlist or song link to import.",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 modifier = Modifier.padding(bottom = 12.dp)
             )
             OutlinedTextField(
@@ -1586,7 +1587,7 @@ private fun LibraryImportingProgressDialog(
             Text(
                 text = message ?: "Please wait...",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 textAlign = TextAlign.Center
             )
         }
@@ -1613,14 +1614,14 @@ private fun SectionHeader(
                 fontWeight = FontWeight.Bold,
                 fontSize = 22.sp
             ),
-            color = Color.White
+            color = ObsidianPalette.ink
         )
         if (!subtitle.isNullOrBlank()) {
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = Color(0xFF94A3B8)
+                color = ObsidianPalette.inkSecondary
             )
         }
     }
@@ -1656,7 +1657,7 @@ private fun CompactPlaylistRow(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E212B)),
+                .background(ObsidianPalette.surfaceElevated),
             contentAlignment = Alignment.Center
         ) {
             when {
@@ -1698,7 +1699,7 @@ private fun CompactPlaylistRow(
                         Icon(
                             imageVector = Icons.Rounded.MusicNote,
                             contentDescription = null,
-                            tint = Color(0xFF64748B),
+                            tint = ObsidianPalette.inkMuted,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -1715,7 +1716,7 @@ private fun CompactPlaylistRow(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1724,7 +1725,7 @@ private fun CompactPlaylistRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = Color(0xFF94A3B8),
+                    color = ObsidianPalette.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1754,43 +1755,43 @@ private fun CompactPlaylistRow(
                     Icon(
                         imageVector = Icons.Rounded.MoreVert,
                         contentDescription = "Options",
-                        tint = Color(0xFF94A3B8),
+                        tint = ObsidianPalette.inkSecondary,
                         modifier = Modifier.size(19.dp)
                     )
                 }
                 DropdownMenu(
                     expanded = showMenu,
                     onDismissRequest = { showMenu = false },
-                    modifier = Modifier.background(Color(0xFF1E2028))
+                    modifier = Modifier.background(ObsidianPalette.surfaceElevated)
                 ) {
                     if (onDownloadClick != null) {
                         DropdownMenuItem(
-                            text = { Text("Download", color = Color.White) },
+                            text = { Text("Download", color = ObsidianPalette.ink) },
                             onClick = {
                                 showMenu = false
                                 onDownloadClick()
                             },
-                            leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null, tint = Color.White) }
+                            leadingIcon = { Icon(Icons.Rounded.FileDownload, contentDescription = null, tint = ObsidianPalette.ink) }
                         )
                     }
                     if (onEditClick != null) {
                         DropdownMenuItem(
-                            text = { Text("Edit Cover", color = Color.White) },
+                            text = { Text("Edit Cover", color = ObsidianPalette.ink) },
                             onClick = {
                                 showMenu = false
                                 onEditClick()
                             },
-                            leadingIcon = { Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = Color.White) }
+                            leadingIcon = { Icon(Icons.Rounded.PhotoCamera, contentDescription = null, tint = ObsidianPalette.ink) }
                         )
                     }
                     if (onRenameClick != null) {
                         DropdownMenuItem(
-                            text = { Text("Rename", color = Color.White) },
+                            text = { Text("Rename", color = ObsidianPalette.ink) },
                             onClick = {
                                 showMenu = false
                                 onRenameClick()
                             },
-                            leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = Color.White) }
+                            leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = ObsidianPalette.ink) }
                         )
                     }
                     if (onDeleteClick != null) {
@@ -1831,13 +1832,13 @@ private fun LocalFolderRow(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color(0xFF1E212B)),
+                .background(ObsidianPalette.surfaceElevated),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = Color.White.copy(alpha = 0.5f),
+                tint = ObsidianPalette.ink.copy(alpha = 0.5f),
                 modifier = Modifier.size(24.dp)
             )
             var imageLoadFailed by remember(folder.albumArtUri) { mutableStateOf(false) }
@@ -1861,7 +1862,7 @@ private fun LocalFolderRow(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1869,7 +1870,7 @@ private fun LocalFolderRow(
             Text(
                 text = "${folder.songCount} songs • On device",
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1878,7 +1879,7 @@ private fun LocalFolderRow(
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = Color(0xFF64748B),
+            tint = ObsidianPalette.inkMuted,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -1893,7 +1894,7 @@ private fun LocalPermissionCard(
             .fillMaxWidth()
             .padding(horizontal = 20.dp, vertical = 6.dp)
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.Black)
+            .background(ObsidianPalette.surfaceElevated)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1908,23 +1909,23 @@ private fun LocalPermissionCard(
             Text(
                 text = "Show Local Device Folders",
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = "Grant storage access to scan audio files on this phone.",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF94A3B8)
+                color = ObsidianPalette.inkSecondary
             )
         }
         Spacer(modifier = Modifier.width(10.dp))
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xFF262833))
+                .background(ObsidianPalette.surfaceHigh)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(bounded = true, color = Color.White.copy(alpha = 0.2f)),
+                    indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
                     onClick = onRequest
                 )
                 .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -1934,7 +1935,7 @@ private fun LocalPermissionCard(
                 text = "Grant",
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = ObsidianPalette.ink
             )
         }
     }
@@ -1944,7 +1945,7 @@ private fun LocalPermissionCard(
 private fun ListenAgainImportCard(
     title: String,
     icon: @Composable () -> Unit,
-    cardColor: Color = Color(0xFF1E2028),
+    cardColor: Color = ObsidianPalette.surfaceElevated,
     onClick: () -> Unit
 ) {
     Column(
@@ -1971,7 +1972,7 @@ private fun ListenAgainImportCard(
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.Bold
             ),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clickable(
@@ -2082,7 +2083,7 @@ fun PlaylistListItem(
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp
                 ),
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -2123,7 +2124,7 @@ fun PlaylistListItem(
                         .height(3.dp)
                         .clip(CircleShape),
                     color = MaterialTheme.colorScheme.primary,
-                    trackColor = Color.White.copy(alpha = 0.12f)
+                    trackColor = ObsidianPalette.ink.copy(alpha = 0.12f)
                 )
             } else {
                 val trackCountText = if (playlist.isDownloadFolder && playlist.syncState == "ERROR") {
@@ -2135,7 +2136,7 @@ fun PlaylistListItem(
                 Text(
                     text = trackCountText,
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = Color(0xFF94A3B8),
+                    color = ObsidianPalette.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -2150,22 +2151,22 @@ fun PlaylistListItem(
                 Icon(
                     Icons.Rounded.MoreVert, 
                     contentDescription = "Options", 
-                    tint = Color.White.copy(alpha = 0.75f),
+                    tint = ObsidianPalette.ink.copy(alpha = 0.75f),
                     modifier = Modifier.size(20.dp)
                 )
             }
             DropdownMenu(
                 expanded = showMenu,
                 onDismissRequest = { showMenu = false },
-                modifier = Modifier.background(Color(0xFF1E2028))
+                modifier = Modifier.background(ObsidianPalette.surfaceElevated)
             ) {
                 DropdownMenuItem(
-                    text = { Text("Rename", color = Color.White) },
+                    text = { Text("Rename", color = ObsidianPalette.ink) },
                     onClick = {
                         showMenu = false
                         onRename()
                     },
-                    leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = Color.White) }
+                    leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = ObsidianPalette.ink) }
                 )
                 DropdownMenuItem(
                     text = { Text("Delete", color = Color(0xFFEF5350)) },

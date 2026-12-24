@@ -18,6 +18,7 @@ import androidx.core.view.WindowCompat
 import com.varun.obsidian.core.components.rememberElasticOverscrollFactory
 
 val LocalForceDarkTheme = compositionLocalOf { false }
+val LocalObsidianDarkTheme = compositionLocalOf { true }
 
 private val LightColorScheme = lightColorScheme(
     primary = MoltenOrange,
@@ -61,8 +62,9 @@ fun ObsidianTheme(
     forceDarkTheme: Boolean = LocalForceDarkTheme.current,
     content: @Composable () -> Unit
 ) {
-    val isDark = true
-    val colorScheme = DarkColorScheme
+    val isDark = forceDarkTheme || darkTheme
+    ObsidianPalette.isDark = isDark
+    val colorScheme = if (isDark) DarkColorScheme else LightColorScheme
 
     val view = LocalView.current
     if (!view.isInEditMode) {
@@ -83,8 +85,13 @@ fun ObsidianTheme(
     }
 
     val overscrollFactory = rememberElasticOverscrollFactory()
+    val cupertinoScheme = if (isDark) {
+        io.github.alexzhirkevich.cupertino.theme.darkColorScheme()
+    } else {
+        io.github.alexzhirkevich.cupertino.theme.lightColorScheme()
+    }
     io.github.alexzhirkevich.cupertino.theme.CupertinoTheme(
-        colorScheme = io.github.alexzhirkevich.cupertino.theme.darkColorScheme()
+        colorScheme = cupertinoScheme
     ) {
         MaterialTheme(
             colorScheme = colorScheme,
@@ -93,6 +100,7 @@ fun ObsidianTheme(
         ) {
             CompositionLocalProvider(
                 LocalOverscrollFactory provides overscrollFactory,
+                LocalObsidianDarkTheme provides isDark,
                 content = content
             )
         }

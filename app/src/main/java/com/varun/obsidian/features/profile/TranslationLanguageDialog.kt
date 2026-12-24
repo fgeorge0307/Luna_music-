@@ -22,6 +22,7 @@ import com.varun.obsidian.core.components.ObsidianDialog
 import com.varun.obsidian.core.data.local.UserPreferencesManager
 import com.varun.obsidian.core.music.lyrics.TRANSLATION_LANGUAGES
 import com.varun.obsidian.core.music.lyrics.translationLanguageName
+import com.varun.obsidian.theme.ObsidianPalette
 import java.util.Locale
 
 @Composable
@@ -50,8 +51,8 @@ fun TranslationLanguageDialog(
 
     ObsidianDialog(
         onDismissRequest = onDismiss,
-        containerColor = Color.Black,
-        borderColor = Color.White.copy(alpha = 0.10f),
+        containerColor = ObsidianPalette.ground,
+        borderColor = ObsidianPalette.ink.copy(alpha = 0.10f),
         title = "Translation language",
         showButtons = false,
         modifier = Modifier.fillMaxWidth(0.92f),
@@ -66,17 +67,17 @@ fun TranslationLanguageDialog(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Search languages", color = Color(0xFF6B7280)) },
+                    placeholder = { Text("Search languages", color = ObsidianPalette.inkMuted) },
                     leadingIcon = {
-                        Icon(Icons.Rounded.Search, contentDescription = null, tint = Color(0xFF9CA3AF))
+                        Icon(Icons.Rounded.Search, contentDescription = null, tint = ObsidianPalette.inkSecondary)
                     },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = Color.White.copy(alpha = 0.5f),
-                        unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
-                        cursorColor = Color.White
+                        focusedTextColor = ObsidianPalette.ink,
+                        unfocusedTextColor = ObsidianPalette.ink,
+                        focusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.5f),
+                        unfocusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.15f),
+                        cursorColor = ObsidianPalette.ink
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -98,7 +99,7 @@ fun TranslationLanguageDialog(
                                     .fillMaxWidth()
                                     .padding(vertical = 3.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                                    .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                                     .clickable {
                                         userPreferencesManager.translationLanguage = ""
                                         onDismiss()
@@ -109,11 +110,11 @@ fun TranslationLanguageDialog(
                                 Text(
                                     text = "App language",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = Color.White,
+                                    color = ObsidianPalette.ink,
                                     modifier = Modifier.weight(1f)
                                 )
                                 if (isSelected) {
-                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Rounded.Check, contentDescription = null, tint = ObsidianPalette.ink, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -126,7 +127,7 @@ fun TranslationLanguageDialog(
                                 .fillMaxWidth()
                                 .padding(vertical = 3.dp)
                                 .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) Color(0xFF222226) else Color.Transparent)
+                                .background(if (isSelected) ObsidianPalette.surfaceHigh else Color.Transparent)
                                 .clickable {
                                     userPreferencesManager.translationLanguage = lang.code
                                     onDismiss()
@@ -137,11 +138,11 @@ fun TranslationLanguageDialog(
                             Text(
                                 text = localizedName,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color.White,
+                                color = ObsidianPalette.ink,
                                 modifier = Modifier.weight(1f)
                             )
                             if (isSelected) {
-                                Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                                Icon(Icons.Rounded.Check, contentDescription = null, tint = ObsidianPalette.ink, modifier = Modifier.size(20.dp))
                             }
                         }
                     }

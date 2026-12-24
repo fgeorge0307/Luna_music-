@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -59,9 +60,9 @@ fun FastScrollBar(
     itemCount: Int,
     modifier: Modifier = Modifier,
     headerCount: Int = 0,
-    trackColor: Color = Color.White.copy(alpha = 0.08f),
-    thumbColor: Color = Color.White.copy(alpha = 0.40f),
-    thumbDragColor: Color = Color.White.copy(alpha = 0.85f)
+    trackColor: Color = ObsidianPalette.ink.copy(alpha = 0.08f),
+    thumbColor: Color = ObsidianPalette.ink.copy(alpha = 0.40f),
+    thumbDragColor: Color = ObsidianPalette.ink.copy(alpha = 0.85f)
 ) {
     if (itemCount <= 0) return
     val scope = rememberCoroutineScope()

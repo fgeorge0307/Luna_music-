@@ -83,6 +83,7 @@ import com.varun.obsidian.core.components.pressableScale
 import com.varun.obsidian.core.shows.ArtistShow
 import com.varun.obsidian.core.shows.ArtistShowsResult
 import com.varun.obsidian.core.utils.ArtworkUtils
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import kotlin.math.roundToInt
 
@@ -129,7 +130,7 @@ fun ArtistShowsSection(
                     fontFamily = SectionHeadingFontFamily,
                     fontWeight = FontWeight.Bold
                 ),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
             if (!showsResult.artistUrl.isNullOrBlank()) {
                 Row(
@@ -194,8 +195,8 @@ private fun ArtistShowCard(
             .onGloballyPositioned { coords -> cardCoords = coords }
             .graphicsLayer { alpha = if (isHiddenForMorph) 0f else 1f }
             .clip(RoundedCornerShape(CardCornerDp))
-            .background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Color.White.copy(alpha = 0.11f), RoundedCornerShape(CardCornerDp))
+            .background(ObsidianPalette.ink.copy(alpha = 0.06f))
+            .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.11f), RoundedCornerShape(CardCornerDp))
             .pressableScale(pressedScale = 0.96f, hapticsEnabled = false)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -326,7 +327,7 @@ private fun ArtistShowCard(
                         show.formattedShortDate
                     },
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White.copy(alpha = 0.94f),
+                    color = ObsidianPalette.ink.copy(alpha = 0.94f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -340,7 +341,7 @@ private fun ArtistShowCard(
                 Icon(
                     imageVector = Icons.Rounded.LocationOn,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.65f),
+                    tint = ObsidianPalette.ink.copy(alpha = 0.65f),
                     modifier = Modifier
                         .padding(top = 2.dp)
                         .size(13.dp)
@@ -349,7 +350,7 @@ private fun ArtistShowCard(
                     Text(
                         text = show.venueName,
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -360,7 +361,7 @@ private fun ArtistShowCard(
                     Text(
                         text = placeLine,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.66f),
+                        color = ObsidianPalette.ink.copy(alpha = 0.66f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -426,8 +427,9 @@ fun ArtistShowMorphOverlay(
         onDismissRequest()
     }
 
+    val overlayBase = if (ObsidianPalette.isDark) Color(0xFF111216) else ObsidianPalette.surface
     val surfaceBg = remember(backgroundColor) {
-        backgroundColor.copy(alpha = 0.42f).compositeOver(Color(0xFF111216))
+        backgroundColor.copy(alpha = 0.42f).compositeOver(overlayBase)
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -494,7 +496,7 @@ fun ArtistShowMorphOverlay(
                     this.clip = true
                 }
                 .background(surfaceBg, shape)
-                .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+                .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.14f), shape)
                 .pointerInput(Unit) { detectTapGestures { } }
         ) {
             // Morphing top banner artwork
@@ -598,7 +600,7 @@ fun ArtistShowMorphOverlay(
                         Text(
                             text = activeShow.venueName,
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -630,7 +632,7 @@ fun ArtistShowMorphOverlay(
                                 fontFamily = SectionHeadingFontFamily,
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = Color.White
+                            color = ObsidianPalette.ink
                         )
 
                         // WHEN block
@@ -669,7 +671,7 @@ fun ArtistShowMorphOverlay(
                                     Text(
                                         text = "Lineup",
                                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                        color = Color.White.copy(alpha = 0.72f)
+                                        color = ObsidianPalette.ink.copy(alpha = 0.72f)
                                     )
                                 }
                                 FlowRow(
@@ -680,14 +682,14 @@ fun ArtistShowMorphOverlay(
                                         Box(
                                             modifier = Modifier
                                                 .clip(CircleShape)
-                                                .background(Color.White.copy(alpha = 0.08f))
-                                                .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                                                .background(ObsidianPalette.ink.copy(alpha = 0.08f))
+                                                .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), CircleShape)
                                                 .padding(horizontal = 12.dp, vertical = 6.dp)
                                         ) {
                                             Text(
                                                 text = performer,
                                                 style = MaterialTheme.typography.labelMedium,
-                                                color = Color.White
+                                                color = ObsidianPalette.ink
                                             )
                                         }
                                     }
@@ -701,7 +703,7 @@ fun ArtistShowMorphOverlay(
                             Text(
                                 text = desc,
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.70f),
+                                color = ObsidianPalette.ink.copy(alpha = 0.70f),
                                 lineHeight = 19.sp
                             )
                         }
@@ -734,14 +736,14 @@ fun ArtistShowMorphOverlay(
                                         Icon(
                                             imageVector = Icons.Rounded.ConfirmationNumber,
                                             contentDescription = null,
-                                            tint = Color.White,
+                                            tint = ObsidianPalette.ink,
                                             modifier = Modifier.size(17.dp)
                                         )
                                         Spacer(Modifier.width(7.dp))
                                         Text(
                                             text = if (activeShow.isUpcoming) "Tickets & Info" else "Event Details",
                                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             maxLines = 1
                                         )
                                     }
@@ -753,8 +755,8 @@ fun ArtistShowMorphOverlay(
                                         horizontalArrangement = Arrangement.Center,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(12.dp))
-                                            .background(Color.White.copy(alpha = 0.08f))
-                                            .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(12.dp))
+                                            .background(ObsidianPalette.ink.copy(alpha = 0.08f))
+                                            .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.16f), RoundedCornerShape(12.dp))
                                             .pressableScale(pressedScale = 0.96f, hapticsEnabled = false)
                                             .obsidianClickable {
                                                 openExternalUrl(context, geoUri)
@@ -764,14 +766,14 @@ fun ArtistShowMorphOverlay(
                                         Icon(
                                             imageVector = Icons.Rounded.Map,
                                             contentDescription = "Open venue on map",
-                                            tint = Color.White,
+                                            tint = ObsidianPalette.ink,
                                             modifier = Modifier.size(17.dp)
                                         )
                                         Spacer(Modifier.width(6.dp))
                                         Text(
                                             text = "Map",
                                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color.White
+                                            color = ObsidianPalette.ink
                                         )
                                     }
                                 }
@@ -796,8 +798,8 @@ private fun ShowDetailInfoRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.05f))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(14.dp))
+            .background(ObsidianPalette.ink.copy(alpha = 0.05f))
+            .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.09f), RoundedCornerShape(14.dp))
             .padding(horizontal = 13.dp, vertical = 11.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(11.dp)
@@ -824,18 +826,18 @@ private fun ShowDetailInfoRow(
                     letterSpacing = 0.6.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = Color.White.copy(alpha = 0.56f)
+                color = ObsidianPalette.ink.copy(alpha = 0.56f)
             )
             Text(
                 text = primary,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = Color.White
+                color = ObsidianPalette.ink
             )
             if (!secondary.isNullOrBlank()) {
                 Text(
                     text = secondary,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.White.copy(alpha = 0.72f)
+                    color = ObsidianPalette.ink.copy(alpha = 0.72f)
                 )
             }
         }
@@ -867,7 +869,7 @@ private fun ShowArtworkImage(
     }
 
     if (model == null) {
-        Box(modifier = modifier.background(Color.White.copy(alpha = 0.08f)))
+        Box(modifier = modifier.background(ObsidianPalette.ink.copy(alpha = 0.08f)))
         return
     }
 
@@ -888,7 +890,7 @@ private fun ShowArtworkImage(
                 forceFallback = true
             }
         },
-        modifier = modifier.background(Color.White.copy(alpha = 0.08f))
+        modifier = modifier.background(ObsidianPalette.ink.copy(alpha = 0.08f))
     )
 }
 

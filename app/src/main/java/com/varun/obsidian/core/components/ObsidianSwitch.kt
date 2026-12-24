@@ -27,6 +27,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.varun.obsidian.theme.ObsidianPalette
 
 /**
  * A luxury animated fluid switch with iOS 18/VisionOS style spring physics,
@@ -88,19 +89,31 @@ fun ObsidianSwitch(
 
     // 4. Track background color & neon backglow
     val trackBgColor by animateColorAsState(
-        targetValue = if (checked) activeColor else Color(0xFF20232D),
+        targetValue = if (checked) {
+            if (isMonochrome) ObsidianPalette.ink else activeColor
+        } else if (ObsidianPalette.isDark) {
+            Color(0xFF20232D)
+        } else {
+            ObsidianPalette.surfaceHigh
+        },
         animationSpec = tween(durationMillis = 260, easing = LinearOutSlowInEasing),
         label = "switch_track_bg"
     )
 
     val trackBorderColor by animateColorAsState(
-        targetValue = if (checked) (if (isMonochrome) Color.White else activeColor.copy(alpha = 0.55f)) else Color(0xFF333746),
+        targetValue = if (checked) {
+            if (isMonochrome) ObsidianPalette.ink else activeColor.copy(alpha = 0.55f)
+        } else if (ObsidianPalette.isDark) {
+            Color(0xFF333746)
+        } else {
+            ObsidianPalette.ink.copy(alpha = 0.15f)
+        },
         animationSpec = tween(durationMillis = 260),
         label = "switch_track_border"
     )
 
     val thumbBgColor by animateColorAsState(
-        targetValue = if (isMonochrome && checked) Color.Black else Color.White,
+        targetValue = if (isMonochrome && checked) ObsidianPalette.ground else Color.White,
         animationSpec = tween(durationMillis = 260),
         label = "switch_thumb_color"
     )

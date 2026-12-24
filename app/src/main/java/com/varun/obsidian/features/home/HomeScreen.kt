@@ -136,6 +136,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.varun.obsidian.R
+import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import com.varun.obsidian.core.components.FluidPullRefreshIndicator
 import com.varun.obsidian.core.components.PulseLoader
@@ -344,7 +345,7 @@ fun DottedObsidianWordmark(
 
             // Primary circular dot (solid typographic coordinates, no blurring drift)
             drawCircle(
-                color = Color.White.copy(alpha = alpha),
+                color = ObsidianPalette.ink.copy(alpha = alpha),
                 radius = r,
                 center = Offset(dot.x, dot.y)
             )
@@ -352,7 +353,7 @@ fun DottedObsidianWordmark(
             // Tactile 3D Luminous Specular highlight when wave gleam passes over core/body dots
             if (dot.tier >= 1 && gleam > 0.45f) {
                 drawCircle(
-                    color = Color.White.copy(alpha = (alpha * 0.92f).coerceIn(0f, 1f)),
+                    color = ObsidianPalette.ink.copy(alpha = (alpha * 0.92f).coerceIn(0f, 1f)),
                     radius = r * 0.38f,
                     center = Offset(dot.x - r * 0.15f, dot.y - r * 0.15f)
                 )
@@ -482,7 +483,7 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF000000))
+            .background(ObsidianPalette.ground)
             .animatedStatusBarsPadding()
             .landscapeSafeHorizontalPadding()
             .pullRefresh(pullRefreshState)
@@ -601,8 +602,8 @@ fun HomeScreen(
                 .height(68.dp)
                 .background(
                     Brush.verticalGradient(
-                        0.00f to Color.Black.copy(alpha = 0.96f),
-                        0.60f to Color.Black.copy(alpha = 0.70f),
+                        0.00f to ObsidianPalette.ground.copy(alpha = 0.96f),
+                        0.60f to ObsidianPalette.ground.copy(alpha = 0.70f),
                         1.00f to Color.Transparent
                     )
                 )
@@ -616,36 +617,36 @@ fun HomeScreen(
 
                 val leftBrush = Brush.verticalGradient(
                     0.000f to Color.Transparent,
-                    0.010f to Color.Black.copy(alpha = 0.03f),
-                    0.030f to Color.Black.copy(alpha = 0.10f),
-                    0.055f to Color.Black.copy(alpha = 0.24f),
-                    0.090f to Color.Black.copy(alpha = 0.45f),
-                    0.130f to Color.Black.copy(alpha = 0.68f),
-                    0.175f to Color.Black.copy(alpha = 0.86f),
-                    0.225f to Color.Black.copy(alpha = 0.96f),
-                    0.275f to Color.Black,
-                    0.725f to Color.Black,
-                    0.775f to Color.Black.copy(alpha = 0.96f),
-                    0.825f to Color.Black.copy(alpha = 0.86f),
-                    0.870f to Color.Black.copy(alpha = 0.68f),
-                    0.910f to Color.Black.copy(alpha = 0.45f),
-                    0.945f to Color.Black.copy(alpha = 0.24f),
-                    0.970f to Color.Black.copy(alpha = 0.10f),
-                    0.990f to Color.Black.copy(alpha = 0.03f),
+                    0.010f to ObsidianPalette.ground.copy(alpha = 0.03f),
+                    0.030f to ObsidianPalette.ground.copy(alpha = 0.10f),
+                    0.055f to ObsidianPalette.ground.copy(alpha = 0.24f),
+                    0.090f to ObsidianPalette.ground.copy(alpha = 0.45f),
+                    0.130f to ObsidianPalette.ground.copy(alpha = 0.68f),
+                    0.175f to ObsidianPalette.ground.copy(alpha = 0.86f),
+                    0.225f to ObsidianPalette.ground.copy(alpha = 0.96f),
+                    0.275f to ObsidianPalette.ground,
+                    0.725f to ObsidianPalette.ground,
+                    0.775f to ObsidianPalette.ground.copy(alpha = 0.96f),
+                    0.825f to ObsidianPalette.ground.copy(alpha = 0.86f),
+                    0.870f to ObsidianPalette.ground.copy(alpha = 0.68f),
+                    0.910f to ObsidianPalette.ground.copy(alpha = 0.45f),
+                    0.945f to ObsidianPalette.ground.copy(alpha = 0.24f),
+                    0.970f to ObsidianPalette.ground.copy(alpha = 0.10f),
+                    0.990f to ObsidianPalette.ground.copy(alpha = 0.03f),
                     1.000f to Color.Transparent,
                     startY = yCenterPx - rPx,
                     endY = yCenterPx + rPx
                 )
                 val rightBrush = Brush.radialGradient(
-                    0.00f to Color.Black,
-                    0.45f to Color.Black,
-                    0.55f to Color.Black.copy(alpha = 0.96f),
-                    0.65f to Color.Black.copy(alpha = 0.86f),
-                    0.74f to Color.Black.copy(alpha = 0.68f),
-                    0.82f to Color.Black.copy(alpha = 0.45f),
-                    0.89f to Color.Black.copy(alpha = 0.24f),
-                    0.94f to Color.Black.copy(alpha = 0.10f),
-                    0.98f to Color.Black.copy(alpha = 0.03f),
+                    0.00f to ObsidianPalette.ground,
+                    0.45f to ObsidianPalette.ground,
+                    0.55f to ObsidianPalette.ground.copy(alpha = 0.96f),
+                    0.65f to ObsidianPalette.ground.copy(alpha = 0.86f),
+                    0.74f to ObsidianPalette.ground.copy(alpha = 0.68f),
+                    0.82f to ObsidianPalette.ground.copy(alpha = 0.45f),
+                    0.89f to ObsidianPalette.ground.copy(alpha = 0.24f),
+                    0.94f to ObsidianPalette.ground.copy(alpha = 0.10f),
+                    0.98f to ObsidianPalette.ground.copy(alpha = 0.03f),
                     1.00f to Color.Transparent,
                     center = Offset(xCenterPx, yCenterPx),
                     radius = rPx
@@ -702,8 +703,8 @@ fun HomeScreen(
                     .padding(top = 6.dp, end = 16.dp)
                     .size(42.dp)
                     .clip(CircleShape)
-                    .background(Color(0xFF18181B))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), CircleShape)
+                    .background(ObsidianPalette.surfaceElevated)
+                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), CircleShape)
                     .obsidianClickable {
                         if (account != null) {
                             onProfileClick()
@@ -726,7 +727,7 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Rounded.AccountCircle,
                         contentDescription = "Sign in",
-                        tint = Color.White.copy(alpha = 0.85f),
+                        tint = ObsidianPalette.ink.copy(alpha = 0.85f),
                         modifier = Modifier.size(24.dp)
                     )
                 }
@@ -902,14 +903,14 @@ private fun ShelvesLazyColumn(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 22.sp
                             ),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "Available offline",
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                            color = Color(0xFF94A3B8),
+                            color = ObsidianPalette.inkSecondary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1086,7 +1087,7 @@ private fun MorphingYouTubeLibrarySection(
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
-                            .background(Color.Black)
+                            .background(ObsidianPalette.ground)
                             .obsidianClickable(onClick = onToggle)
                             .padding(horizontal = 18.dp, vertical = 10.dp),
                         contentAlignment = Alignment.Center
@@ -1098,7 +1099,7 @@ private fun MorphingYouTubeLibrarySection(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
                             ),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -1145,7 +1146,7 @@ private fun OfflineDownloadedPlaylistsRow(
                         .size(148.dp)
                         .shadow(8.dp, RoundedCornerShape(14.dp))
                         .clip(RoundedCornerShape(14.dp))
-                        .background(Color(0xFF1E212B)),
+                        .background(ObsidianPalette.surfaceElevated),
                     contentAlignment = Alignment.Center
                 ) {
                     if (folder.coverUrl.isNotBlank()) {
@@ -1188,14 +1189,14 @@ private fun OfflineDownloadedPlaylistsRow(
                 Text(
                     text = folder.name,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = "${folder.tracks.size} downloaded",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF94A3B8),
+                    color = ObsidianPalette.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1276,7 +1277,7 @@ private fun RecentShelfSection(
                         fontWeight = FontWeight.Bold,
                         fontSize = 24.sp
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1286,7 +1287,7 @@ private fun RecentShelfSection(
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 14.sp
                     ),
-                    color = Color(0xFF94A3B8),
+                    color = ObsidianPalette.inkSecondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1352,7 +1353,7 @@ private fun CompactTrackRow(
             .clip(RoundedCornerShape(10.dp))
             .drawBehind {
                 val a = pressAlpha.value
-                if (a > 0f) drawRect(Color.White.copy(alpha = a))
+                if (a > 0f) drawRect(ObsidianPalette.ink.copy(alpha = a))
             }
             .tapHapticClickable(
                 interactionSource = interactionSource,
@@ -1366,7 +1367,7 @@ private fun CompactTrackRow(
             modifier = Modifier
                 .size(48.dp)
                 .clip(RoundedCornerShape(7.dp))
-                .background(Color(0xFF1E212B)),
+                .background(ObsidianPalette.surfaceElevated),
             contentAlignment = Alignment.Center
         ) {
             if (track.thumbnailUrl.isNotBlank()) {
@@ -1382,7 +1383,7 @@ private fun CompactTrackRow(
                 Icon(
                     Icons.Rounded.MusicNote,
                     contentDescription = null,
-                    tint = Color(0xFF64748B),
+                    tint = ObsidianPalette.inkMuted,
                     modifier = Modifier.size(24.dp)
                 )
             }
@@ -1413,7 +1414,7 @@ private fun CompactTrackRow(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 ),
-                color = if (isCurrent) PlayingAccent else Color.White,
+                color = if (isCurrent) PlayingAccent else ObsidianPalette.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1423,7 +1424,7 @@ private fun CompactTrackRow(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 13.sp
                 ),
-                color = Color(0xFF94A3B8),
+                color = ObsidianPalette.inkSecondary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1464,7 +1465,7 @@ private fun HeroShelfSection(
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1474,7 +1475,7 @@ private fun HeroShelfSection(
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 14.sp
                         ),
-                        color = Color(0xFF94A3B8),
+                        color = ObsidianPalette.inkSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1535,7 +1536,7 @@ private fun HeroCard(
             .aspectRatio(0.92f)
             .shadow(10.dp, RoundedCornerShape(18.dp))
             .clip(RoundedCornerShape(18.dp))
-            .background(Color(0xFF1E212B))
+            .background(ObsidianPalette.surfaceElevated)
             .obsidianClickable(onClick = onClick)
     ) {
         val context = LocalContext.current
@@ -1552,7 +1553,7 @@ private fun HeroCard(
             Icon(
                 Icons.Rounded.MusicNote,
                 contentDescription = null,
-                tint = Color(0xFF64748B),
+                tint = ObsidianPalette.inkMuted,
                 modifier = Modifier
                     .size(48.dp)
                     .align(Alignment.Center)
@@ -1635,7 +1636,7 @@ private fun StandardShelfSection(
                         fontWeight = FontWeight.Bold,
                         fontSize = 22.sp
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -1645,7 +1646,7 @@ private fun StandardShelfSection(
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 14.sp
                         ),
-                        color = Color(0xFF94A3B8),
+                        color = ObsidianPalette.inkSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1689,13 +1690,13 @@ private fun StandardShelfSection(
                             .size(cardSize)
                             .shadow(8.dp, if (isArtist) CircleShape else RoundedCornerShape(12.dp))
                             .clip(if (isArtist) CircleShape else RoundedCornerShape(12.dp))
-                            .background(Color(0xFF1E212B)),
+                            .background(ObsidianPalette.surfaceElevated),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             Icons.Rounded.MusicNote,
                             contentDescription = null,
-                            tint = Color(0xFF334155),
+                            tint = ObsidianPalette.inkMuted,
                             modifier = Modifier.size(36.dp)
                         )
                         if (track.thumbnailUrl.isNotEmpty()) {
@@ -1732,14 +1733,14 @@ private fun StandardShelfSection(
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontWeight = FontWeight.Bold, fontSize = 15.sp
                             ),
-                            color = if (isCurrent) PlayingAccent else Color.White,
+                            color = if (isCurrent) PlayingAccent else ObsidianPalette.ink,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
                             text = "Artist",
                             style = MaterialTheme.typography.bodySmall,
-                            color = Color(0xFF94A3B8),
+                            color = ObsidianPalette.inkSecondary,
                             maxLines = 1
                         )
                     } else {
@@ -1754,7 +1755,7 @@ private fun StandardShelfSection(
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
-                                    color = if (isCurrent) PlayingAccent else Color.White,
+                                    color = if (isCurrent) PlayingAccent else ObsidianPalette.ink,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -1767,7 +1768,7 @@ private fun StandardShelfSection(
                                 Text(
                                     text = secondaryText,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF94A3B8),
+                                    color = ObsidianPalette.inkSecondary,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -1914,7 +1915,7 @@ private fun HomeScreenError(message: String, onRetry: () -> Unit) {
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF94A3B8)
+                color = ObsidianPalette.inkSecondary
             )
             Spacer(modifier = Modifier.height(12.dp))
             Box(
@@ -1990,12 +1991,12 @@ private fun HomeCategoryChips(
 
                 // Black pill with white text; White pill with black text when selected; NO outline!
                 val backgroundColor by animateColorAsState(
-                    targetValue = if (isSelected) Color.White else Color(0xFF18181B),
+                    targetValue = if (isSelected) ObsidianPalette.ink else ObsidianPalette.surfaceElevated,
                     animationSpec = tween(durationMillis = 150),
                     label = "cat_bg_${category.name}"
                 )
                 val textColor by animateColorAsState(
-                    targetValue = if (isSelected) Color(0xFF000000) else Color.White,
+                    targetValue = if (isSelected) ObsidianPalette.ground else ObsidianPalette.ink,
                     animationSpec = tween(durationMillis = 150),
                     label = "cat_text_${category.name}"
                 )

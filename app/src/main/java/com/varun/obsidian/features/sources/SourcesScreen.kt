@@ -46,6 +46,7 @@ import com.varun.obsidian.core.sources.SourceHealth
 import com.varun.obsidian.core.sources.SourceKind
 import com.varun.obsidian.core.sources.SourceRegistry
 import com.varun.obsidian.features.profile.SpotifyIntegrationViewModel
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -126,7 +127,7 @@ fun SourcesScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF000000))
+            .background(ObsidianPalette.ground)
     ) {
         Column(
             modifier = Modifier
@@ -146,12 +147,12 @@ fun SourcesScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFF1E2029))
+                        .background(ObsidianPalette.surface)
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                         contentDescription = "Back",
-                        tint = Color.White,
+                        tint = ObsidianPalette.ink,
                         modifier = Modifier.size(20.dp)
                     )
                 }
@@ -164,7 +165,7 @@ fun SourcesScreen(
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     ),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     modifier = Modifier.weight(1f)
                 )
 
@@ -175,7 +176,7 @@ fun SourcesScreen(
                         modifier = Modifier
                             .size(40.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFF1E2029))
+                            .background(ObsidianPalette.surface)
                     ) {
                         if (isAnyProbing) {
                             CircularProgressIndicator(
@@ -187,7 +188,7 @@ fun SourcesScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
                                 contentDescription = "Recheck addons",
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -219,12 +220,12 @@ fun SourcesScreen(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
                         ),
-                        color = Color(0xFF6B7280)
+                        color = ObsidianPalette.inkMuted
                     )
                     Text(
                         text = "Tried in priority order",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF4B5563)
+                        color = ObsidianPalette.inkMuted
                     )
                 }
 
@@ -233,7 +234,7 @@ fun SourcesScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(20.dp))
-                        .background(Color.Black)
+                        .background(ObsidianPalette.surface)
                 ) {
                     // User Addon Rows
                     userAddons.forEachIndexed { index, addon ->
@@ -257,12 +258,12 @@ fun SourcesScreen(
                         }
 
                         val statusColor = when {
-                            !addon.enabled -> Color(0xFF6B7280)
-                            isProbing && runtimeHealth == null -> Color(0xFF8E95A5)
+                            !addon.enabled -> ObsidianPalette.inkMuted
+                            isProbing && runtimeHealth == null -> ObsidianPalette.inkSecondary
                             health is SourceHealth.Ok -> Color(0xFF10B981)
                             health is SourceHealth.Rejected -> Color(0xFFEF4444)
                             health is SourceHealth.Unreachable -> Color(0xFFF59E0B)
-                            else -> Color(0xFF8E95A5)
+                            else -> ObsidianPalette.inkSecondary
                         }
 
                         val caps = remember(addon, health, healthTick, capabilitiesMap[addon.id]) {
@@ -301,7 +302,7 @@ fun SourcesScreen(
                                             Icon(
                                                 imageVector = Icons.Rounded.KeyboardArrowUp,
                                                 contentDescription = "Move Up",
-                                                tint = if (index > 0) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.15f),
+                                                tint = if (index > 0) ObsidianPalette.ink.copy(alpha = 0.7f) else ObsidianPalette.ink.copy(alpha = 0.15f),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -320,7 +321,7 @@ fun SourcesScreen(
                                             Icon(
                                                 imageVector = Icons.Rounded.KeyboardArrowDown,
                                                 contentDescription = "Move Down",
-                                                tint = if (index < userAddons.lastIndex) Color.White.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.15f),
+                                                tint = if (index < userAddons.lastIndex) ObsidianPalette.ink.copy(alpha = 0.7f) else ObsidianPalette.ink.copy(alpha = 0.15f),
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -342,12 +343,12 @@ fun SourcesScreen(
                                             viewModel.playbackController.invalidateStreamCaches()
                                         }
                                     },
-                                    activeColor = Color.White
+                                    activeColor = ObsidianPalette.ink
                                 )
                             }
                         )
                         HorizontalDivider(
-                            color = Color.White.copy(alpha = 0.06f),
+                            color = ObsidianPalette.ink.copy(alpha = 0.06f),
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
@@ -362,7 +363,7 @@ fun SourcesScreen(
                         icon = Icons.Rounded.GraphicEq,
                         title = "JioSaavn",
                         subtitle = if (jioSaavnEnabled) "Optional 320kbps AAC/MP4. Catalogue matching risk." else "Disabled · 320kbps AAC",
-                        subtitleColor = if (jioSaavnEnabled) Color(0xFF8E95A5) else Color(0xFF6B7280),
+                        subtitleColor = if (jioSaavnEnabled) ObsidianPalette.inkSecondary else ObsidianPalette.inkMuted,
                         capabilities = jioSaavnCaps,
                         switchContent = {
                             ObsidianSwitch(
@@ -379,13 +380,13 @@ fun SourcesScreen(
                                         }
                                     }
                                 },
-                                activeColor = Color.White
+                                activeColor = ObsidianPalette.ink
                             )
                         }
                     )
 
                     HorizontalDivider(
-                        color = Color.White.copy(alpha = 0.06f),
+                        color = ObsidianPalette.ink.copy(alpha = 0.06f),
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
 
@@ -403,7 +404,7 @@ fun SourcesScreen(
                     )
 
                     HorizontalDivider(
-                        color = Color.White.copy(alpha = 0.06f),
+                        color = ObsidianPalette.ink.copy(alpha = 0.06f),
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
 
@@ -432,7 +433,7 @@ fun SourcesScreen(
                 Text(
                     text = "JioSaavn streams provide up to 320kbps audio. Matching is catalogue-based, so occasionally a remix, instrumental, or alternate version could be selected.\n\nAre you sure you want to enable JioSaavn as a source?",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF9CA3AF),
+                    color = ObsidianPalette.inkSecondary,
                     lineHeight = 20.sp
                 )
 
@@ -445,7 +446,7 @@ fun SourcesScreen(
                     TextButton(
                         onClick = { showJioSaavnConfirm = false }
                     ) {
-                        Text(text = "Cancel", color = Color(0xFF9CA3AF))
+                        Text(text = "Cancel", color = ObsidianPalette.inkSecondary)
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
@@ -506,9 +507,9 @@ private fun SourceItemRow(
     title: String,
     subtitle: String,
     positionNumber: Int? = null,
-    iconTint: Color = Color.White,
-    titleColor: Color = Color.White,
-    subtitleColor: Color = Color(0xFF8E95A5),
+    iconTint: Color = ObsidianPalette.ink,
+    titleColor: Color = ObsidianPalette.ink,
+    subtitleColor: Color = ObsidianPalette.inkSecondary,
     capabilities: SourceCapabilities? = null,
     badge: String? = null,
     trailingIcon: ImageVector? = null,
@@ -532,7 +533,7 @@ private fun SourceItemRow(
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
                 ),
-                color = Color(0xFF6B7280),
+                color = ObsidianPalette.inkMuted,
                 modifier = Modifier.width(24.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
@@ -542,7 +543,7 @@ private fun SourceItemRow(
             modifier = Modifier
                 .size(38.dp)
                 .clip(CircleShape)
-                .background(Color(0xFF262833)),
+                .background(ObsidianPalette.surfaceHigh),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -591,12 +592,12 @@ private fun SourceItemRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
-                    .background(Color(0xFF262833))
+                    .background(ObsidianPalette.surfaceHigh)
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = badge,
-                    color = Color(0xFFD1D5DB),
+                    color = ObsidianPalette.ink,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -611,7 +612,7 @@ private fun SourceItemRow(
             Icon(
                 imageVector = trailingIcon,
                 contentDescription = null,
-                tint = Color(0xFF8E95A5),
+                tint = ObsidianPalette.inkSecondary,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -635,8 +636,8 @@ private fun DarkSourcesDialog(
                 .fillMaxWidth(0.92f)
                 .widthIn(max = 540.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color(0xFF14161F))
-                .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
+                .background(ObsidianPalette.surfaceElevated)
+                .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.08f), RoundedCornerShape(24.dp))
                 .padding(24.dp)
         ) {
             Column(
@@ -650,7 +651,7 @@ private fun DarkSourcesDialog(
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     ),
-                    color = Color.White
+                    color = ObsidianPalette.ink
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -792,7 +793,7 @@ private fun AddonEditorDialog(
             Text(
                 text = "Are you sure you want to delete \"${config.displayName}\"? It will be removed from your music sources.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color(0xFF9CA3AF)
+                color = ObsidianPalette.inkSecondary
             )
 
             Spacer(modifier = Modifier.height(20.dp))
@@ -802,7 +803,7 @@ private fun AddonEditorDialog(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = { showDeleteConfirmation = false }) {
-                    Text("Cancel", color = Color(0xFF9CA3AF))
+                    Text("Cancel", color = ObsidianPalette.inkSecondary)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
@@ -831,18 +832,18 @@ private fun AddonEditorDialog(
                 url = it
                 statusMessage = null
             },
-            label = { Text("Addon Server URL", color = Color(0xFF8E95A5)) },
-            placeholder = { Text("https://my-addon.example.com", color = Color(0xFF4B5563)) },
+            label = { Text("Addon Server URL", color = ObsidianPalette.inkSecondary) },
+            placeholder = { Text("https://my-addon.example.com", color = ObsidianPalette.inkMuted) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
+                focusedTextColor = ObsidianPalette.ink,
+                unfocusedTextColor = ObsidianPalette.ink,
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
-                focusedContainerColor = Color(0xFF141414),
-                unfocusedContainerColor = Color(0xFF141414)
+                unfocusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.15f),
+                focusedContainerColor = ObsidianPalette.surface,
+                unfocusedContainerColor = ObsidianPalette.surface
             ),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next)
         )
@@ -852,18 +853,18 @@ private fun AddonEditorDialog(
         OutlinedTextField(
             value = label,
             onValueChange = { label = it },
-            label = { Text("Display Label (Optional)", color = Color(0xFF8E95A5)) },
-            placeholder = { Text("e.g. FLAC Hi-Res Provider", color = Color(0xFF4B5563)) },
+            label = { Text("Display Label (Optional)", color = ObsidianPalette.inkSecondary) },
+            placeholder = { Text("e.g. FLAC Hi-Res Provider", color = ObsidianPalette.inkMuted) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White,
+                focusedTextColor = ObsidianPalette.ink,
+                unfocusedTextColor = ObsidianPalette.ink,
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = Color.White.copy(alpha = 0.15f),
-                focusedContainerColor = Color(0xFF141414),
-                unfocusedContainerColor = Color(0xFF141414)
+                unfocusedBorderColor = ObsidianPalette.ink.copy(alpha = 0.15f),
+                focusedContainerColor = ObsidianPalette.surface,
+                unfocusedContainerColor = ObsidianPalette.surface
             ),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() })
@@ -876,7 +877,7 @@ private fun AddonEditorDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(Color(0xFF1E2029))
+                    .background(ObsidianPalette.surface)
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -888,7 +889,7 @@ private fun AddonEditorDialog(
                 Spacer(modifier = Modifier.width(10.dp))
                 Text(
                     text = "Verifying HTTPS, manifest, search & lossless stream...",
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     fontSize = 12.5.sp
                 )
             }
@@ -973,7 +974,7 @@ private fun AddonEditorDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel", color = Color(0xFF9CA3AF))
+                        Text("Cancel", color = ObsidianPalette.inkSecondary)
                     }
 
                     Button(
@@ -1018,7 +1019,7 @@ private fun SourceCapabilityTextList(
         if (qualityLabel != null) {
             Text(
                 text = qualityLabel,
-                color = Color.White,
+                color = ObsidianPalette.ink,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Normal,
                 maxLines = 1,
@@ -1027,7 +1028,7 @@ private fun SourceCapabilityTextList(
         }
         Text(
             text = downloadLabel,
-            color = Color.White,
+            color = ObsidianPalette.ink,
             fontSize = 12.sp,
             fontWeight = FontWeight.Normal,
             maxLines = 1,

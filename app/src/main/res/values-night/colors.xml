@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark/system-dark window background — prevents white flash before Compose's first frame -->
+    <color name="splash_background">#0E0E10</color>
+</resources>

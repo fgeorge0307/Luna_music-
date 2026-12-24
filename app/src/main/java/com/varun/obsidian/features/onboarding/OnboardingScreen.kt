@@ -22,12 +22,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.varun.obsidian.core.components.PrimaryButton
 import com.varun.obsidian.core.illustrations.OnboardingIllustration
+import com.varun.obsidian.theme.ObsidianPalette
 
 @Composable
 fun OnboardingScreen(
@@ -36,7 +36,7 @@ fun OnboardingScreen(
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFFAFAFC)) // Off-white clean background per image
+            .background(ObsidianPalette.ground) // Clean background per mode
     ) {
         val isLandscape = maxWidth > maxHeight
         if (!isLandscape) {
@@ -70,7 +70,7 @@ fun OnboardingScreen(
                         lineHeight = 40.sp,
                         fontWeight = FontWeight.Black
                     ),
-                    color = Color(0xFF1E1E24),
+                    color = ObsidianPalette.ink,
                     modifier = Modifier.padding(bottom = 32.dp)
                 )
 
@@ -118,7 +118,7 @@ fun OnboardingScreen(
                             lineHeight = 34.sp,
                             fontWeight = FontWeight.Black
                         ),
-                        color = Color(0xFF1E1E24),
+                        color = ObsidianPalette.ink,
                         modifier = Modifier.padding(bottom = 24.dp)
                     )
                     PrimaryButton(

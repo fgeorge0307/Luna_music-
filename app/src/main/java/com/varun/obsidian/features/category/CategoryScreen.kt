@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -63,7 +64,7 @@ import com.varun.obsidian.core.ui.optimizedHazeEffect
 import com.varun.obsidian.core.utils.ArtworkUtils
 import com.varun.obsidian.core.utils.RobustImmersiveMode
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
-import com.varun.obsidian.features.album.AlbumArtworkPalette
+import com.varun.obsidian.features.album.artworkPaletteFor
 import com.varun.obsidian.features.album.ReleaseHeader
 import com.varun.obsidian.features.album.PageBackground
 import com.varun.obsidian.features.album.DetailSearchField
@@ -73,6 +74,7 @@ import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeStyle
 import dev.chrisbanes.haze.HazeTint
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.launch
 
 
@@ -107,7 +109,7 @@ fun CategoryScreen(
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = Color(0xFF000000)
+        containerColor = ObsidianPalette.ground
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -134,10 +136,10 @@ fun CategoryScreen(
                                 .align(Alignment.Start)
                                 .detailBackGlass()
                         ) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = Color.White)
+                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = ObsidianPalette.ink)
                         }
                         Spacer(modifier = Modifier.weight(1f))
-                        Text(text = state.message, color = Color.Gray, style = MaterialTheme.typography.bodyLarge)
+                        Text(text = state.message, color = ObsidianPalette.inkMuted, style = MaterialTheme.typography.bodyLarge)
                         Spacer(modifier = Modifier.weight(1f))
                     }
                 }
@@ -321,17 +323,8 @@ private fun StandardCategoryContent(
     onShuffleClick: (List<SearchResult>) -> Unit = {},
     onArtistClick: ((String) -> Unit)? = null
 ) {
-    var dominantColor by remember { mutableStateOf(Color(0xFF121212)) }
-    val palette = remember(dominantColor) {
-        AlbumArtworkPalette(
-            wash = dominantColor,
-            onBackground = Color.White,
-            onBackgroundVariant = Color.White.copy(alpha = 0.70f),
-            accent = Color.White,
-            divider = Color.White.copy(alpha = 0.10f),
-            elevated = Color.White.copy(alpha = 0.08f)
-        )
-    }
+    var dominantColor by remember { mutableStateOf(ObsidianPalette.surface) }
+    val palette = remember(dominantColor) { artworkPaletteFor(dominantColor) }
     val firstImageUrl = results.firstOrNull { it.thumbnailUrl.isNotEmpty() }?.thumbnailUrl
 
     var searching by remember { mutableStateOf(false) }
@@ -476,11 +469,12 @@ fun CategoryTrackItem(
     result: SearchResult,
     isLoading: Boolean,
     onClick: () -> Unit,
-    surfaceColor: Color = Color(0xFF000000),
+    surfaceColor: Color = ObsidianPalette.ground,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
     trackActionViewModel: TrackActionViewModel = hiltViewModel()
 ) {
+    val foreground = if (surfaceColor.luminance() > 0.45f) ObsidianPalette.ink else Color.White
     SwipeToQueueContainer(
         onSwipeToQueue = { trackActionViewModel.addToQueue(result) },
         surfaceColor = surfaceColor
@@ -508,7 +502,7 @@ fun CategoryTrackItem(
                     Text(
                         text = "$index",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White.copy(alpha = 0.65f),
+                        color = foreground.copy(alpha = 0.65f),
                     )
                 }
             }
@@ -547,7 +541,7 @@ fun CategoryTrackItem(
                     text = result.title,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.SemiBold,
-                        color = if (isCurrent) MaterialTheme.colorScheme.primary else Color.White
+                        color = if (isCurrent) MaterialTheme.colorScheme.primary else foreground
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -555,7 +549,7 @@ fun CategoryTrackItem(
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = result.uploader,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = Color.White.copy(alpha = 0.70f)),
+                    style = MaterialTheme.typography.bodyMedium.copy(color = foreground.copy(alpha = 0.70f)),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -596,7 +590,7 @@ private fun CategoryShelvesContent(
                     Text(
                         text = title,
                         style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
@@ -617,7 +611,7 @@ private fun CategoryShelvesContent(
                                 Text(
                                     text = shelf.title,
                                     style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
-                                    color = Color.White,
+                                    color = ObsidianPalette.ink,
                                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
                                 )
                                 LazyRow(
@@ -662,7 +656,7 @@ private fun CategoryShelvesContent(
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color.White,
+                    tint = ObsidianPalette.ink,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -686,7 +680,7 @@ private fun CategoryShelfCard(
             modifier = Modifier
                 .size(150.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(Color.White.copy(alpha = 0.05f))
+                .background(ObsidianPalette.ink.copy(alpha = 0.05f))
         ) {
             AsyncImage(
                 model = item.thumbnailUrl,
@@ -713,7 +707,7 @@ private fun CategoryShelfCard(
         Text(
             text = item.title,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = Color.White,
+            color = ObsidianPalette.ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -721,7 +715,7 @@ private fun CategoryShelfCard(
             Text(
                 text = item.uploader,
                 style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray,
+                color = ObsidianPalette.inkMuted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
