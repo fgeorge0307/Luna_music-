@@ -30,8 +30,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -480,13 +483,13 @@ fun HistoryScreen(
                                             .weight(1f)
                                             .height(185.dp)
                                     ) { page ->
-                                        val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
-                                        val absOffset = pageOffset.absoluteValue.coerceIn(0f, 1f)
-
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .graphicsLayer {
+                                                    // Read pager state in the layer so swiping tilts/scales without recomposing card content.
+                                                    val pageOffset = ((pagerState.currentPage - page) + pagerState.currentPageOffsetFraction)
+                                                    val absOffset = pageOffset.absoluteValue.coerceIn(0f, 1f)
                                                     // 3D Tilt and scale transition as cards scroll vertically
                                                     val scale = 1f - (absOffset * 0.08f)
                                                     scaleX = scale
@@ -590,28 +593,27 @@ fun HistoryScreen(
                                     Spacer(modifier = Modifier.width(10.dp))
 
                                     // Continuously animated vertical indicator dots
-                                    val currentPage = pagerState.currentPage
-                                    val offsetFraction = pagerState.currentPageOffsetFraction
-
                                     Column(
                                         modifier = Modifier.padding(vertical = 4.dp),
                                         verticalArrangement = Arrangement.spacedBy(6.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         repeat(4) { index ->
-                                            val pageDiff = (currentPage - index) + offsetFraction
-                                            val distance = pageDiff.absoluteValue.coerceIn(0f, 1f)
-                                            val progress = (1f - distance).coerceIn(0f, 1f)
-
-                                            val dotHeight = 6.dp + (16.dp * progress)
-                                            val dotAlpha = 0.22f + (0.78f * progress)
-
                                             Box(
                                                 modifier = Modifier
                                                     .width(5.dp)
-                                                    .height(dotHeight)
-                                                    .clip(RoundedCornerShape(3.dp))
-                                                    .background(Color.White.copy(alpha = dotAlpha))
+                                                    .height(22.dp)
+                                                    .drawBehind {
+                                                        val pageDiff = (pagerState.currentPage - index) + pagerState.currentPageOffsetFraction
+                                                        val progress = (1f - pageDiff.absoluteValue.coerceIn(0f, 1f)).coerceIn(0f, 1f)
+                                                        val dotHeight = (6.dp + 16.dp * progress).toPx().coerceAtMost(size.height)
+                                                        drawRoundRect(
+                                                            color = Color.White.copy(alpha = 0.22f + 0.78f * progress),
+                                                            topLeft = Offset(0f, (size.height - dotHeight) * 0.5f),
+                                                            size = Size(size.width, dotHeight),
+                                                            cornerRadius = CornerRadius(size.width * 0.6f),
+                                                        )
+                                                    }
                                                     .clickable {
                                                         coroutineScope.launch {
                                                             pagerState.animateScrollToPage(index)

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -165,7 +166,7 @@ fun SplashScreen(
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(top = 180.dp)
-                .offset(y = textOffset)
+                .offset { IntOffset(0, textOffset.roundToPx()) }
                 .alpha(textAlpha)
         )
 
@@ -191,7 +192,7 @@ fun SplashScreen(
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(top = 230.dp)
-                .offset(y = taglineOffset)
+                .offset { IntOffset(0, taglineOffset.roundToPx()) }
                 .alpha(taglineAlpha)
         )
     }

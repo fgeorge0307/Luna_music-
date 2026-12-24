@@ -3131,7 +3131,7 @@ private fun AnimatedIntegrationInput(
                             tint = if (isValid) Color.White else Color(0xFF6B7280),
                             modifier = Modifier
                                 .size(22.dp)
-                                .offset(x = if (isValid) arrowNudgeX.dp else 0.dp)
+                                .offset { IntOffset(if (isValid) arrowNudgeX.dp.roundToPx() else 0, 0) }
                         )
                     }
                 }
