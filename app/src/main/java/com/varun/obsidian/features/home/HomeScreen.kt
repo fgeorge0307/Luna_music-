@@ -275,7 +275,7 @@ fun DottedObsidianWordmark(
 
     val typeface = remember(context) {
         try {
-            ResourcesCompat.getFont(context, R.font.futura_pt_extrabold)
+            ResourcesCompat.getFont(context, R.font.futura_pt_book)
                 ?: Typeface.create("sans-serif-black", Typeface.BOLD)
         } catch (e: Throwable) {
             Typeface.create("sans-serif-black", Typeface.BOLD)

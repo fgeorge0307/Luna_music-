@@ -9,13 +9,13 @@ import androidx.compose.ui.unit.sp
 import com.varun.obsidian.R
 
 val FuturaPtFontFamily = FontFamily(
-    Font(R.font.futura_pt_light, FontWeight.Light),
+    Font(R.font.futura_pt_book, FontWeight.Light),
     Font(R.font.futura_pt_book, FontWeight.Normal),
-    Font(R.font.futura_pt_medium, FontWeight.Medium),
-    Font(R.font.futura_pt_demi, FontWeight.SemiBold),
-    Font(R.font.futura_pt_bold, FontWeight.Bold),
-    Font(R.font.futura_pt_extrabold, FontWeight.ExtraBold),
-    Font(R.font.futura_pt_extrabold, FontWeight.Black)
+    Font(R.font.futura_pt_book, FontWeight.Medium),
+    Font(R.font.futura_pt_book, FontWeight.SemiBold),
+    Font(R.font.futura_pt_book, FontWeight.Bold),
+    Font(R.font.futura_pt_book, FontWeight.ExtraBold),
+    Font(R.font.futura_pt_book, FontWeight.Black)
 )
 
 val ObsidianDisplayFontFamily = FuturaPtFontFamily
