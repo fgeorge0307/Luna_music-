@@ -1,28 +1,24 @@
 {
   "versionCode": 17,
   "versionName": "3.5.3",
-  "downloadUrl": "https://github.com/Varun7009/Obsidian-Music/releases/download/V3.5.3/ObsidianMusic-v3.5.3.apk",
-  "sha256": "0a5facab05fe0e9ef6d6aafceac6ac6a8c252a4fa57ec952357904a012f39b2f",
-  "size": "78.5 MB",
-  "releaseDate": "18 December 2026",
-  "bannerUrl": "https://raw.githubusercontent.com/Varun7009/Obsidian-Music/main/Banner/Update.png",
+  "downloadUrl": "https://github.com/fgeorge0307/Luna_music-/releases/download/v3.5.3/LunaMusic-v3.5.3.apk",
+  "sha256": "b3b487cd602df996948c4d262dbdb145df05a95ff25e28e0b18c785e321a57e6",
+  "size": "64 MB",
+  "releaseDate": "24 December 2026",
+  "bannerUrl": "https://raw.githubusercontent.com/fgeorge0307/Luna_music-/main/Banner/Update.png",
   "changelog": [
     {
-      "title": "Hotfix Release Overview",
-      "description": "Addresses playback reliability issues, adds local diagnostic log downloads for easier troubleshooting, and improves overall app stability and smoothness."
+      "title": "Welcome to Luna Music",
+      "description": "Fresh Luna Music branding, adaptive launcher icon across all densities, and custom Futura PT typography throughout the app."
     },
     {
-      "title": "Playback & Music Player Fixes",
-      "description": "Fixed playback issues affecting track stability and audio continuity in the music player, and improved playback handling to reduce unexpected interruptions and glitches."
+      "title": "Free World Online Radio",
+      "description": "Stream live stations across UK / EU, Africa, Americas, USA / Canada, and Asia with country sub-filters, saved favorites, and live ICY Now Playing titles."
     },
     {
-      "title": "Local Diagnostic Logs Download",
-      "description": "Added the ability to download diagnostic logs directly to local device storage so you can easily inspect or attach them when reporting bugs."
-    },
-    {
-      "title": "Stability & Smoothness",
-      "description": "Improved overall app stability to prevent unexpected crashes, and tuned UI responsiveness and transitions for a smoother playback and browsing experience."
+      "title": "Lossless Audio & DSP",
+      "description": "Native libFLAC decoding, Media3 ExoPlayer precision audio sink, 16-band JadOO DSP, synced lyrics, and home screen widgets."
     }
   ],
-  "additionalNotes": "If you run into any playback or app issues, please download your local logs and share them in our Telegram group (t.me/obsidianmusichelp) or open an issue on GitHub (github.com/Varun7009/Obsidian-Music/issues)."
+  "additionalNotes": "If you run into any issues, download local diagnostic logs from About and open an issue at github.com/fgeorge0307/Luna_music-/issues."
 }
