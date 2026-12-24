@@ -44,6 +44,7 @@ sealed class CooldownResult {
     ) : CooldownResult()
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 object AppDiagnosticManager {
     private const val TAG = "AppDiagnosticManager"
     private const val PREFS_NAME = "obsidian_diagnostic_prefs"
@@ -395,7 +396,7 @@ object AppDiagnosticManager {
         // ── 4. JADOO DSP EQUALIZER STATE ──
         sb.appendLine("── [4. JADOO DSP EQUALIZER STATE] ─────────────────────────────────────────────")
         val dspPrefs = context.getSharedPreferences("obsidian_dsp_prefs", Context.MODE_PRIVATE)
-        val live = DspEngine.latestAttachedState
+        val live = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) DspEngine.latestAttachedState else null
         val dspPreset = dspPrefs.getString("selected_preset", "Flat") ?: "Flat"
         val dspMaster = live?.masterEnabled ?: dspPrefs.getBoolean("master_enabled", false)
         val analogBassOn = live?.analogBassEnabled ?: dspPrefs.getBoolean("analog_bass_enabled", false)
@@ -417,7 +418,7 @@ object AppDiagnosticManager {
 
         sb.appendLine("Equalizer Master On  : $dspMaster$bypassSuffix")
         sb.appendLine("Selected Preset      : $dspPreset")
-        sb.appendLine("Engine Live Session  : ${live?.let { "session=${it.sessionId} mbcBands=${it.mbcBands} hiRes=${it.hiResEnabled} makeup=${formatDspValue(it.headroomMakeupDb, 1)}dB" } ?: "Not attached (${DspEngine.lastDetachReason ?: "using saved prefs"})"}")
+        sb.appendLine("Engine Live Session  : ${live?.let { "session=${it.sessionId} mbcBands=${it.mbcBands} hiRes=${it.hiResEnabled} makeup=${formatDspValue(it.headroomMakeupDb, 1)}dB" } ?: "Not attached (${(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) DspEngine.lastDetachReason else null) ?: "using saved prefs"})"}")
         sb.appendLine("Analog Bass Active   : $analogBassOn (Drive: ${formatDspValue(analogDrive, 2)}, Warmth: ${formatDspValue(analogWarmth, 2)})")
         sb.appendLine("Dynamic Bass (DBFB)  : $dbfb")
         sb.appendLine("HDR Dynamics Active  : $hdrOn (Mode: $hdr)")

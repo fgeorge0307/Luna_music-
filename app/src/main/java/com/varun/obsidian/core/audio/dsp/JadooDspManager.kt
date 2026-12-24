@@ -2,6 +2,7 @@ package com.varun.obsidian.core.audio.dsp
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import android.util.Log
 import com.varun.obsidian.core.audio.AudioRouting
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -39,7 +40,8 @@ class JadooDspManager @Inject constructor(
         const val EQ_WARN_ABS_DB = 6f
         const val EQ_CLIFF_DELTA_DB = 10f
 
-        internal fun shouldAttachHardwareEffect(masterEnabled: Boolean): Boolean = masterEnabled
+        internal fun shouldAttachHardwareEffect(masterEnabled: Boolean): Boolean =
+            masterEnabled && hasHardwareDspSupport()
 
         internal fun quantizeDb(db: Float, min: Float = -15f, max: Float = 15f): Float {
             if (!db.isFinite()) return 0f
@@ -80,7 +82,15 @@ class JadooDspManager @Inject constructor(
     private val prefs: SharedPreferences = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val scope = CoroutineScope(Dispatchers.Default + SupervisorJob())
 
-    val dspEngine = DspEngine()
+    private val dspEngine: DspEngine? =
+        if (hasHardwareDspSupport()) DspEngine() else null
+
+    private val liveAttachedState: DspEngine.AttachedState?
+        get() = if (hasHardwareDspSupport()) DspEngine.latestAttachedState else null
+
+    private fun recordDetachReason(reason: String) {
+        if (hasHardwareDspSupport()) DspEngine.lastDetachReason = reason
+    }
     private var activeSessionId: Int = -1
 
     private val _activeSessionIdState = MutableStateFlow(-1)
@@ -235,19 +245,19 @@ class JadooDspManager @Inject constructor(
             activeSessionId = sessionId
             _activeSessionIdState.value = sessionId
             _netPreEqCurveDb.value = computeNetPreEqGains()
-            if (dspEngine.dynamicsProcessing != null || DspEngine.latestAttachedState != null || _isAttached.value) {
-                dspEngine.release()
+            if (dspEngine?.dynamicsProcessing != null || liveAttachedState != null || _isAttached.value) {
+                dspEngine?.release()
                 _isAttached.value = false
                 _attachError.value = null
                 syncHeadroomStateFlows()
             }
-            DspEngine.lastDetachReason = "Master EQ OFF"
+            recordDetachReason("Master EQ OFF")
             return
         }
         if (!forceReattach &&
             sessionId == activeSessionId &&
-            dspEngine.dynamicsProcessing != null &&
-            DspEngine.latestAttachedState?.sessionId == sessionId
+            dspEngine?.dynamicsProcessing != null &&
+            liveAttachedState?.sessionId == sessionId
         ) {
             return
         }
@@ -261,8 +271,8 @@ class JadooDspManager @Inject constructor(
         _activeSessionIdState.value = -1
         _isAttached.value = false
         _attachError.value = null
-        dspEngine.release()
-        DspEngine.lastDetachReason = reason
+        dspEngine?.release()
+        recordDetachReason(reason)
     }
 
     fun updateRouteContext(context: DspRouteContext, forceReattach: Boolean = false) {
@@ -304,12 +314,12 @@ class JadooDspManager @Inject constructor(
             return
         }
         if (!shouldAttachHardwareEffect(_masterEnabled.value)) {
-            if (dspEngine.dynamicsProcessing != null || DspEngine.latestAttachedState != null || _isAttached.value) {
-                dspEngine.release()
+            if (dspEngine?.dynamicsProcessing != null || liveAttachedState != null || _isAttached.value) {
+                dspEngine?.release()
             }
             _isAttached.value = false
             _attachError.value = null
-            DspEngine.lastDetachReason = "Master EQ OFF"
+            recordDetachReason("Master EQ OFF")
             syncHeadroomStateFlows()
             return
         }
@@ -324,7 +334,7 @@ class JadooDspManager @Inject constructor(
             val sbcCutoff = SbcEngine.crestBandCutoffHz(_routeContext.value.sampleRateHz)
             val (preEqBassPeak, preEqTreblePeak) = computePreEqZonePeaks()
 
-            val attached = dspEngine.attach(
+            val attached = dspEngine?.attach(
                 sessionId = activeSessionId,
                 initialGains = netGains,
                 initialPreGainDb = _preGainDb.value,
@@ -356,11 +366,11 @@ class JadooDspManager @Inject constructor(
                 preEqTreblePeakDb = preEqTreblePeak,
                 sbcConditioningEnabled = sbcActive,
                 sbcCrestCutoffHz = sbcCutoff,
-            )
+            ) ?: false
             _isAttached.value = attached
             _attachError.value = if (attached) null else "Audio HAL rejected effect topology"
             if (attached) {
-                dspEngine.setEnabled(_masterEnabled.value)
+                dspEngine?.setEnabled(_masterEnabled.value)
             }
             syncHeadroomStateFlows()
             Log.d(TAG, "Attached JadOO DSP session=$activeSessionId attached=$attached dev=$effectiveDevice sbc=$sbcActive enabled=${_masterEnabled.value}")
@@ -372,8 +382,8 @@ class JadooDspManager @Inject constructor(
     }
 
     private fun syncHeadroomStateFlows() {
-        _gainBudgetDb.value = dspEngine.gainBudgetDb
-        _headroomMakeupDb.value = DspEngine.latestAttachedState?.headroomMakeupDb ?: 0f
+        _gainBudgetDb.value = dspEngine?.gainBudgetDb ?: 0f
+        _headroomMakeupDb.value = liveAttachedState?.headroomMakeupDb ?: 0f
     }
 
     private fun currentLoudnessCompensation(): FloatArray? {
@@ -456,7 +466,7 @@ class JadooDspManager @Inject constructor(
     private fun applyLivePreEqAndHeadroom() {
         val netGains = computeNetPreEqGains()
         _netPreEqCurveDb.value = netGains
-        dspEngine.setAllPreEqBandsGainAllChannels(netGains)
+        dspEngine?.setAllPreEqBandsGainAllChannels(netGains)
         refreshHeadroomLive()
     }
 
@@ -464,7 +474,7 @@ class JadooDspManager @Inject constructor(
         val effectiveDevice = resolveEffectiveDeviceType()
         val tier = _deviceQualityTier.value
         val (bassPeak, treblePeak) = computePreEqZonePeaks()
-        dspEngine.updateHeadroom(
+        dspEngine?.updateHeadroom(
             hiResEnabled = _hiResEnabled.value,
             dbfbMode = _dbfbMode.value,
             analogBassEnabled = _analogBassEnabled.value,
@@ -543,18 +553,18 @@ class JadooDspManager @Inject constructor(
     fun setMasterEnabled(enabled: Boolean) {
         _masterEnabled.value = enabled
         prefs.edit().putBoolean("master_enabled", enabled).apply()
-        dspEngine.setEnabled(enabled)
+        dspEngine?.setEnabled(enabled)
         if (enabled) {
-            if (activeSessionId > 0 && dspEngine.dynamicsProcessing == null) {
+            if (activeSessionId > 0 && dspEngine?.dynamicsProcessing == null) {
                 reapplyDspPipeline()
             }
         } else {
-            if (dspEngine.dynamicsProcessing != null || DspEngine.latestAttachedState != null || _isAttached.value) {
-                dspEngine.release()
+            if (dspEngine?.dynamicsProcessing != null || liveAttachedState != null || _isAttached.value) {
+                dspEngine?.release()
             }
             _isAttached.value = false
             _attachError.value = null
-            DspEngine.lastDetachReason = "Master EQ OFF"
+            recordDetachReason("Master EQ OFF")
         }
         syncHeadroomStateFlows()
     }
@@ -572,7 +582,7 @@ class JadooDspManager @Inject constructor(
 
         val netGains = computeNetPreEqGains()
         _netPreEqCurveDb.value = netGains
-        dspEngine.setPreEqBandGainAllChannels(index, netGains[index])
+        dspEngine?.setPreEqBandGainAllChannels(index, netGains[index])
         refreshHeadroomLive()
     }
 
@@ -590,8 +600,8 @@ class JadooDspManager @Inject constructor(
             .putFloat("pre_gain", newPre)
             .putFloat("post_gain", newPost)
             .apply()
-        dspEngine.setPreGain(newPre)
-        dspEngine.setPostGain(newPost)
+        dspEngine?.setPreGain(newPre)
+        dspEngine?.setPostGain(newPost)
         applyLivePreEqAndHeadroom()
     }
 
@@ -635,7 +645,7 @@ class JadooDspManager @Inject constructor(
         if (d == _analogBassDrive.value) return
         _analogBassDrive.value = d
         prefs.edit().putFloat("analog_bass_drive", d).apply()
-        dspEngine.updateAnalogBassMbc(d, _analogBassWarmth.value, _analogBassDrift.value, effectiveBassExtension())
+        dspEngine?.updateAnalogBassMbc(d, _analogBassWarmth.value, _analogBassDrift.value, effectiveBassExtension())
         refreshHeadroomLive()
     }
 
@@ -645,8 +655,8 @@ class JadooDspManager @Inject constructor(
         _analogBassWarmth.value = w
         prefs.edit().putFloat("analog_bass_warmth", w).apply()
         val bassExt = effectiveBassExtension()
-        dspEngine.updateAnalogBassMbc(_analogBassDrive.value, w, _analogBassDrift.value, bassExt)
-        dspEngine.updateAnalogBassPostEq(
+        dspEngine?.updateAnalogBassMbc(_analogBassDrive.value, w, _analogBassDrift.value, bassExt)
+        dspEngine?.updateAnalogBassPostEq(
             _analogBassPultecBoost.value,
             _analogBassPultecCut.value,
             _analogBassPultecFreqIndex.value,
@@ -661,7 +671,7 @@ class JadooDspManager @Inject constructor(
         if (d == _analogBassDrift.value) return
         _analogBassDrift.value = d
         prefs.edit().putFloat("analog_bass_drift", d).apply()
-        dspEngine.updateAnalogBassMbc(_analogBassDrive.value, _analogBassWarmth.value, d, effectiveBassExtension())
+        dspEngine?.updateAnalogBassMbc(_analogBassDrive.value, _analogBassWarmth.value, d, effectiveBassExtension())
     }
 
     fun setAnalogBassPultecBoost(boost: Float) {
@@ -669,7 +679,7 @@ class JadooDspManager @Inject constructor(
         if (b == _analogBassPultecBoost.value) return
         _analogBassPultecBoost.value = b
         prefs.edit().putFloat("analog_bass_pultec_boost", b).apply()
-        dspEngine.updateAnalogBassPostEq(b, _analogBassPultecCut.value, _analogBassPultecFreqIndex.value, _analogBassWarmth.value, effectiveBassExtension())
+        dspEngine?.updateAnalogBassPostEq(b, _analogBassPultecCut.value, _analogBassPultecFreqIndex.value, _analogBassWarmth.value, effectiveBassExtension())
     }
 
     fun setAnalogBassPultecCut(cut: Float) {
@@ -677,7 +687,7 @@ class JadooDspManager @Inject constructor(
         if (c == _analogBassPultecCut.value) return
         _analogBassPultecCut.value = c
         prefs.edit().putFloat("analog_bass_pultec_cut", c).apply()
-        dspEngine.updateAnalogBassPostEq(_analogBassPultecBoost.value, c, _analogBassPultecFreqIndex.value, _analogBassWarmth.value, effectiveBassExtension())
+        dspEngine?.updateAnalogBassPostEq(_analogBassPultecBoost.value, c, _analogBassPultecFreqIndex.value, _analogBassWarmth.value, effectiveBassExtension())
     }
 
     fun setAnalogBassPultecFreqIndex(freqIndex: Int) {
@@ -685,7 +695,7 @@ class JadooDspManager @Inject constructor(
         if (clamped == _analogBassPultecFreqIndex.value) return
         _analogBassPultecFreqIndex.value = clamped
         prefs.edit().putInt("analog_bass_pultec_freq", clamped).apply()
-        dspEngine.updateAnalogBassPostEq(_analogBassPultecBoost.value, _analogBassPultecCut.value, clamped, _analogBassWarmth.value, effectiveBassExtension())
+        dspEngine?.updateAnalogBassPostEq(_analogBassPultecBoost.value, _analogBassPultecCut.value, clamped, _analogBassWarmth.value, effectiveBassExtension())
     }
 
     fun setDbfbMode(mode: DbfbMode) {
@@ -695,7 +705,7 @@ class JadooDspManager @Inject constructor(
         if (oldMode == DbfbMode.Off || mode == DbfbMode.Off) {
             reapplyDspPipeline()
         } else {
-            dspEngine.updateDbfbGain(mode, _analogBassEnabled.value, effectiveBassExtension())
+            dspEngine?.updateDbfbGain(mode, _analogBassEnabled.value, effectiveBassExtension())
             refreshHeadroomLive()
         }
     }
@@ -735,7 +745,7 @@ class JadooDspManager @Inject constructor(
         if (i == _tubeWarmthIntensity.value) return
         _tubeWarmthIntensity.value = i
         prefs.edit().putFloat("tube_warmth_intensity", i).apply()
-        dspEngine.updateTubeWarmthIntensity(i)
+        dspEngine?.updateTubeWarmthIntensity(i)
         refreshHeadroomLive()
     }
 
@@ -750,7 +760,7 @@ class JadooDspManager @Inject constructor(
         if (i == _mobileBassIntensity.value) return
         _mobileBassIntensity.value = i
         prefs.edit().putFloat("mobile_bass_intensity", i).apply()
-        dspEngine.updateMobileBassIntensity(i, _analogBassEnabled.value, _dbfbMode.value)
+        dspEngine?.updateMobileBassIntensity(i, _analogBassEnabled.value, _dbfbMode.value)
         refreshHeadroomLive()
     }
 
@@ -765,7 +775,7 @@ class JadooDspManager @Inject constructor(
         if (i == _harmonicExciterIntensity.value) return
         _harmonicExciterIntensity.value = i
         prefs.edit().putFloat("harmonic_exciter_intensity", i).apply()
-        dspEngine.updateHarmonicExciterIntensity(
+        dspEngine?.updateHarmonicExciterIntensity(
             intensity = i,
             analogBassEnabled = _analogBassEnabled.value,
             dbfbMode = _dbfbMode.value,
@@ -804,14 +814,14 @@ class JadooDspManager @Inject constructor(
         val bassExt = eff.bassExtension(t)
         val trebleExt = eff.trebleExtension(t)
         if (_analogBassEnabled.value) {
-            dspEngine.updateAnalogBassMbc(_analogBassDrive.value, _analogBassWarmth.value, _analogBassDrift.value, bassExt)
-            dspEngine.updateAnalogBassPostEq(_analogBassPultecBoost.value, _analogBassPultecCut.value, _analogBassPultecFreqIndex.value, _analogBassWarmth.value, bassExt)
+            dspEngine?.updateAnalogBassMbc(_analogBassDrive.value, _analogBassWarmth.value, _analogBassDrift.value, bassExt)
+            dspEngine?.updateAnalogBassPostEq(_analogBassPultecBoost.value, _analogBassPultecCut.value, _analogBassPultecFreqIndex.value, _analogBassWarmth.value, bassExt)
         }
         if (_dbfbMode.value != DbfbMode.Off) {
-            dspEngine.updateDbfbGain(_dbfbMode.value, _analogBassEnabled.value, bassExt)
+            dspEngine?.updateDbfbGain(_dbfbMode.value, _analogBassEnabled.value, bassExt)
         }
         if (_hiResEnabled.value) {
-            dspEngine.updateHiResGain(trebleExt, _analogBassEnabled.value, _dbfbMode.value, _mobileBassEnabled.value, _hdrDynamicsEnabled.value, _harmonicExciterEnabled.value)
+            dspEngine?.updateHiResGain(trebleExt, _analogBassEnabled.value, _dbfbMode.value, _mobileBassEnabled.value, _hdrDynamicsEnabled.value, _harmonicExciterEnabled.value)
         }
         applyLivePreEqAndHeadroom()
     }
@@ -901,7 +911,7 @@ class JadooDspManager @Inject constructor(
             .putFloat("pre_gain", g)
             .putString("selected_preset", "Custom")
             .apply()
-        dspEngine.setPreGain(g)
+        dspEngine?.setPreGain(g)
     }
 
     fun setPostGain(db: Float) {
@@ -913,7 +923,7 @@ class JadooDspManager @Inject constructor(
             .putFloat("post_gain", g)
             .putString("selected_preset", "Custom")
             .apply()
-        dspEngine.setPostGain(g)
+        dspEngine?.setPostGain(g)
     }
 
     fun resetAllSettings() {

@@ -1,7 +1,9 @@
 package com.varun.obsidian.core.audio.dsp
 
+import android.annotation.SuppressLint
 import android.media.audiofx.DynamicsProcessing
 import android.media.audiofx.LoudnessEnhancer
+import android.os.Build
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +14,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+// SDK_INT is 0 in plain JVM unit tests; treat that as supported.
+internal fun hasHardwareDspSupport(): Boolean =
+    Build.VERSION.SDK_INT == 0 || Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
+@SuppressLint("NewApi")
 class DspEngine {
     data class AttachedState(
         val sessionId: Int,
@@ -366,6 +373,10 @@ class DspEngine {
         sbcConditioningEnabled: Boolean = false,
         sbcCrestCutoffHz: Float = 11_025f
     ): Boolean = synchronized(this) {
+        if (!hasHardwareDspSupport()) {
+            lastDetachReason = "Hardware DSP requires Android 9+"
+            return@synchronized false
+        }
         // Any in-flight glide is targeting the OLD DynamicsProcessing
         // instance this attach() is about to replace — cancel rather than
         // let it keep stepping toward a now-stale target on the new one.

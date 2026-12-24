@@ -1,5 +1,6 @@
 ﻿package com.varun.obsidian.core.playback
 
+import android.os.Build
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import java.io.File
@@ -105,15 +106,21 @@ class AnalysisStore(
     }
 
     private fun moveInto(temporary: File, file: File) {
-        try {
-            Files.move(
-                temporary.toPath(),
-                file.toPath(),
-                StandardCopyOption.ATOMIC_MOVE,
-                StandardCopyOption.REPLACE_EXISTING,
-            )
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                Files.move(
+                    temporary.toPath(),
+                    file.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING,
+                )
+            } catch (_: AtomicMoveNotSupportedException) {
+                Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            }
+        } else {
+            if (!temporary.renameTo(file)) {
+                temporary.copyTo(file, overwrite = true)
+            }
         }
     }
 

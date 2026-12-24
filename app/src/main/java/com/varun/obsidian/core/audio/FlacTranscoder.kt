@@ -357,9 +357,11 @@ class FlacTranscoder @Inject constructor(
                         // format at the moment the first PCM arrives.
                         if (!encoderConfigured) {
                             val of = codec.outputFormat
-                            actualSr = of.getInteger(MediaFormat.KEY_SAMPLE_RATE, sampleRate)
-                            actualCh = of.getInteger(MediaFormat.KEY_CHANNEL_COUNT, channelCount)
-                            outPcmEncoding = of.getInteger(
+                            fun formatInt(key: String, default: Int): Int =
+                                if (of.containsKey(key)) runCatching { of.getInteger(key) }.getOrDefault(default) else default
+                            actualSr = formatInt(MediaFormat.KEY_SAMPLE_RATE, sampleRate)
+                            actualCh = formatInt(MediaFormat.KEY_CHANNEL_COUNT, channelCount)
+                            outPcmEncoding = formatInt(
                                 MediaFormat.KEY_PCM_ENCODING,
                                 android.media.AudioFormat.ENCODING_PCM_16BIT
                             )
