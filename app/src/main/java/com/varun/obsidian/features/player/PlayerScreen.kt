@@ -6574,7 +6574,7 @@ private fun PlayerProgressRow(
 
         val seconds = totalSeconds % 60
 
-        return String.format("%02d:%02d", minutes, seconds)
+        return String.format(java.util.Locale.ROOT, "%02d:%02d", minutes, seconds)
 
     }
 

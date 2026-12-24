@@ -252,7 +252,7 @@ class UserPreferencesManager @Inject constructor(
         get() = _lyricsStyleFlow.value
         set(value) {
             val normalized = LyricsStyleNormalizer.normalize(value)
-            prefs.edit().putString("lyrics_style", normalized).commit()
+            prefs.edit().putString("lyrics_style", normalized).apply()
             _lyricsStyleFlow.value = normalized
         }
 
@@ -504,7 +504,7 @@ class UserPreferencesManager @Inject constructor(
             prefs.getString("monochrome_focus_quality", null)
         )
         set(value) {
-            prefs.edit().putString("monochrome_focus_quality", value.name).commit()
+            prefs.edit().putString("monochrome_focus_quality", value.name).apply()
             _monochromeFocusQualityFlow.value = value
         }
 
@@ -533,7 +533,7 @@ class UserPreferencesManager @Inject constructor(
         prefs.edit()
             .putString("monochrome_session_token", clean)
             .putString("monochrome_session_expires_sec", expiresAtSec.toString())
-            .commit()
+            .apply()
         _monochromeSessionTokenFlow.value = clean
         _monochromeSessionExpiresAtSecFlow.value = expiresAtSec
         SourceRegistry.refreshConfigs()
@@ -543,7 +543,7 @@ class UserPreferencesManager @Inject constructor(
         prefs.edit()
             .putString("monochrome_session_token", "")
             .putString("monochrome_session_expires_sec", "0")
-            .commit()
+            .apply()
         _monochromeSessionTokenFlow.value = ""
         _monochromeSessionExpiresAtSecFlow.value = 0L
         SourceRegistry.refreshConfigs()
