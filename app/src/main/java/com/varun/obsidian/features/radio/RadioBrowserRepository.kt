@@ -58,6 +58,7 @@ class RadioBrowserRepository @Inject constructor(
     }
 
     private val regionCache = ConcurrentHashMap<RadioRegion, List<RadioStation>>()
+    private val genreCache = ConcurrentHashMap<String, List<RadioStation>>()
 
     suspend fun getStationsForRegion(
         region: RadioRegion,
@@ -85,6 +86,32 @@ class RadioBrowserRepository @Inject constructor(
         )
         if (fetched.isNotEmpty()) {
             regionCache[region] = combined
+        }
+        combined
+    }
+
+    suspend fun getStationsByGenre(
+        genre: RadioGenre,
+        region: RadioRegion? = null,
+        forceRefresh: Boolean = false,
+    ): List<RadioStation> = withContext(Dispatchers.IO) {
+        val cacheKey = "${genre.id}:${region?.id ?: "all"}"
+        if (!forceRefresh) {
+            genreCache[cacheKey]?.let { cached ->
+                if (cached.isNotEmpty()) return@withContext cached
+            }
+        }
+
+        val encoded = URLEncoder.encode(genre.apiTag, "UTF-8")
+        val raw = fetchFromMirrors(
+            "/json/stations/search?tag=$encoded&hidebroken=true&order=clickcount&reverse=true&limit=60"
+        )
+        val selected = selectStationsForRegion(raw, region)
+        val combined = deduplicateAndSort(
+            selected.ifEmpty { fallbackStationsForGenre(genre, region) }
+        )
+        if (selected.isNotEmpty()) {
+            genreCache[cacheKey] = combined
         }
         combined
     }
@@ -295,6 +322,33 @@ class RadioBrowserRepository @Inject constructor(
                     val nameKey = "${station.name.lowercase(Locale.US)}|${station.countryCode}"
                     seenUrls.add(urlKey) && seenNames.add(nameKey)
                 }
+        }
+
+        internal fun selectStationsForRegion(
+            stations: List<RadioStation>,
+            region: RadioRegion?,
+            minRegionalMatches: Int = 3,
+        ): List<RadioStation> {
+            if (region == null || stations.isEmpty()) return stations
+            val inRegion = stations.filter { it.countryCode.uppercase(Locale.US) in region.allCountryCodes }
+            return if (inRegion.size >= minRegionalMatches) inRegion else (inRegion + stations).distinctBy { it.streamUrl.lowercase(Locale.US) }
+        }
+
+        internal fun fallbackStationsForGenre(genre: RadioGenre, region: RadioRegion?): List<RadioStation> {
+            val pool = if (region != null) {
+                fallbackStationsFor(region) + RadioRegion.entries.filter { it != region }.flatMap(::fallbackStationsFor)
+            } else {
+                RadioRegion.entries.flatMap(::fallbackStationsFor)
+            }
+            val needle = genre.label.lowercase(Locale.US)
+            val tagNeedle = genre.apiTag.lowercase(Locale.US)
+            val matched = pool.filter { station ->
+                station.tags.any { t ->
+                    val lt = t.lowercase(Locale.US)
+                    lt.contains(needle) || lt.contains(tagNeedle) || needle.contains(lt)
+                }
+            }
+            return matched.ifEmpty { if (region != null) fallbackStationsFor(region) else pool }
         }
 
         // shortcut: static curated HTTPS fallback list used only when all Radio Browser mirrors fail; refresh URLs if streams change

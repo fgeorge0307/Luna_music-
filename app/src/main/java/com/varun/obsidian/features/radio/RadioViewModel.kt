@@ -19,6 +19,7 @@ import javax.inject.Inject
 @Immutable
 data class RadioUiState(
     val selectedRegion: RadioRegion = RadioRegion.UK_EU,
+    val selectedGenre: RadioGenre? = null,
     val showFavoritesOnly: Boolean = false,
     val selectedCountry: String? = null,
     val availableCountries: List<String> = emptyList(),
@@ -39,7 +40,7 @@ class RadioViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(RadioUiState())
     val uiState: StateFlow<RadioUiState> = _uiState.asStateFlow()
 
-    private var rawRegionStations: List<RadioStation> = emptyList()
+    private var rawLoadedStations: List<RadioStation> = emptyList()
     private var loadJob: Job? = null
 
     init {
@@ -68,7 +69,7 @@ class RadioViewModel @Inject constructor(
                 }
             }
         }
-        loadRegion(RadioRegion.UK_EU)
+        loadActiveBrowse()
     }
 
     fun selectFavorites() {
@@ -80,6 +81,7 @@ class RadioViewModel @Inject constructor(
             it.copy(
                 showFavoritesOnly = true,
                 selectedCountry = null,
+                selectedGenre = null,
                 availableCountries = emptyList(),
                 stations = visible,
                 isLoading = false,
@@ -96,7 +98,7 @@ class RadioViewModel @Inject constructor(
         if (!current.showFavoritesOnly &&
             current.selectedRegion == region &&
             current.searchQuery.isBlank() &&
-            rawRegionStations.isNotEmpty()
+            rawLoadedStations.isNotEmpty()
         ) {
             return
         }
@@ -110,14 +112,27 @@ class RadioViewModel @Inject constructor(
         if (current.searchQuery.isNotBlank()) {
             search(current.searchQuery, region)
         } else {
-            loadRegion(region)
+            loadActiveBrowse()
         }
+    }
+
+    fun selectGenre(genre: RadioGenre?) {
+        val current = _uiState.value
+        if (current.showFavoritesOnly) return
+        val nextGenre = if (current.selectedGenre == genre) null else genre
+        _uiState.update {
+            it.copy(
+                selectedGenre = nextGenre,
+                selectedCountry = null,
+            )
+        }
+        loadActiveBrowse()
     }
 
     fun selectCountry(country: String?) {
         if (_uiState.value.showFavoritesOnly) return
         val normalized = country?.takeIf { it.isNotBlank() }
-        val filtered = filterByCountry(rawRegionStations, normalized)
+        val filtered = filterByCountry(rawLoadedStations, normalized)
         _uiState.update {
             it.copy(
                 selectedCountry = normalized,
@@ -149,7 +164,7 @@ class RadioViewModel @Inject constructor(
             return
         }
         if (query.isBlank()) {
-            loadRegion(state.selectedRegion)
+            loadActiveBrowse()
         } else {
             search(query, state.selectedRegion)
         }
@@ -161,7 +176,7 @@ class RadioViewModel @Inject constructor(
         if (state.searchQuery.isNotBlank()) {
             search(state.searchQuery, state.selectedRegion, debounceMs = 0L)
         } else {
-            loadRegion(state.selectedRegion, forceRefresh = true)
+            loadActiveBrowse(forceRefresh = true)
         }
     }
 
@@ -174,7 +189,12 @@ class RadioViewModel @Inject constructor(
         val list = _uiState.value.stations.ifEmpty { listOf(station) }
         val startIndex = list.indexOfFirst { it.id == station.id }.coerceAtLeast(0)
         val mediaItems = list.map { it.toMediaItem() }
-        val sourceKey = if (_uiState.value.showFavoritesOnly) "radio_favorites" else "radio_${_uiState.value.selectedRegion.id}"
+        val state = _uiState.value
+        val sourceKey = when {
+            state.showFavoritesOnly -> "radio_favorites"
+            state.selectedGenre != null -> "radio_${state.selectedRegion.id}_${state.selectedGenre.id}"
+            else -> "radio_${state.selectedRegion.id}"
+        }
         playbackController.playPlaylist(
             mediaItems = mediaItems,
             startIndex = startIndex,
@@ -183,13 +203,19 @@ class RadioViewModel @Inject constructor(
         )
     }
 
-    private fun loadRegion(region: RadioRegion, forceRefresh: Boolean = false) {
+    private fun loadActiveBrowse(forceRefresh: Boolean = false) {
+        val region = _uiState.value.selectedRegion
+        val genre = _uiState.value.selectedGenre
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
-                val stations = repository.getStationsForRegion(region, forceRefresh = forceRefresh)
-                rawRegionStations = stations
+                val stations = if (genre != null) {
+                    repository.getStationsByGenre(genre, region, forceRefresh = forceRefresh)
+                } else {
+                    repository.getStationsForRegion(region, forceRefresh = forceRefresh)
+                }
+                rawLoadedStations = stations
                 val countries = extractCountries(stations)
                 val activeCountry = _uiState.value.selectedCountry?.takeIf { it in countries }
                 val visible = filterByCountry(stations, activeCountry)

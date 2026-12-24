@@ -176,4 +176,27 @@ class RadioBrowserRepositoryTest {
             com.varun.obsidian.core.playback.PlaybackController.parseIcyLiveTitle("Unknown", "FIP")
         )
     }
+
+    @Test
+    fun `selectStationsForRegion prioritizes regional matches and falls back when sparse`() {
+        val uk = RadioStation("uk1", "BBC", "https://uk.example/1", "United Kingdom", "GB", listOf("Pop"), null, 128, "MP3", 500)
+        val fr = RadioStation("fr1", "FIP", "https://fr.example/1", "France", "FR", listOf("Jazz"), null, 128, "MP3", 400)
+        val de = RadioStation("de1", "SWR3", "https://de.example/1", "Germany", "DE", listOf("Pop"), null, 128, "MP3", 300)
+        val us = RadioStation("us1", "KEXP", "https://us.example/1", "United States", "US", listOf("Rock"), null, 128, "MP3", 900)
+
+        val ukEuFull = RadioBrowserRepository.selectStationsForRegion(listOf(uk, fr, de, us), RadioRegion.UK_EU)
+        assertEquals(listOf("uk1", "fr1", "de1"), ukEuFull.map { it.id })
+
+        val usSparse = RadioBrowserRepository.selectStationsForRegion(listOf(uk, fr, de, us), RadioRegion.USA_CANADA)
+        assertEquals("us1", usSparse.first().id)
+        assertEquals(4, usSparse.size) // regional match pinned first, global matches backfill when <3
+    }
+
+    @Test
+    fun `every RadioGenre provides non-empty fallback stations`() {
+        RadioGenre.entries.forEach { genre ->
+            val fallbacks = RadioBrowserRepository.fallbackStationsForGenre(genre, RadioRegion.UK_EU)
+            assertTrue("Expected fallback stations for genre ${genre.label}", fallbacks.isNotEmpty())
+        }
+    }
 }

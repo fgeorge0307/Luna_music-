@@ -58,6 +58,22 @@ enum class RadioRegion(
     );
 }
 
+enum class RadioGenre(
+    val id: String,
+    val label: String,
+    val apiTag: String,
+) {
+    POP("pop", "Pop", "pop"),
+    JAZZ("jazz", "Jazz", "jazz"),
+    LOFI("lofi", "Lo-Fi", "lofi"),
+    AFROBEATS("afrobeats", "Afrobeats", "afrobeats"),
+    HIP_HOP("hiphop", "Hip-Hop", "hip hop"),
+    ROCK("rock", "Rock", "rock"),
+    CLASSICAL("classical", "Classical", "classical"),
+    CHILL("chill", "Chill", "chillout"),
+    NEWS("news", "News", "news"),
+}
+
 @Immutable
 data class RadioStation(
     val id: String,

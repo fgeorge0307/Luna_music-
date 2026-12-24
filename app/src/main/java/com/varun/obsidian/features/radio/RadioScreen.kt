@@ -228,6 +228,29 @@ fun RadioScreen(
             }
         }
 
+        // Genre filter chips (Pop, Jazz, Lo-Fi, Afrobeats, Hip-Hop, Rock, Classical, Chill, News)
+        if (!uiState.showFavoritesOnly && uiState.searchQuery.isBlank()) {
+            LazyRow(
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                item(key = "genre_all") {
+                    GenreChip(
+                        label = "All Genres",
+                        selected = uiState.selectedGenre == null,
+                        onClick = { viewModel.selectGenre(null) },
+                    )
+                }
+                items(RadioGenre.entries, key = { "genre_${it.id}" }) { genre ->
+                    GenreChip(
+                        label = genre.label,
+                        selected = uiState.selectedGenre == genre,
+                        onClick = { viewModel.selectGenre(genre) },
+                    )
+                }
+            }
+        }
+
         // Country sub-filters within the selected region
         if (!uiState.showFavoritesOnly && uiState.searchQuery.isBlank() && uiState.availableCountries.size > 1) {
             LazyRow(
@@ -334,6 +357,37 @@ fun RadioScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GenreChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (selected) Color(0xFF2D1F4E) else Color(0xFF101115))
+            .border(
+                width = 1.dp,
+                color = if (selected) Color(0xFFA78BFA).copy(alpha = 0.75f) else Color.White.copy(alpha = 0.08f),
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 11.5.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            ),
+            color = if (selected) Color(0xFFEDE9FE) else Color(0xFF9CA3AF),
+            maxLines = 1,
+        )
     }
 }
 
