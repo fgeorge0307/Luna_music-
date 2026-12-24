@@ -153,8 +153,6 @@ import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.features.auth.YouTubeLoginDialog
 import com.varun.obsidian.features.home.domain.model.HomeShelf
 import com.varun.obsidian.features.home.domain.model.HomeTrack
-import com.varun.obsidian.features.supporters.SupportDeveloperHostOverlay
-import com.varun.obsidian.features.supporters.SupportDeveloperPillButton
 import androidx.core.content.res.ResourcesCompat
 import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.launch
@@ -414,10 +412,6 @@ fun HomeScreen(
     val offlineDownloadedPlaylists by viewModel.offlineDownloadedPlaylists.collectAsStateWithLifecycle()
 
     var showLoginDialog by remember { mutableStateOf(false) }
-    var showSupportDialog by remember { mutableStateOf(false) }
-    var isSupportOverlayVisible by remember { mutableStateOf(false) }
-    var homeRootCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
-    var supportPillCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -491,7 +485,6 @@ fun HomeScreen(
             .background(Color(0xFF000000))
             .animatedStatusBarsPadding()
             .landscapeSafeHorizontalPadding()
-            .onGloballyPositioned { homeRootCoords = it }
             .pullRefresh(pullRefreshState)
     ) {
         val pullOpenThresholdPx = with(LocalDensity.current) { 40.dp.toPx() }
@@ -576,9 +569,6 @@ fun HomeScreen(
                     onTrackClick = handleTrackClick,
                     onDownloadedPlaylistClick = { folder -> onDownloadedPlaylistNavigate(folder.id) },
                     onPlayDownloadedPlaylist = { folder -> viewModel.playDownloadedPlaylist(folder) },
-                    supportPillAlpha = if (isSupportOverlayVisible) 0f else 1f,
-                    onSupportPillPositioned = { supportPillCoords = it },
-                    onSupportClick = { showSupportDialog = true },
                 )
             } else if (uiState is AdvancedHomeUiState.Loading) {
                 HomeScreenLoading()
@@ -762,21 +752,6 @@ fun HomeScreen(
             )
         }
 
-        val liveSupportSourceRect = run {
-            val rootCoords = homeRootCoords
-            val pillCoords = supportPillCoords
-            if (rootCoords != null && rootCoords.isAttached && pillCoords != null && pillCoords.isAttached) {
-                rootCoords.localBoundingBoxOf(pillCoords, clipBounds = false)
-            } else null
-        }
-
-        SupportDeveloperHostOverlay(
-            visible = showSupportDialog,
-            sourceRect = liveSupportSourceRect,
-            onDismiss = { showSupportDialog = false },
-            onOverlayVisibleChange = { isSupportOverlayVisible = it },
-        )
-
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -877,9 +852,6 @@ private fun ShelvesLazyColumn(
     onTrackClick: (HomeTrack, List<HomeTrack>) -> Unit,
     onDownloadedPlaylistClick: (OfflineDownloadedPlaylist) -> Unit,
     onPlayDownloadedPlaylist: (OfflineDownloadedPlaylist) -> Unit,
-    supportPillAlpha: Float = 1f,
-    onSupportPillPositioned: (LayoutCoordinates) -> Unit = {},
-    onSupportClick: () -> Unit = {},
 ) {
     val hasOfflinePlaylists = isOffline && offlineDownloadedPlaylists.isNotEmpty()
     val displayShelves = remember(shelves, isOffline) {
@@ -915,15 +887,6 @@ private fun ShelvesLazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(top = 58.dp, bottom = 140.dp)
             ) {
-                item(key = "home_support_developer_pill") {
-                    Box(modifier = Modifier.elasticListOverscrollItem(listOverscroll, "home_support_developer_pill")) {
-                        SupportDeveloperPillButton(
-                            onClick = onSupportClick,
-                            pillAlpha = supportPillAlpha,
-                            onPositioned = onSupportPillPositioned,
-                        )
-                    }
-                }
                 if (hasOfflinePlaylists) {
                     item(key = "shelf_offline_downloaded_playlists") {
                         Column(

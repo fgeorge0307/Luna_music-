@@ -7,23 +7,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class UpdateVerificationTest {
-    private val releases = "https://github.com/Varun7009/Obsidian-Music/releases/download"
+    private val releases = "https://github.com/fgeorge0307/Luna_music-/releases/download"
 
     @Test
     fun acceptsOfficialReleaseApk() {
-        assertTrue(UpdateVerification.isTrustedDownloadUrl("$releases/V3.5.3/ObsidianMusic-v3.5.3.apk"))
+        assertTrue(UpdateVerification.isTrustedDownloadUrl("$releases/v1.0.0/LunaMusic-v1.0.0.apk"))
     }
 
     @Test
     fun rejectsUntrustedDownloadUrls() {
         listOf(
             "",
-            "http://github.com/Varun7009/Obsidian-Music/releases/download/V1/app.apk",
-            "https://example.com/Varun7009/Obsidian-Music/releases/download/V1/app.apk",
-            "https://github.com.example.com/Varun7009/Obsidian-Music/releases/download/V1/app.apk",
-            "https://github.com@example.com/Varun7009/Obsidian-Music/releases/download/V1/app.apk",
-            "https://github.com:8443/Varun7009/Obsidian-Music/releases/download/V1/app.apk",
-            "https://github.com/someone/Obsidian-Music/releases/download/V1/app.apk",
+            "http://github.com/fgeorge0307/Luna_music-/releases/download/V1/app.apk",
+            "https://example.com/fgeorge0307/Luna_music-/releases/download/V1/app.apk",
+            "https://github.com.example.com/fgeorge0307/Luna_music-/releases/download/V1/app.apk",
+            "https://github.com@example.com/fgeorge0307/Luna_music-/releases/download/V1/app.apk",
+            "https://github.com:8443/fgeorge0307/Luna_music-/releases/download/V1/app.apk",
+            "https://github.com/someone/Luna_music-/releases/download/V1/app.apk",
+            "https://github.com/Varun7009/Obsidian-Music/releases/download/V3.5.3/ObsidianMusic-v3.5.3.apk",
             "$releases/../../../../someone/repo/releases/download/V1/app.apk",
             "$releases/%2e%2e/%2e%2e/app.apk",
             "$releases/../app.apk",

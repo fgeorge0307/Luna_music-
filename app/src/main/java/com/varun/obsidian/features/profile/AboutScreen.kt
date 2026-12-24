@@ -193,63 +193,7 @@ fun AboutScreen(
             Spacer(modifier = Modifier.height(36.dp))
 
             Text(
-                text = "DEVELOPER",
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontFamily = SectionHeadingFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp
-                ),
-                color = Color(0xFF71717A)
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .pressableScale(0.985f, hapticsEnabled = false)
-                    .tapHapticClickable { uriHandler.openUri("https://github.com/Varun7009") }
-                    .padding(vertical = 14.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AsyncImage(
-                    model = "https://github.com/varun7009.png",
-                    contentDescription = "Varun7009 Avatar",
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop
-                )
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Varun7009",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        ),
-                        color = Color.White
-                    )
-                    Text(
-                        text = "GitHub",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
-                        color = Color(0xFF8E95A5)
-                    )
-                }
-                Icon(
-                    imageVector = Icons.Rounded.ChevronRight,
-                    contentDescription = "Open GitHub",
-                    tint = Color(0xFF8E95A5),
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
-
-            Spacer(modifier = Modifier.height(28.dp))
-
-            Text(
-                text = "PROJECT",
+                text = "OPEN SOURCE",
                 style = MaterialTheme.typography.labelMedium.copy(
                     fontFamily = SectionHeadingFontFamily,
                     fontWeight = FontWeight.Bold,
@@ -262,16 +206,24 @@ fun AboutScreen(
 
             AboutActionRow(
                 icon = Icons.Rounded.Star,
-                title = "Star on GitHub",
-                onClick = { uriHandler.openUri("https://github.com/Varun7009/Obsidian-Music") }
+                title = "Luna Music on GitHub",
+                onClick = { uriHandler.openUri("https://github.com/fgeorge0307/Luna_music-") }
             )
 
             HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
 
             AboutActionRow(
                 icon = Icons.AutoMirrored.Rounded.Send,
-                title = "Help Us to Improve",
-                onClick = { uriHandler.openUri("https://t.me/obsidianmusichelp") }
+                title = "Report an Issue",
+                onClick = { uriHandler.openUri("https://github.com/fgeorge0307/Luna_music-/issues") }
+            )
+
+            HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+
+            AboutActionRow(
+                icon = Icons.Rounded.Star,
+                title = "Based on Obsidian Music (GPLv3)",
+                onClick = { uriHandler.openUri("https://github.com/Varun7009/Obsidian-Music") }
             )
 
             HorizontalDivider(color = Color.White.copy(alpha = 0.06f))

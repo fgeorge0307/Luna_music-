@@ -5,7 +5,7 @@ internal object UpdateVerification {
     // Segments must start with an alphanumeric and cannot contain '/' or '%', which rules out
     // "../" traversal, encoded traversal, user-info, ports, queries and fragments.
     private val RELEASE_APK_URL = Regex(
-        "https://github\\.com/Varun7009/Obsidian-Music/releases/download/" +
+        "https://github\\.com/fgeorge0307/Luna_music-/releases/download/" +
             "[A-Za-z0-9][A-Za-z0-9._+-]*/[A-Za-z0-9][A-Za-z0-9._+-]*\\.apk"
     )
     private val SHA256_HEX = Regex("[0-9a-f]{64}")
