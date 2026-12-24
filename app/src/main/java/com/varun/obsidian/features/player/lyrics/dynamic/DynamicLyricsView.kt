@@ -278,7 +278,7 @@ fun DynamicLyricsView(
                         else -> "No lyrics available"
                     },
                     style = MaterialTheme.typography.headlineMedium.copy(
-                        fontFamily = FontFamily.SansSerif,
+                        fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
                         fontWeight = FontWeight.Black
                     ),
                     color = Color.White
@@ -601,7 +601,7 @@ private fun DynamicLyricsList(
             } else {
                 val alignEnd = duet && line.alignment == DynamicLyricAlignment.End
                 val style = MaterialTheme.typography.headlineLarge.copy(
-                    fontFamily = FontFamily.SansSerif,
+                    fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
                     fontSize = 32.sp,
                     lineHeight = 39.sp,
                     fontWeight = FontWeight.ExtraBold,

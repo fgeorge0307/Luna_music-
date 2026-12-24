@@ -56,7 +56,7 @@ object WidgetPersistence {
         val title = state.nowPlaying.title?.trim()
         if (title.isNullOrBlank()) return // Do not overwrite with blank placeholder
 
-        val artist = state.nowPlaying.artist?.trim() ?: "Obsidian Music"
+        val artist = state.nowPlaying.artist?.trim() ?: "Luna Music"
         val artworkUri = state.nowPlaying.artworkUri
         val mediaId = state.currentMediaItem?.mediaId ?: state.nowPlaying.mediaId
 
@@ -100,7 +100,7 @@ object WidgetPersistence {
     fun getPersistedState(context: Context): PersistedState? {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val title = prefs.getString(KEY_TITLE, null) ?: return null
-        val artist = prefs.getString(KEY_ARTIST, null) ?: "Obsidian Music"
+        val artist = prefs.getString(KEY_ARTIST, null) ?: "Luna Music"
         val artworkUri = prefs.getString(KEY_ARTWORK_URI, null)
         val mediaId = prefs.getString(KEY_MEDIA_ID, null)
 

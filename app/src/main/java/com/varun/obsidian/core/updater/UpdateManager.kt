@@ -455,7 +455,7 @@ class UpdateManager @Inject constructor(
                 "App Updates",
                 android.app.NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifications when a new Obsidian release is available"
+                description = "Notifications when a new Luna Music release is available"
             }
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
             nm?.createNotificationChannel(channel)
@@ -472,7 +472,7 @@ class UpdateManager @Inject constructor(
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val bodyText = "Obsidian V${updateInfo.versionName} is ready to install. Tap to update."
+        val bodyText = "Luna Music V${updateInfo.versionName} is ready to install. Tap to update."
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Update Available")

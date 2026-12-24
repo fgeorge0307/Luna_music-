@@ -1726,7 +1726,7 @@ private fun KineticWordView(
             val style = remember(token, baseFontSize, baseLineHeight, maxTokenWidthPx) {
                 fitWordStyle(
                     TextStyle(
-                        fontFamily = FontFamily.Serif,
+                        fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
                         fontStyle = FontStyle.Italic,
                         fontWeight = FontWeight.Medium,
                         fontSize = baseFontSize,

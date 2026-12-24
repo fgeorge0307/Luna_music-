@@ -329,6 +329,19 @@ class AudioStreamRepository @Inject constructor(
             }
         }
 
+        const val RADIO_MEDIA_ID_PREFIX = "radio:"
+
+        fun isRadioMediaId(id: String?): Boolean {
+            val t = id?.trim() ?: return false
+            return t.startsWith(RADIO_MEDIA_ID_PREFIX, ignoreCase = true)
+        }
+
+        fun toRadioMediaId(streamUrl: String): String =
+            "$RADIO_MEDIA_ID_PREFIX${streamUrl.trim()}"
+
+        fun toRadioStreamUri(id: String): Uri =
+            Uri.parse(id.trim().substring(RADIO_MEDIA_ID_PREFIX.length))
+
         fun isLocalMediaId(id: String?): Boolean {
             val t = id?.trim() ?: return false
             return t.startsWith("content://", ignoreCase = true) ||
@@ -340,10 +353,10 @@ class AudioStreamRepository @Inject constructor(
                 t.startsWith("/")
         }
 
-        /** True for any local/scheme-bearing/MediaStore numeric token that must never hit YouTube extraction. */
+        /** True for any local/radio/scheme-bearing/MediaStore numeric token that must never hit YouTube extraction. */
         fun isNonYouTubeMediaId(id: String?): Boolean {
             val t = id?.trim() ?: return true
-            if (t.isEmpty() || isLocalMediaId(t)) return true
+            if (t.isEmpty() || isLocalMediaId(t) || isRadioMediaId(t)) return true
             return t.equals("content", ignoreCase = true) ||
                 t.equals("file", ignoreCase = true) ||
                 t.contains("://") ||

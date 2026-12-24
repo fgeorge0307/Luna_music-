@@ -236,7 +236,7 @@ fun CheckUpdateScreen(
             val sizeDisplay = displayedInfo?.size ?: "48.2 MB"
             val dateDisplay = displayedInfo?.releaseDate ?: currentDateStr
 
-            InfoBullet(label = "Obsidian version", value = versionDisplay)
+            InfoBullet(label = "Luna Music version", value = versionDisplay)
             InfoBullet(label = "Build code", value = buildCodeDisplay)
             InfoBullet(label = "Size", value = sizeDisplay)
             InfoBullet(label = "Update date", value = dateDisplay)
@@ -370,7 +370,7 @@ fun CheckUpdateScreen(
                         val sizeDisplay = displayedInfo?.size ?: "48.2 MB"
                         val dateDisplay = displayedInfo?.releaseDate ?: currentDateStr
 
-                        InfoBullet(label = "Obsidian version", value = versionDisplay)
+                        InfoBullet(label = "Luna Music version", value = versionDisplay)
                         InfoBullet(label = "Build code", value = buildCodeDisplay)
                         InfoBullet(label = "Size", value = sizeDisplay)
                         InfoBullet(label = "Update date", value = dateDisplay)
@@ -524,7 +524,7 @@ fun FormattedChangelog(
         }
 
         val footerNotes = updateInfo?.additionalNotes
-            ?: "To get the best from Obsidian, please keep your device up to date and regularly check for software updates."
+            ?: "To get the best from Luna Music, please keep your device up to date and regularly check for software updates."
 
         Spacer(modifier = Modifier.height(4.dp))
         Text(

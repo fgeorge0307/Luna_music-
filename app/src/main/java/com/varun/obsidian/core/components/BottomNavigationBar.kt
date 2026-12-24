@@ -481,6 +481,11 @@ private fun ExpandedTabsContent(
             itemCount = itemCount
         )
 
+        val isCompactTabs = itemCount >= 5
+        val tabIconSize = if (isCompactTabs) 18.dp else 22.dp
+        val tabSpacing = if (isCompactTabs) 3.dp else 6.dp
+        val tabLabelSize = if (isCompactTabs) 11.sp else 13.sp
+
         Row(
             modifier = Modifier.fillMaxSize(),
             horizontalArrangement = Arrangement.SpaceAround,
@@ -502,8 +507,8 @@ private fun ExpandedTabsContent(
                             val progress = (1f - dist).coerceIn(0f, 1f)
                             val finalProgress = if (hasTrack) 0f else progress
 
-                            val iconSizePx = 22.dp.toPx()
-                            val spacingPx = 6.dp.toPx()
+                            val iconSizePx = tabIconSize.toPx()
+                            val spacingPx = tabSpacing.toPx()
                             val textWidth = (size.width - iconSizePx - spacingPx).coerceAtLeast(0f)
 
                             translationX = (textWidth + spacingPx) / 2f * (1f - finalProgress)
@@ -511,7 +516,7 @@ private fun ExpandedTabsContent(
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(22.dp)
+                                .size(tabIconSize)
                                 .graphicsLayer {
                                     val dist = Math.abs(animatedIndex - index)
                                     val progress = (1f - dist).coerceIn(0f, 1f)
@@ -539,13 +544,14 @@ private fun ExpandedTabsContent(
                             )
                         }
 
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(tabSpacing))
 
                         Text(
                             text = item.title,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = tabLabelSize, fontWeight = FontWeight.Bold),
                             color = Color.White,
                             maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.graphicsLayer {
                                 val dist = Math.abs(animatedIndex - index)
                                 val progress = (1f - dist).coerceIn(0f, 1f)

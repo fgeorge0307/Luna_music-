@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="app/src/main/res/drawable/ic_notification.png" alt="Obsidian Music Logo" width="120"/>
+  <img src="app/src/main/res/drawable/ic_notification.png" alt="Luna Music Logo" width="120"/>
 
-  # Obsidian Music
+  # Luna Music
 
   <p align="center">
     <strong>A modern Android music player built with Kotlin, Jetpack Compose, Media3, and custom audio DSP.</strong>
@@ -25,13 +25,13 @@
 </div>
 
 > [!IMPORTANT]
-> Obsidian Music is an independent third-party audio player and client. It is not affiliated with, endorsed by, or connected to YouTube, Google, Spotify, or any third-party service in any way. Use it at your own discretion.
+> Luna Music is an independent third-party audio player and client. It is not affiliated with, endorsed by, or connected to YouTube, Google, Spotify, or any third-party service in any way. Use it at your own discretion.
 
 ---
 
 > **Community & Support:** Have a feature request or found a bug? [Join our Telegram group](https://t.me/obsidianmusichelp) or open an issue on [GitHub](https://github.com/Varun7009/Obsidian-Music/issues).
 
-**Obsidian Music** is a feature-rich Android audio player combining local lossless playback (including native `libFLAC` decoding), streaming support, fluid synced lyrics with shader-driven visuals, and a custom Material 3 Compose UI.
+**Luna Music** is a feature-rich Android audio player combining local lossless playback (including native `libFLAC` decoding), streaming support, fluid synced lyrics with shader-driven visuals, and a custom Material 3 Compose UI.
 
 ## <a id="features"></a>Features
 
@@ -98,14 +98,14 @@ Contributions are welcome! Please review our [Contributing Guide](CONTRIBUTING.m
 
 ## <a id="disclaimer"></a>Disclaimer & Legal Notice
 
-Obsidian Music is an independent, community-driven audio player and client. It is **not** affiliated with Google LLC, YouTube, Spotify, or any of their parent companies.
+Luna Music is an independent, community-driven audio player and client. It is **not** affiliated with Google LLC, YouTube, Spotify, or any of their parent companies.
 
-- **No Media Hosting:** Obsidian Music does not host, upload, or store copyrighted media files. It operates strictly as a local player and client interface to user-accessible or public APIs.
+- **No Media Hosting:** Luna Music does not host, upload, or store copyrighted media files. It operates strictly as a local player and client interface to user-accessible or public APIs.
 - **User Responsibility:** Users are responsible for ensuring their use of external streaming or metadata services complies with applicable local laws and service terms.
-- **Copyleft:** Obsidian Music is free software under the GPLv3. Any redistribution of binaries must also provide the Corresponding Source under the same license.
+- **Copyleft:** Luna Music is free software under the GPLv3. Any redistribution of binaries must also provide the Corresponding Source under the same license.
 
 ## <a id="license"></a>License
 
-Obsidian Music is free software released under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
+Luna Music is free software released under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
 
 Third-party libraries, native codecs (`libFLAC`), extractors, shaders, typography assets, and audio DSP credits are documented in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

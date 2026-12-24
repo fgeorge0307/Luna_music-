@@ -133,27 +133,29 @@ fun SplashScreen(
             }
         }
 
-        // Icon container with dark background matching adaptive icon
+        // Icon container with dark navy background matching adaptive icon
         Box(
             modifier = Modifier
                 .size(100.dp)
                 .scale(iconScale)
                 .alpha(iconAlpha)
                 .clip(CircleShape)
-                .background(Color(0xFF0a0a0a)),
+                .background(Color(0xFF0E1730)),
             contentAlignment = Alignment.Center
         ) {
             Image(
                 painter = painterResource(id = R.mipmap.ic_launcher_foreground),
-                contentDescription = "Obsidian Icon",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Fit
+                contentDescription = "Luna Music Icon",
+                modifier = Modifier
+                    .fillMaxSize()
+                    .scale(1.5f),
+                contentScale = ContentScale.Crop
             )
         }
 
-        // Wordmark "Obsidian" below icon
+        // Wordmark "Luna Music" below icon
         Text(
-            text = "Obsidian",
+            text = "Luna Music",
             style = MaterialTheme.typography.displaySmall.copy(
                 fontStyle = FontStyle.Italic,
                 fontWeight = FontWeight.Black,

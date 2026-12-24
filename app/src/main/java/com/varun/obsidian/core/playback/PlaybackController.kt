@@ -109,6 +109,8 @@ data class PlaybackState(
     val playbackSpeed: Float = 1.0f,
     /** THE authoritative metadata snapshot. Written only on media-item transition / optimistic setters. */
     val nowPlaying: NowPlayingState = NowPlayingState(),
+    /** Live ICY StreamTitle emitted by an active internet radio stream (null for normal tracks). */
+    val liveRadioTitle: String? = null,
     val isLoadingRadio: Boolean = false,
     /** +1 for Next/Auto/AutoMix (Right->Left), -1 for Previous (Left->Right), 2 for direct song pick (Up->Down), 0 for neutral. */
     val transitionDirection: Int = TrackTransitionDirection.NEUTRAL,
@@ -249,10 +251,10 @@ class PlaybackController @Inject constructor(
         com.varun.obsidian.features.widget.WidgetPersistence.getPersistedState(context)?.let { persisted ->
             if (!persisted.title.isNullOrBlank()) {
                 val mediaId = persisted.mediaId ?: "persisted_${System.currentTimeMillis()}"
-                val uri = if (AudioStreamRepository.isLocalMediaId(mediaId)) {
-                    AudioStreamRepository.toLocalMediaUri(mediaId)
-                } else {
-                    Uri.parse("youtube://$mediaId?n=${Uri.encode(persisted.title)}&a=${Uri.encode(persisted.artist)}")
+                val uri = when {
+                    AudioStreamRepository.isLocalMediaId(mediaId) -> AudioStreamRepository.toLocalMediaUri(mediaId)
+                    AudioStreamRepository.isRadioMediaId(mediaId) -> AudioStreamRepository.toRadioStreamUri(mediaId)
+                    else -> Uri.parse("youtube://$mediaId?n=${Uri.encode(persisted.title)}&a=${Uri.encode(persisted.artist)}")
                 }
                 val resolvedArtUri = DownloadRepository.instance?.resolvePreferredArtworkUri(
                     mediaId = mediaId,
@@ -554,7 +556,24 @@ class PlaybackController @Inject constructor(
             }
 
             override fun onMediaMetadataChanged(mediaMetadata: androidx.media3.common.MediaMetadata) {
-                mediaController?.let { syncActiveMediaItemIfChanged(it) }
+                mediaController?.let { controller ->
+                    syncActiveMediaItemIfChanged(controller)
+                    val activeItem = controller.currentMediaItem ?: return@let
+                    if (!AudioStreamRepository.isRadioMediaId(activeItem.mediaId)) return@let
+                    val stationName = activeItem.mediaMetadata.title?.toString()?.trim().orEmpty()
+                    val liveTitle = parseIcyLiveTitle(mediaMetadata.title?.toString(), stationName)
+                    val prev = _playbackState.value
+                    if (liveTitle != null && liveTitle != prev.liveRadioTitle) {
+                        val stationLabel = if (stationName.isNotBlank()) "$stationName · Live Radio" else prev.nowPlaying.artist
+                        _playbackState.value = prev.copy(
+                            liveRadioTitle = liveTitle,
+                            nowPlaying = prev.nowPlaying.copy(
+                                title = liveTitle,
+                                artist = stationLabel,
+                            ),
+                        )
+                    }
+                }
             }
 
             override fun onPlaybackParametersChanged(playbackParameters: androidx.media3.common.PlaybackParameters) {
@@ -737,6 +756,7 @@ class PlaybackController @Inject constructor(
         _playbackState.value = prevState.copy(
             currentMediaItem = mediaItem,
             nowPlaying = NowPlayingState(mediaItem),
+            liveRadioTitle = if (isTrackSwitch) null else prevState.liveRadioTitle,
             duration = controller.duration.coerceAtLeast(0L),
             currentIndex = newIndex,
             shuffleEnabled = queueManager.isShuffleEnabled(),
@@ -934,6 +954,7 @@ class PlaybackController @Inject constructor(
                 val query = if (cleanArtist.isNotBlank() &&
                     !cleanArtist.equals("Unknown", ignoreCase = true) &&
                     !cleanArtist.equals("Obsidian Music", ignoreCase = true) &&
+                    !cleanArtist.equals("Luna Music", ignoreCase = true) &&
                     !cleanArtist.equals("Artist", ignoreCase = true)) {
                     "$cleanTitle $cleanArtist"
                 } else {
@@ -959,10 +980,10 @@ class PlaybackController @Inject constructor(
                         playTrack(mediaItem)
                     }
                 } else if (!mediaId.isNullOrBlank()) {
-                    val uri = if (AudioStreamRepository.isLocalMediaId(mediaId)) {
-                        AudioStreamRepository.toLocalMediaUri(mediaId)
-                    } else {
-                        Uri.parse("youtube://$mediaId").buildUpon()
+                    val uri = when {
+                        AudioStreamRepository.isLocalMediaId(mediaId) -> AudioStreamRepository.toLocalMediaUri(mediaId)
+                        AudioStreamRepository.isRadioMediaId(mediaId) -> AudioStreamRepository.toRadioStreamUri(mediaId)
+                        else -> Uri.parse("youtube://$mediaId").buildUpon()
                             .appendQueryParameter("n", cleanTitle)
                             .appendQueryParameter("a", cleanArtist)
                             .build()
@@ -1023,6 +1044,7 @@ class PlaybackController @Inject constructor(
         clearPendingSkipDirections()
         _playbackState.value = _playbackState.value.copy(
             isLoadingRadio = false,
+            liveRadioTitle = null,
             originalQueue = listOf(targetItem),
             queueItems = listOf(targetItem),
             currentMediaItem = targetItem,
@@ -1128,6 +1150,7 @@ class PlaybackController @Inject constructor(
         clearPendingSkipDirections()
         _playbackState.value = _playbackState.value.copy(
             isLoadingRadio = false,
+            liveRadioTitle = null,
             originalQueue = traversal,
             queueItems = finalQueue,
             currentMediaItem = startItem,
@@ -1507,6 +1530,7 @@ class PlaybackController @Inject constructor(
             val mediaId = currentItem.mediaId
             val currentScheme = currentItem.localConfiguration?.uri?.scheme
             if (AudioStreamRepository.isLocalMediaId(mediaId) ||
+                AudioStreamRepository.isRadioMediaId(mediaId) ||
                 currentScheme.equals("content", ignoreCase = true) ||
                 currentScheme.equals("file", ignoreCase = true)
             ) {
@@ -1685,6 +1709,14 @@ class PlaybackController @Inject constructor(
             if (curArt != null && liveArt != curArt) return true
             if (curArt == null && liveArt != null && liveArt != nowPlaying.artworkUri) return true
             return false
+        }
+
+        internal fun parseIcyLiveTitle(rawTitle: String?, stationName: String?): String? {
+            val cleaned = rawTitle?.trim()?.replace(Regex("\\s+"), " ").orEmpty()
+            if (cleaned.length < 2) return null
+            if (cleaned.equals("unknown", ignoreCase = true) || cleaned.all { it == '-' || it == '—' || it == ' ' }) return null
+            if (!stationName.isNullOrBlank() && cleaned.equals(stationName.trim(), ignoreCase = true)) return null
+            return cleaned
         }
     }
 }

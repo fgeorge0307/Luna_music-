@@ -916,6 +916,7 @@ class ObsidianPlaybackService : MediaLibraryService() {
             }
             val uriString = liveItem.localConfiguration?.uri?.toString().orEmpty()
             val isLocal = AudioStreamRepository.isLocalMediaId(watchedId) ||
+                AudioStreamRepository.isRadioMediaId(watchedId) ||
                 uriString.startsWith("file:") || uriString.startsWith("content:")
             val isAlt = !PlaybackFallback.shouldSkipFallback(watchedId, uriString) && (
                 PlaybackFallback.isAlternative(uriString, watchedId) ||
@@ -1776,13 +1777,22 @@ class ObsidianPlaybackService : MediaLibraryService() {
                 val urlStr = dataSpec.uri.toString()
                 val host = dataSpec.uri.host?.lowercase(java.util.Locale.ROOT).orEmpty()
                 if ((dataSpec.uri.scheme == "http" || dataSpec.uri.scheme == "https") &&
-                    (host.endsWith("googlevideo.com") || host.endsWith("youtube.com")) &&
                     !dataSpec.httpRequestHeaders.keys.any { it.equals("User-Agent", ignoreCase = true) }
                 ) {
-                    val clientHeaders = com.varun.obsidian.core.sources.YouTubeInnertubeResolver.clientHeadersForStreamUrl(urlStr)
-                    if (clientHeaders.isNotEmpty()) {
+                    if (host.endsWith("googlevideo.com") || host.endsWith("youtube.com")) {
+                        val clientHeaders = com.varun.obsidian.core.sources.YouTubeInnertubeResolver.clientHeadersForStreamUrl(urlStr)
+                        if (clientHeaders.isNotEmpty()) {
+                            val combined = HashMap<String, String>(dataSpec.httpRequestHeaders).apply {
+                                putAll(clientHeaders)
+                            }
+                            return@Resolver dataSpec.buildUpon().setHttpRequestHeaders(combined).build()
+                        }
+                    } else {
                         val combined = HashMap<String, String>(dataSpec.httpRequestHeaders).apply {
-                            putAll(clientHeaders)
+                            put("User-Agent", "LunaMusic/1.0 (Android)")
+                            if (keys.none { it.equals("Icy-MetaData", ignoreCase = true) }) {
+                                put("Icy-MetaData", "1")
+                            }
                         }
                         return@Resolver dataSpec.buildUpon().setHttpRequestHeaders(combined).build()
                     }
@@ -2032,7 +2042,10 @@ class ObsidianPlaybackService : MediaLibraryService() {
                 if (!sameTrackRestart) return
                 val currentItem = activePlayer.currentMediaItem ?: return
                 val mediaId = currentItem.mediaId
-                if (mediaId.isBlank() || AudioStreamRepository.isLocalMediaId(mediaId)) return
+                if (mediaId.isBlank() ||
+                    AudioStreamRepository.isLocalMediaId(mediaId) ||
+                    AudioStreamRepository.isRadioMediaId(mediaId)
+                ) return
                 val uriStr = currentItem.localConfiguration?.uri?.toString().orEmpty()
                 if (uriStr.startsWith("file:") || uriStr.startsWith("content:")) return
                 val alreadyLossless =
@@ -2184,10 +2197,11 @@ class ObsidianPlaybackService : MediaLibraryService() {
                     uriString.contains("fallback=1") ||
                     (videoId != null && mediaItemTargets[videoId]?.isDirectYouTube == true)
 
+                val isRadioStream = AudioStreamRepository.isRadioMediaId(videoId)
                 val isLocalFile = uriString.startsWith("file:", ignoreCase = true) ||
                     uriString.startsWith("content:", ignoreCase = true) ||
                     AudioStreamRepository.isLocalMediaId(videoId)
-                val isAlternativeOrLossless = !isDirectYouTube && !isLocalFile && (
+                val isAlternativeOrLossless = !isDirectYouTube && !isLocalFile && !isRadioStream && (
                     PlaybackFallback.isAlternative(uriString, videoId ?: "") ||
                     StreamContainer.isAlternative(videoId ?: "", uriString) ||
                     uriString.contains("q=hifi") ||
@@ -2196,6 +2210,11 @@ class ObsidianPlaybackService : MediaLibraryService() {
                 )
 
                 val isHttpReject = status == 401 || status == 403 || status == 404 || status == 410
+                if (isRadioStream) {
+                    streamRetryState.markExhausted(retryKey)
+                    showPlaybackErrorToast("Unable to connect to radio station. Try another station.")
+                    return
+                }
                 if (videoId != null) {
                     if (isHttpReject) {
                         audioStreamRepository.onStreamHttpRefused(
@@ -3343,6 +3362,13 @@ class ObsidianPlaybackService : MediaLibraryService() {
 
     private fun enrichSessionMediaItem(item: MediaItem): MediaItem {
         val currentUri = item.localConfiguration?.uri
+        if (AudioStreamRepository.isRadioMediaId(item.mediaId)) {
+            return if (currentUri == null || currentUri.scheme == "youtube") {
+                item.buildUpon().setUri(AudioStreamRepository.toRadioStreamUri(item.mediaId)).build()
+            } else {
+                item
+            }
+        }
         val unwrappedLocal = currentUri?.let { AudioStreamRepository.unwrapLocalUriFromYouTubeScheme(it) }
         if (AudioStreamRepository.isLocalMediaId(item.mediaId) || unwrappedLocal != null) {
             val resolvedLocal = unwrappedLocal ?: AudioStreamRepository.toLocalMediaUri(item.mediaId)
@@ -3405,7 +3431,10 @@ class ObsidianPlaybackService : MediaLibraryService() {
     private fun scheduleUpgradeCheckForActiveTrack(player: Player) {
         val currentItem = player.currentMediaItem ?: return
         val mediaId = currentItem.mediaId
-        if (mediaId.isBlank() || AudioStreamRepository.isLocalMediaId(mediaId)) return
+        if (mediaId.isBlank() ||
+            AudioStreamRepository.isLocalMediaId(mediaId) ||
+            AudioStreamRepository.isRadioMediaId(mediaId)
+        ) return
         val uri = currentItem.localConfiguration?.uri
         val uriStr = uri?.toString().orEmpty()
         if (uriStr.startsWith("file:") || uriStr.startsWith("content:")) return
@@ -3801,7 +3830,7 @@ class ObsidianPlaybackService : MediaLibraryService() {
             val player = mediaSession?.player
             if (player?.playWhenReady == true) {
                 player.pause()
-                showPlaybackErrorToast("Open Obsidian and press Play to resume playback.")
+                showPlaybackErrorToast("Open Luna Music and press Play to resume playback.")
             }
             syncLocks(immediateRelease = true)
             stopSelf()
@@ -3845,6 +3874,7 @@ class ObsidianPlaybackService : MediaLibraryService() {
         val mediaId = item.mediaId
         val uriString = uri?.toString() ?: ""
         if (AudioStreamRepository.isLocalMediaId(mediaId) ||
+            AudioStreamRepository.isRadioMediaId(mediaId) ||
             uriString.startsWith("file:", ignoreCase = true) ||
             uriString.startsWith("content:", ignoreCase = true)
         ) {

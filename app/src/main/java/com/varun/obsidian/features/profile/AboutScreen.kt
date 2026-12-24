@@ -174,7 +174,7 @@ fun AboutScreen(
 
                 Column {
                     Text(
-                        text = "Obsidian",
+                        text = "Luna Music",
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 22.sp

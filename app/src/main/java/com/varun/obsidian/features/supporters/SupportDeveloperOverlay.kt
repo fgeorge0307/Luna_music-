@@ -402,7 +402,7 @@ private fun SupportDeveloperPopupContent(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Choose how you'd like to support Obsidian Music",
+            text = "Choose how you'd like to support Luna Music",
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             color = Color(0xFFCBD5E1),
             textAlign = TextAlign.Center,

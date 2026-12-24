@@ -1634,7 +1634,7 @@ private fun ListeningExperienceCreditCard(
                     Text(
                         text = holder.uppercase(Locale.getDefault()),
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 1.2.sp,
                             fontSize = 11.sp

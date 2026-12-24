@@ -16,6 +16,7 @@ object PlaybackFallback {
 
     internal fun shouldSkipFallback(mediaId: String?, uriString: String): Boolean =
         com.varun.obsidian.core.data.repository.AudioStreamRepository.isLocalMediaId(mediaId) ||
+            com.varun.obsidian.core.data.repository.AudioStreamRepository.isRadioMediaId(mediaId) ||
             uriString.startsWith("content:", ignoreCase = true) ||
             uriString.startsWith("file:", ignoreCase = true)
 

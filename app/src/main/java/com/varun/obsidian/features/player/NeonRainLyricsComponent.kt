@@ -359,7 +359,7 @@ fun NeonRainLyricsComponent(
         if (isLyricsOpen) exoPlayer.play() else exoPlayer.pause()
     }
 
-    val obsidianRounded = remember { FontFamily(Font(R.font.obsidian_rounded_bold)) }
+    val obsidianRounded = com.varun.obsidian.theme.FuturaPtFontFamily
 
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
 

@@ -20,12 +20,7 @@ import com.varun.obsidian.features.player.fluid.parser.RtlDetector
 
 internal object LyricsLayoutCalculator {
 
-    private val fluidFontFamily = FontFamily(
-        Font(R.font.obsidian_rounded_bold, FontWeight.Normal),
-        Font(R.font.obsidian_rounded_bold, FontWeight.Medium),
-        Font(R.font.obsidian_rounded_bold, FontWeight.SemiBold),
-        Font(R.font.obsidian_rounded_bold, FontWeight.Bold)
-    )
+    private val fluidFontFamily = com.varun.obsidian.theme.FuturaPtFontFamily
 
     private fun isCjk(c: Char): Boolean {
         val block = Character.UnicodeBlock.of(c)

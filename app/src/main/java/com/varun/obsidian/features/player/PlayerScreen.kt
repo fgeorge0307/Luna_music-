@@ -5322,7 +5322,7 @@ private fun ClassicBackingVocalView(
 
             style = MaterialTheme.typography.bodyMedium.copy(
 
-                fontFamily = FontFamily.SansSerif,
+                fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
 
                 fontSize = 15.5.sp,
 
@@ -6137,7 +6137,7 @@ fun SyncedLyricsView(
 
                                                         style = MaterialTheme.typography.bodyLarge.copy(
 
-                                                            fontFamily = FontFamily.SansSerif,
+                                                            fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
 
                                                             fontSize = 19.5.sp,
 
@@ -6197,7 +6197,7 @@ fun SyncedLyricsView(
 
                                                     style = MaterialTheme.typography.bodyLarge.copy(
 
-                                                        fontFamily = FontFamily.SansSerif,
+                                                        fontFamily = com.varun.obsidian.theme.FuturaPtFontFamily,
 
                                                         fontSize = 19.5.sp,
 

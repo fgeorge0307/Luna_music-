@@ -171,7 +171,7 @@ class AutoBrowseTree(
 
     internal fun getRootItem(isRecent: Boolean): MediaItem {
         val rootId = if (isRecent) AutoMediaIds.RECENT_ROOT else AutoMediaIds.ROOT
-        val title = if (isRecent) "Recent" else "Obsidian Music"
+        val title = if (isRecent) "Recent" else "Luna Music"
 
         return MediaItem.Builder()
             .setMediaId(rootId)

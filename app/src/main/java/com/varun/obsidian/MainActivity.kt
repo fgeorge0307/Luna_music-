@@ -65,6 +65,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -302,6 +303,7 @@ fun ObsidianApp(
         listOf(
             BottomNavItem("Home", Icons.Rounded.Home, "home"),
             BottomNavItem("Search", Icons.Rounded.Search, "search"),
+            BottomNavItem("Radio", Icons.Rounded.Radio, "radio"),
             BottomNavItem("Library", Icons.Rounded.LibraryBooks, "library"),
             BottomNavItem("Profile", Icons.Rounded.Person, "profile")
         )
@@ -517,6 +519,9 @@ fun ObsidianApp(
                         onAlbumNavigate = { browseId -> navController.safeNavigate("album/$browseId") },
                         onPlaylistNavigate = { browseId -> navController.safeNavigate("remote_playlist/$browseId") }
                     )
+                }
+                composable("radio") {
+                    com.varun.obsidian.features.radio.RadioScreen()
                 }
                 composable(
                     route = "category/{categoryName}?browseId={browseId}&params={params}",

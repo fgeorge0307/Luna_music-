@@ -175,10 +175,10 @@ object NotificationManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 "OBSIDIAN_ANNOUNCEMENTS",
-                "Obsidian Announcements",
+                "Luna Music Announcements",
                 android.app.NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifications from the Obsidian team"
+                description = "Notifications from the Luna Music team"
             }
             val notificationManager: android.app.NotificationManager =
                 context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager

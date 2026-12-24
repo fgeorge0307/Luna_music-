@@ -142,13 +142,7 @@ private enum class TimelineStageKind { READY, EMPTY, WARMING }
 private val DynamicFluidEasing = CubicBezierEasing(0.32f, 0.0f, 0.16f, 1.0f)
 private val DynamicDecelEasing = CubicBezierEasing(0.22f, 1.0f, 0.36f, 1.0f)
 
-private val TimelineFontFamily = FontFamily(
-    Font(R.font.obsidian_display_regular, FontWeight.Normal),
-    Font(R.font.obsidian_display_medium, FontWeight.Medium),
-    Font(R.font.obsidian_display_semibold, FontWeight.SemiBold),
-    Font(R.font.obsidian_display_bold, FontWeight.Bold),
-    Font(R.font.obsidian_display_heavy, FontWeight.ExtraBold)
-)
+private val TimelineFontFamily = com.varun.obsidian.theme.FuturaPtFontFamily
 
 @Immutable
 private data class TimelineStageSnapshot(

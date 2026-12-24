@@ -563,7 +563,7 @@ fun ProfileScreen(
                                     "Downloading update ($pct%) • Tap to view"
                                 }
                                 is com.varun.obsidian.core.updater.UpdateState.Downloaded -> "Download complete • Tap to install"
-                                else -> "Obsidian $ver is ready • Tap to see what's new"
+                                else -> "Luna Music $ver is ready • Tap to see what's new"
                             }
 
                             Box(

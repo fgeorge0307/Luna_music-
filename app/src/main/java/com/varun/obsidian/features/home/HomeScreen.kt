@@ -187,7 +187,7 @@ private fun computeHalftoneDots(
         letterSpacing = letterSpacingEm
         color = android.graphics.Color.WHITE
     }
-    val text = "OBSIDIAN"
+    val text = "LUNA MUSIC"
     val bounds = android.graphics.Rect()
     paint.getTextBounds(text, 0, text.length, bounds)
 
@@ -277,14 +277,14 @@ fun DottedObsidianWordmark(
 
     val typeface = remember(context) {
         try {
-            ResourcesCompat.getFont(context, R.font.obsidian_display_heavy)
+            ResourcesCompat.getFont(context, R.font.futura_pt_extrabold)
                 ?: Typeface.create("sans-serif-black", Typeface.BOLD)
         } catch (e: Throwable) {
             Typeface.create("sans-serif-black", Typeface.BOLD)
         }
     }
 
-    // Pre-sample halftone dots from the letterforms of "OBSIDIAN" off the Main thread
+    // Pre-sample halftone dots from the letterforms of "LUNA MUSIC" off the Main thread
     val cacheKey = "$fontSizePx-$dotSpacingPx-${typeface.hashCode()}"
     val dotsState = produceState(
         initialValue = halftoneDotsCache[cacheKey],
@@ -317,7 +317,7 @@ fun DottedObsidianWordmark(
     val dotList = dots.first
     val (widthDp, heightDp) = dots.second
 
-    // 3.2-second perpetual seamless wave loop (continuous spatial wave across "OBSIDIAN" letters)
+    // 3.2-second perpetual seamless wave loop (continuous spatial wave across "LUNA MUSIC" letters)
     val infiniteTransition = rememberInfiniteTransition(label = "dotted_obsidian_wave")
     val time by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -368,47 +368,23 @@ fun DottedObsidianWordmark(
 fun AnimatedObsidianLogo(
     modifier: Modifier = Modifier
 ) {
-    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-        androidx.compose.ui.viewinterop.AndroidView(
-            modifier = modifier,
-            factory = { ctx ->
-                android.widget.ImageView(ctx).apply {
-                    scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                    try {
-                        val source = android.graphics.ImageDecoder.createSource(
-                            ctx.resources,
-                            com.varun.obsidian.R.raw.logo_animated
-                        )
-                        val drawable = android.graphics.ImageDecoder.decodeDrawable(source)
-                        setImageDrawable(drawable)
-                        if (drawable is android.graphics.drawable.AnimatedImageDrawable) {
-                            drawable.repeatCount = android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
-                            drawable.registerAnimationCallback(object : android.graphics.drawable.Animatable2.AnimationCallback() {
-                                override fun onAnimationEnd(d: android.graphics.drawable.Drawable?) {
-                                    (d as? android.graphics.drawable.AnimatedImageDrawable)?.start()
-                                }
-                            })
-                            drawable.start()
-                        }
-                    } catch (e: Throwable) {
-                        setImageResource(com.varun.obsidian.R.raw.logo_animated)
-                    }
-                }
-            },
-            update = { imageView ->
-                val drawable = imageView.drawable
-                if (drawable is android.graphics.drawable.AnimatedImageDrawable && !drawable.isRunning) {
-                    drawable.start()
-                }
-            }
-        )
-    } else {
-        AsyncImage(
-            model = com.varun.obsidian.R.raw.logo_animated,
-            contentDescription = "Obsidian Logo",
-            modifier = modifier,
-            contentScale = ContentScale.Fit
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Color(0xFF0E1730))
+            .border(1.dp, Color.White.copy(alpha = 0.14f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(id = com.varun.obsidian.R.mipmap.ic_launcher_foreground),
+            contentDescription = "Luna Music Logo",
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = 1.5f
+                    scaleY = 1.5f
+                },
+            contentScale = ContentScale.Crop,
         )
     }
 }
