@@ -1,27 +1,21 @@
 <div align="center">
-  <img src="app/src/main/res/drawable/ic_notification.png" alt="Luna Music Logo" width="120"/>
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png" alt="Luna Music Logo" width="120"/>
 
   # Luna Music
 
   <p align="center">
-    <strong>A modern Android music player built with Kotlin, Jetpack Compose, Media3, and custom audio DSP.</strong>
+    <strong>A modern Android music player built with Kotlin, Jetpack Compose, Media3, custom audio DSP, and free World Online Radio.</strong>
   </p>
 
   <p align="center">
     <a href="LICENSE">
       <img src="https://img.shields.io/badge/License-GPLv3-blue.svg?style=for-the-badge" alt="GNU GPL v3.0" />
     </a>
-    <a href="https://github.com/Varun7009/Obsidian-Music/releases">
-      <img src="https://img.shields.io/github/v/release/Varun7009/Obsidian-Music?style=for-the-badge&labelColor=0d1117" alt="Latest release" />
-    </a>
-    <a href="https://t.me/obsidianmusichelp">
-      <img src="https://img.shields.io/badge/Telegram-Join%20Chat-2CA5E0?style=for-the-badge&logo=telegram" alt="Join Telegram" />
-    </a>
     <img src="https://img.shields.io/badge/Kotlin-2.0.20-7F52FF?style=for-the-badge&logo=kotlin" alt="Kotlin" />
     <img src="https://img.shields.io/badge/Jetpack_Compose-UI-4285F4?style=for-the-badge&logo=android" alt="Jetpack Compose" />
   </p>
 
-  [**Download**](#download) · [**Features**](#features) · [**Tech Stack**](#tech-stack) · [**Building**](#building-from-source) · [**Contributing**](#contributing) · [**Support**](#support) · [**Disclaimer**](#disclaimer) · [**License**](#license)
+  [**Features**](#features) · [**Tech Stack**](#tech-stack) · [**Building**](#building-from-source) · [**Open Source**](#open-source) · [**Contributing**](#contributing) · [**Disclaimer**](#disclaimer) · [**License**](#license)
 </div>
 
 > [!IMPORTANT]
@@ -29,25 +23,17 @@
 
 ---
 
-> **Community & Support:** Have a feature request or found a bug? [Join our Telegram group](https://t.me/obsidianmusichelp) or open an issue on [GitHub](https://github.com/Varun7009/Obsidian-Music/issues).
-
-**Luna Music** is a feature-rich Android audio player combining local lossless playback (including native `libFLAC` decoding), streaming support, fluid synced lyrics with shader-driven visuals, and a custom Material 3 Compose UI.
+**Luna Music** is a feature-rich open-source Android audio player combining local lossless playback (including native `libFLAC` decoding), streaming support, free global online radio, fluid synced lyrics with shader-driven visuals, and a custom Material 3 Compose UI.
 
 ## <a id="features"></a>Features
 
 - **Modern Compose UI:** Reactive interface built with Jetpack Compose and Material 3.
+- **Free World Online Radio:** Live stations across UK / EU, Africa, Americas, USA / Canada, and Asia powered by the open-source [Radio Browser](https://www.radio-browser.info/) directory, with country filters, saved favorites, and live ICY Now Playing titles.
 - **Immersive Player & Fluid Visuals:** Full-screen player with real-time dynamic warp visuals, frosted glass blur surfaces, animated canvas art, and physics-driven transitions.
 - **Real-Time Synced Lyrics:** Line- and word-level synced lyrics with multiple visual styles, translation support, and multiple lyric providers.
 - **Custom Audio DSP:** Powered by **Media3 (ExoPlayer)**, native **libFLAC** decoding, precision audio sink, crossfade/automix transitions, and **JadOO DSP** audio processing.
 - **Native System Integration:** Media3 `MediaSessionService` background playback, lock-screen media controls, home-screen widgets, and sleep timer.
 - **Library & Import Support:** Local folder scanning, playlists, liked tracks, offline downloads with embedded metadata tags, and playlist/track import backed by Room Database.
-
-## <a id="download"></a>Download
-
-- **Latest Release (`v3.5.3`):** [Download ObsidianMusic-v3.5.3.apk](https://github.com/Varun7009/Obsidian-Music/releases/download/V3.5.3/ObsidianMusic-v3.5.3.apk) (78.5 MB)
-- **All Releases:** [GitHub Releases](https://github.com/Varun7009/Obsidian-Music/releases)
-
-> Sideloading requires enabling *"Install unknown apps"* for the browser or file manager you download the APK with.
 
 ## <a id="tech-stack"></a>Tech Stack
 
@@ -70,8 +56,8 @@
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Varun7009/Obsidian-Music.git
-   cd Obsidian-Music
+   git clone https://github.com/fgeorge0307/Luna_music-.git
+   cd Luna_music-
    ```
 2. Open the project in **Android Studio** (or set `ANDROID_HOME` in your environment).
 3. Build a debug APK (release signing via `keystore.properties` is optional—see [keystore.properties.example](keystore.properties.example)—and falls back to debug signing when absent):
@@ -84,17 +70,18 @@
    ```
 5. Install directly from Android Studio (**Run**) or via `adb install`.
 
+## <a id="open-source"></a>Open Source & Attribution
+
+- **Source Repository:** [fgeorge0307/Luna_music-](https://github.com/fgeorge0307/Luna_music-)
+- **Upstream Open-Source Project:** Based on the GPLv3 open-source [Varun7009/Obsidian-Music](https://github.com/Varun7009/Obsidian-Music) codebase.
+- **Radio Directory:** Powered by the free, community-maintained [Radio Browser API](https://www.radio-browser.info/).
+- **Third-Party Credits:** See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for third-party libraries, `libFLAC`, shaders, and audio DSP attributions.
+
 ## <a id="contributing"></a>Contributing
 
 Contributions are welcome! Please review our [Contributing Guide](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Security Policy](SECURITY.md) before submitting a Pull Request.
 
 [**Contributing Guide**](CONTRIBUTING.md) · [**Code of Conduct**](CODE_OF_CONDUCT.md) · [**Maintainers**](MAINTAINERS.md) · [**Security Policy**](SECURITY.md) · [**Third-Party Licenses**](THIRD_PARTY_LICENSES.md)
-
-## <a id="support"></a>Support
-
-- **Buy Me a Coffee:** [buymeacoffee.com/varun7009](https://buymeacoffee.com/varun7009)
-- **GitHub:** [Varun7009/Obsidian-Music](https://github.com/Varun7009/Obsidian-Music)
-- **Telegram:** [Join Obsidian Telegram](https://t.me/obsidianmusichelp)
 
 ## <a id="disclaimer"></a>Disclaimer & Legal Notice
 
@@ -107,5 +94,3 @@ Luna Music is an independent, community-driven audio player and client. It is **
 ## <a id="license"></a>License
 
 Luna Music is free software released under the **GNU General Public License v3.0 (GPL-3.0)**. See [LICENSE](LICENSE) for the full license text.
-
-Third-party libraries, native codecs (`libFLAC`), extractors, shaders, typography assets, and audio DSP credits are documented in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
