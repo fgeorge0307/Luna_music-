@@ -17,10 +17,15 @@ enum class RadioRegion(
     UK_EU(
         id = "uk_eu",
         label = "UK / EU",
-        primaryCountryCodes = listOf("GB", "FR", "DE", "ES", "IT", "NL"),
+        primaryCountryCodes = listOf(
+            "GB", "IE", "FR", "DE", "ES", "IT", "NL",
+            "BE", "SE", "NO", "CH", "AT", "PL", "PT"
+        ),
         allCountryCodes = setOf(
             "GB", "IE", "FR", "DE", "ES", "IT", "NL", "BE", "PT", "SE",
-            "NO", "DK", "FI", "CH", "AT", "PL", "CZ", "GR", "RO", "HU"
+            "NO", "DK", "FI", "CH", "AT", "PL", "CZ", "GR", "RO", "HU",
+            "SK", "HR", "BG", "RS", "SI", "LT", "LV", "EE", "IS", "LU",
+            "MT", "CY", "UA"
         ),
     ),
     AFRICA(

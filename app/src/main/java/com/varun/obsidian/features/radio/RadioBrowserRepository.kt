@@ -70,19 +70,26 @@ class RadioBrowserRepository @Inject constructor(
             }
         }
 
-        val perCountryLimit = if (region.primaryCountryCodes.size <= 2) 25 else 10
         val fetched = coroutineScope {
             region.primaryCountryCodes.map { code ->
+                val limit = perCountryFetchLimit(region, code)
                 async {
                     fetchFromMirrors(
-                        "/json/stations/search?countrycode=$code&hidebroken=true&order=clickcount&reverse=true&limit=$perCountryLimit"
+                        "/json/stations/search?countrycode=$code&hidebroken=true&order=clickcount&reverse=true&limit=$limit"
                     )
                 }
             }.awaitAll().flatten()
         }
 
-        val combined = deduplicateAndSort(
-            if (fetched.isNotEmpty()) fetched else fallbackStationsFor(region)
+        val combined = interleaveByCountry(
+            deduplicateAndSort(
+                if (fetched.isNotEmpty()) {
+                    if (region == RadioRegion.UK_EU) fetched + fallbackStationsFor(region) else fetched
+                } else {
+                    fallbackStationsFor(region)
+                }
+            ),
+            region.primaryCountryCodes,
         )
         if (fetched.isNotEmpty()) {
             regionCache[region] = combined
@@ -351,9 +358,165 @@ class RadioBrowserRepository @Inject constructor(
             return matched.ifEmpty { if (region != null) fallbackStationsFor(region) else pool }
         }
 
-        // shortcut: static curated HTTPS fallback list used only when all Radio Browser mirrors fail; refresh URLs if streams change
+        internal fun perCountryFetchLimit(region: RadioRegion, countryCode: String): Int = when {
+            region.primaryCountryCodes.size <= 2 -> 30
+            countryCode.equals("GB", ignoreCase = true) -> 30
+            region == RadioRegion.UK_EU && countryCode in setOf("FR", "DE", "ES", "IT", "NL", "IE") -> 16
+            region == RadioRegion.UK_EU -> 12
+            else -> 12
+        }
+
+        internal fun interleaveByCountry(
+            stations: List<RadioStation>,
+            countryOrder: List<String>,
+        ): List<RadioStation> {
+            if (stations.size <= 1 || countryOrder.size <= 1) return stations
+            val orderIndex = countryOrder.mapIndexed { idx, code -> code.uppercase(Locale.US) to idx }.toMap()
+            val buckets = LinkedHashMap<String, ArrayDeque<RadioStation>>()
+            stations.sortedBy { orderIndex[it.countryCode.uppercase(Locale.US)] ?: Int.MAX_VALUE }
+                .forEach { station ->
+                    val key = station.countryCode.uppercase(Locale.US).ifBlank { "OTHER" }
+                    buckets.getOrPut(key) { ArrayDeque() }.addLast(station)
+                }
+            val result = ArrayList<RadioStation>(stations.size)
+            while (buckets.isNotEmpty()) {
+                val iter = buckets.entries.iterator()
+                while (iter.hasNext()) {
+                    val queue = iter.next().value
+                    if (queue.isNotEmpty()) {
+                        result.add(queue.removeFirst())
+                    }
+                    if (queue.isEmpty()) {
+                        iter.remove()
+                    }
+                }
+            }
+            return result
+        }
+
+        // shortcut: static curated HTTPS flagship/fallback list (always merged for UK/EU and used offline for all regions); refresh URLs if streams change
         internal fun fallbackStationsFor(region: RadioRegion): List<RadioStation> = when (region) {
             RadioRegion.UK_EU -> listOf(
+                RadioStation(
+                    id = "curated_bbc_world",
+                    name = "BBC World Service",
+                    streamUrl = "https://stream.live.vc.bbcmedia.co.uk/bbc_world_service",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("News", "World", "Talk"),
+                    faviconUrl = null,
+                    bitrateKbps = 96,
+                    codec = "MP3",
+                    votes = 9500,
+                ),
+                RadioStation(
+                    id = "curated_capital_uk",
+                    name = "Capital FM UK",
+                    streamUrl = "https://media-ssl.musicradio.com/CapitalUKMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Pop", "Hits"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 9200,
+                ),
+                RadioStation(
+                    id = "curated_heart_uk",
+                    name = "Heart UK",
+                    streamUrl = "https://media-ssl.musicradio.com/HeartUKMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Pop", "Feel Good"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 9000,
+                ),
+                RadioStation(
+                    id = "curated_classic_fm_uk",
+                    name = "Classic FM UK",
+                    streamUrl = "https://media-ssl.musicradio.com/ClassicFMMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Classical", "Chill"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8900,
+                ),
+                RadioStation(
+                    id = "curated_smooth_uk",
+                    name = "Smooth Radio UK",
+                    streamUrl = "https://media-ssl.musicradio.com/SmoothUKMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Easy Listening", "Soul"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8700,
+                ),
+                RadioStation(
+                    id = "curated_lbc_uk",
+                    name = "LBC UK",
+                    streamUrl = "https://media-ssl.musicradio.com/LBCUKMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("News", "Talk"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8500,
+                ),
+                RadioStation(
+                    id = "curated_nts_1",
+                    name = "NTS Radio 1",
+                    streamUrl = "https://stream-relay-geo.ntslive.net/stream",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Electronic", "Eclectic"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8400,
+                ),
+                RadioStation(
+                    id = "curated_nts_2",
+                    name = "NTS Radio 2",
+                    streamUrl = "https://stream-relay-geo.ntslive.net/stream2",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Electronic", "Indie"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8200,
+                ),
+                RadioStation(
+                    id = "curated_radio_x_uk",
+                    name = "Radio X UK",
+                    streamUrl = "https://media-ssl.musicradio.com/RadioXUKMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Rock", "Indie"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8100,
+                ),
+                RadioStation(
+                    id = "curated_capital_xtra_uk",
+                    name = "Capital XTRA UK",
+                    streamUrl = "https://media-ssl.musicradio.com/CapitalXTRANationalMP3",
+                    country = "United Kingdom",
+                    countryCode = "GB",
+                    tags = listOf("Hip-Hop", "Afrobeats", "R&B"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 8000,
+                ),
                 RadioStation(
                     id = "fallback_fip",
                     name = "FIP",
@@ -365,6 +528,18 @@ class RadioBrowserRepository @Inject constructor(
                     bitrateKbps = 128,
                     codec = "MP3",
                     votes = 5000,
+                ),
+                RadioStation(
+                    id = "fallback_france_musique",
+                    name = "France Musique",
+                    streamUrl = "https://icecast.radiofrance.fr/francemusique-midfi.mp3",
+                    country = "France",
+                    countryCode = "FR",
+                    tags = listOf("Classical", "Jazz"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 4700,
                 ),
                 RadioStation(
                     id = "fallback_swiss_jazz",
@@ -389,6 +564,30 @@ class RadioBrowserRepository @Inject constructor(
                     bitrateKbps = 128,
                     codec = "MP3",
                     votes = 4200,
+                ),
+                RadioStation(
+                    id = "fallback_swiss_classic",
+                    name = "Radio Swiss Classic",
+                    streamUrl = "https://stream.srg-ssr.ch/m/rsc_de/mp3_128",
+                    country = "Switzerland",
+                    countryCode = "CH",
+                    tags = listOf("Classical", "Orchestra"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 4100,
+                ),
+                RadioStation(
+                    id = "fallback_deutschlandfunk",
+                    name = "Deutschlandfunk",
+                    streamUrl = "https://st01.sslstream.dlf.de/dlf/01/128/mp3/stream.mp3",
+                    country = "Germany",
+                    countryCode = "DE",
+                    tags = listOf("News", "Culture"),
+                    faviconUrl = null,
+                    bitrateKbps = 128,
+                    codec = "MP3",
+                    votes = 4100,
                 ),
                 RadioStation(
                     id = "fallback_france_inter",

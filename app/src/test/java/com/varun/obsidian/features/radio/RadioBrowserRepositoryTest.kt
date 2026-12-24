@@ -199,4 +199,20 @@ class RadioBrowserRepositoryTest {
             assertTrue("Expected fallback stations for genre ${genre.label}", fallbacks.isNotEmpty())
         }
     }
+
+    @Test
+    fun `interleaveByCountry balances UK and EU channels near the top`() {
+        val fr1 = RadioStation("fr1", "RTL", "https://fr.example/1", "France", "FR", emptyList(), null, 128, "MP3", 900)
+        val fr2 = RadioStation("fr2", "FIP", "https://fr.example/2", "France", "FR", emptyList(), null, 128, "MP3", 800)
+        val gb1 = RadioStation("gb1", "BBC World", "https://gb.example/1", "United Kingdom", "GB", emptyList(), null, 128, "MP3", 700)
+        val de1 = RadioStation("de1", "SWR3", "https://de.example/1", "Germany", "DE", emptyList(), null, 128, "MP3", 600)
+
+        val interleaved = RadioBrowserRepository.interleaveByCountry(
+            listOf(fr1, fr2, gb1, de1),
+            listOf("GB", "FR", "DE"),
+        )
+        assertEquals(listOf("gb1", "fr1", "de1", "fr2"), interleaved.map { it.id })
+        assertTrue(RadioRegion.UK_EU.primaryCountryCodes.size >= 14)
+        assertTrue(RadioBrowserRepository.fallbackStationsFor(RadioRegion.UK_EU).count { it.countryCode == "GB" } >= 8)
+    }
 }
