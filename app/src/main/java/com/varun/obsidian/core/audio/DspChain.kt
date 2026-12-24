@@ -1,4 +1,4 @@
-﻿package com.varun.obsidian.core.audio
+package com.varun.obsidian.core.audio
 
 import android.util.Log
 import com.varun.obsidian.BuildConfig
@@ -11,6 +11,7 @@ import com.varun.obsidian.BuildConfig
  * Operates purely on in-place Float32 audio blocks without intermediate fixed-point quantization,
  * preserving full dynamic range and headroom.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class DspChain(
     val spatial: SpatialAudioProcessor = SpatialAudioProcessor(),
     val transition: TransitionFilterProcessor = TransitionFilterProcessor(),

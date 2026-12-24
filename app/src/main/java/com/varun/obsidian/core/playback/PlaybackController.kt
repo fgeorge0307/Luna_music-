@@ -119,6 +119,7 @@ data class PlaybackState(
 )
 
 @Singleton
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class PlaybackController @Inject constructor(
     @ApplicationContext private val context: Context,
     private val musicService: MusicService,

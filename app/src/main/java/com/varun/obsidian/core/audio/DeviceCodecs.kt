@@ -1,4 +1,4 @@
-﻿package com.varun.obsidian.core.audio
+package com.varun.obsidian.core.audio
 
 import android.media.MediaCodecList
 import androidx.media3.common.util.UnstableApi
@@ -10,6 +10,7 @@ import java.util.Locale
  * What this particular phone can actually decode, asked once and remembered.
  * Detects whether Dolby Atmos (E-AC-3 and E-AC-3 JOC) can be played on this hardware.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 object DeviceCodecs {
 
     private const val TAG = "DeviceCodecs"

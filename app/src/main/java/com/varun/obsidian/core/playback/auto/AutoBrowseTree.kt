@@ -7,6 +7,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.session.LibraryResult
+import androidx.media3.session.SessionError
 import androidx.media3.session.MediaConstants
 import androidx.media3.session.MediaLibraryService.LibraryParams
 import com.google.common.collect.ImmutableList
@@ -320,7 +321,7 @@ class AutoBrowseTree(
         if (item != null) {
             LibraryResult.ofItem(item, null)
         } else {
-            LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE)
+            LibraryResult.ofError(SessionError.ERROR_BAD_VALUE)
         }
     }
 

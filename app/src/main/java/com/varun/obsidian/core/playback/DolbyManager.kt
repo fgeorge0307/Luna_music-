@@ -1,4 +1,4 @@
-﻿package com.varun.obsidian.core.playback
+package com.varun.obsidian.core.playback
 
 import android.content.Context
 import android.content.Intent
@@ -137,6 +137,7 @@ object DolbyDetector {
  * causing severe buffer underruns, clicks, pops, and crackling on FLAC / high-bitrate / float audio.
  * Real-time audio processing is performed in software by [SpatialAudioProcessor] inside ExoPlayer's pipeline.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class SpatialAudioEngine(private val context: Context) {
     private var advertisedSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     private var dolbyAtmosActive: Boolean = false

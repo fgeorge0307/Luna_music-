@@ -1,9 +1,10 @@
-﻿package com.varun.obsidian.core.audio
+package com.varun.obsidian.core.audio
 
 /**
  * The two filters a transition rides: one over the track arriving, one over the
  * track leaving.
  */
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 interface TransitionFilters {
     /** The track fading up. */
     fun incoming(lowPassHz: Float, highPassHz: Float)

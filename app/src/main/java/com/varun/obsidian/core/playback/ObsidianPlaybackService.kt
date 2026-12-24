@@ -612,6 +612,7 @@ internal fun isEofThrowable(error: Throwable?): Boolean =
                 it.message?.contains("EOFException", ignoreCase = true) == true
         }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun shouldForceFreshOnPlaybackError(error: Throwable?): Boolean {
     if (isEofThrowable(error)) return true
     if (error is PlaybackException && error.errorCode == PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED) {
@@ -624,6 +625,7 @@ internal fun shouldForceFreshOnPlaybackError(error: Throwable?): Boolean {
         .any { it is java.net.ConnectException }
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun formatAudioBitsLabel(pcmEncoding: Int, fallbackBitDepth: Int?): String = when (pcmEncoding) {
     C.ENCODING_PCM_8BIT -> "8"
     C.ENCODING_PCM_16BIT -> "16"
@@ -4233,6 +4235,7 @@ internal inline fun <T> runWithForegroundGuard(
     }
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun shouldAttachDspSession(
     bitPerfectMode: Boolean,
     sessionId: Int,

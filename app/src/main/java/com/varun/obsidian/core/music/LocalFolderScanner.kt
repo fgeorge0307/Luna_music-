@@ -100,6 +100,16 @@ object LocalFolderScanner {
         }
     }
 
+
+    private class AudioColumns(cursor: Cursor) {
+        val id = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+        val title = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+        val artist = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+        val albumId = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
+        val data = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+        val relPath = cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
+    }
+
     private data class ScannedFolderTrack(
         val id: Long,
         val albumId: Long,
@@ -137,12 +147,7 @@ object LocalFolderScanner {
         val seenTrackIds = HashSet<Long>()
 
         runCatching {
-            var idCol = -1
-            var titleCol = -1
-            var artistCol = -1
-            var albumIdCol = -1
-            var dataCol = -1
-            var relPathCol = -1
+            var columns: AudioColumns? = null
             queryPagedAudio(
                 context = context,
                 projection = projection,
@@ -150,23 +155,14 @@ object LocalFolderScanner {
                 selectionArgs = null,
                 sortOrder = "${MediaStore.Audio.Media.DATE_MODIFIED} DESC",
             ) { cursor ->
-                if (idCol < 0) {
-                    idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-                    titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-                    artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-                    albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-                    dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
-                    relPathCol = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                        cursor.getColumnIndex(MediaStore.Audio.Media.RELATIVE_PATH)
-                    } else -1
-                }
-                val id = cursor.getLong(idCol)
+                val cols = columns ?: AudioColumns(cursor).also { columns = it }
+                val id = cursor.getLong(cols.id)
                 if (!seenTrackIds.add(id)) return@queryPagedAudio
-                val title = cursor.getString(titleCol).orEmpty()
-                val artist = cursor.getString(artistCol).orEmpty()
-                val albumId = cursor.getLong(albumIdCol)
-                val data = cursor.getString(dataCol) ?: ""
-                val relPath = if (relPathCol >= 0) cursor.getString(relPathCol) else null
+                val title = cursor.getString(cols.title).orEmpty()
+                val artist = cursor.getString(cols.artist).orEmpty()
+                val albumId = cursor.getLong(cols.albumId)
+                val data = cursor.getString(cols.data) ?: ""
+                val relPath = if (cols.relPath >= 0) cursor.getString(cols.relPath) else null
 
                 val folderPath = when {
                     !relPath.isNullOrBlank() -> relPath.trimEnd('/')
@@ -234,11 +230,7 @@ object LocalFolderScanner {
                 selectionArgs = arrayOf("%$folderPath%")
             }
 
-            var idCol = -1
-            var titleCol = -1
-            var artistCol = -1
-            var dataCol = -1
-            var albumIdCol = -1
+            var columns: AudioColumns? = null
             queryPagedAudio(
                 context = context,
                 projection = projection,
@@ -246,19 +238,13 @@ object LocalFolderScanner {
                 selectionArgs = selectionArgs,
                 sortOrder = "${MediaStore.Audio.Media.TITLE} ASC",
             ) { cursor ->
-                if (idCol < 0) {
-                    idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-                    titleCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
-                    artistCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
-                    dataCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
-                    albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
-                }
-                val id = cursor.getLong(idCol)
+                val cols = columns ?: AudioColumns(cursor).also { columns = it }
+                val id = cursor.getLong(cols.id)
                 if (!seenTrackIds.add(id)) return@queryPagedAudio
-                val title = cursor.getString(titleCol)?.takeUnless { it.isBlank() } ?: "Track $id"
-                val artist = cursor.getString(artistCol)?.takeUnless { it.isNullOrBlank() || it == "<unknown>" } ?: "Local Music"
-                val data = cursor.getString(dataCol) ?: ""
-                val albumId = cursor.getLong(albumIdCol)
+                val title = cursor.getString(cols.title)?.takeUnless { it.isBlank() } ?: "Track $id"
+                val artist = cursor.getString(cols.artist)?.takeUnless { it.isNullOrBlank() || it == "<unknown>" } ?: "Local Music"
+                val data = cursor.getString(cols.data) ?: ""
+                val albumId = cursor.getLong(cols.albumId)
                 val contentUri = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id).toString()
                 val savedDownloadArt = DownloadRepository.instance
                     ?.resolveLocalArtworkByMetadataSuspend(title, artist, data)

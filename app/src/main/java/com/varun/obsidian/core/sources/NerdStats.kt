@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.update
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 object NerdStats {
 
     class Snapshot(

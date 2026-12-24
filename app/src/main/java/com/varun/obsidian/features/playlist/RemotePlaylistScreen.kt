@@ -92,10 +92,11 @@ fun RemotePlaylistScreen(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = themeColor
-    ) { _ ->
+    ) { paddingValues ->
         CompositionLocalProvider(LocalHazeState provides playlistHazeState) {
             Box(
                 modifier = Modifier
+                    .padding(paddingValues)
                     .fillMaxSize()
             ) {
             when (val state = uiState) {

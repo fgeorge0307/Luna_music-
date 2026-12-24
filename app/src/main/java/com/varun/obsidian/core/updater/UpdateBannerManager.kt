@@ -1,5 +1,7 @@
 package com.varun.obsidian.core.updater
 
+import android.annotation.SuppressLint
+
 import android.content.Context
 import com.varun.obsidian.R
 import com.varun.obsidian.core.utils.ObsidianLog
@@ -70,11 +72,15 @@ class UpdateBannerManager @Inject constructor(
         return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
+    @SuppressLint("ResourceType")
+    private fun openDefaultBannerRaw(): java.io.InputStream =
+        context.resources.openRawResource(R.drawable.update_banner_default)
+
     init {
         // Optimize an oversized legacy seeded/cached 4MB PNG on first sync opportunity
         if (!bannerFile.exists() && !webpBannerFile.exists()) {
             try {
-                context.resources.openRawResource(R.drawable.update_banner_default).use { input ->
+                openDefaultBannerRaw().use { input ->
                     FileOutputStream(bannerFile).use { output ->
                         input.copyTo(output)
                     }

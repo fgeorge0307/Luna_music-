@@ -34,9 +34,10 @@ fun ArtistScreen(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = Color(0xFF000000)
-    ) { _ ->
+    ) { paddingValues ->
         Box(
             modifier = Modifier
+                .padding(paddingValues)
                 .fillMaxSize()
                 .background(Color(0xFF000000))
         ) {

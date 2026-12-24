@@ -1127,9 +1127,9 @@ fun PlayerScreen(
 
 
 
-    val initialLyrics = actionViewModel.lyrics.value
-
-    val mainContentState = remember { PlayerMainContentState(initialLyrics) }
+    val mainContentState = remember {
+        PlayerMainContentState(actionViewModel.lyrics.replayCache.firstOrNull().orEmpty())
+    }
 
     val coroutineScope = rememberCoroutineScope()
 

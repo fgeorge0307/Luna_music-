@@ -132,9 +132,9 @@ fun AlbumScreen(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         containerColor = palette.wash
-    ) { _ ->
+    ) { paddingValues ->
         CompositionLocalProvider(LocalHazeState provides albumHazeState) {
-            Box(modifier = Modifier.fillMaxSize()) {
+            Box(modifier = Modifier.padding(paddingValues).fillMaxSize()) {
                 when (val state = uiState) {
                     is FolderUiState.Loading -> {
                         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -32,6 +32,7 @@ import kotlinx.coroutines.withContext
 
 private const val TAG = "CrossfadeEngine"
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 class CrossfadeEngine(
     private val userPreferencesManager: UserPreferencesManager,
     private val crossfadeCoordinator: CrossfadeCoordinator? = null,

@@ -1,4 +1,4 @@
-﻿package com.varun.obsidian.core.playback
+package com.varun.obsidian.core.playback
 
 import android.net.Uri
 import androidx.media3.common.C
@@ -36,6 +36,7 @@ internal fun isNonRetryableHttpStatus(code: Int?): Boolean =
 internal fun isTransientBusyHttpStatus(code: Int?): Boolean =
     code == 429 || (code != null && code in 500..599)
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal fun retryAfterDelayMsOf(t: Throwable?, defaultMs: Long = 1_500L): Long {
     val invalid = generateSequence(t) { it.cause }
         .take(12)
