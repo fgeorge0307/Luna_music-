@@ -6,7 +6,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -26,6 +25,84 @@ import androidx.compose.ui.unit.dp
 import com.varun.obsidian.R
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.PI
+import kotlin.math.sin
+
+internal enum class SkipArrow { EXIT, TRAVEL, ENTER }
+
+internal data class SkipArrowFrame(
+    val translationX: Float,
+    val scale: Float,
+    val alpha: Float,
+)
+
+/**
+ * Pure kinematics for one of the three arrows in the skip conveyor: exiting, traveling, entering.
+ * [progress] is the 0..1 click animation, [slotSpacingPx] the distance between arrow slots,
+ * [bouncePx] the overshoot of the docking triangle, [dockShiftPx] the entering triangle's nudge.
+ */
+internal fun computeSkipArrowFrame(
+    progress: Float,
+    slotSpacingPx: Float,
+    bouncePx: Float,
+    dockShiftPx: Float,
+    isNext: Boolean,
+    arrow: SkipArrow,
+): SkipArrowFrame {
+    val p = progress.coerceIn(0f, 1f)
+    val dockP = ((p - 0.65f) / 0.35f).coerceIn(0f, 1f)
+    val sinDock = sin(dockP * PI.toFloat())
+    val docked = p > 0.65f
+
+    return when (arrow) {
+        SkipArrow.EXIT -> {
+            val tExit = (p / 0.45f).coerceIn(0f, 1f)
+            SkipArrowFrame(
+                translationX = if (isNext) {
+                    slotSpacingPx + slotSpacingPx * 0.50f * tExit
+                } else {
+                    -slotSpacingPx * 0.50f * tExit
+                },
+                scale = (1f - tExit).coerceAtLeast(0.001f),
+                alpha = (1f - tExit).coerceIn(0f, 1f),
+            )
+        }
+        SkipArrow.TRAVEL -> {
+            val overshoot = if (docked) sinDock * bouncePx else 0f
+            SkipArrowFrame(
+                translationX = if (isNext) {
+                    slotSpacingPx * p + overshoot
+                } else {
+                    slotSpacingPx * (1f - p) - overshoot
+                },
+                scale = if (docked) {
+                    1f + 0.06f * sinDock
+                } else {
+                    (1f - 0.06f * sin((p / 0.65f) * PI.toFloat())).coerceIn(0.94f, 1f)
+                },
+                alpha = 1f,
+            )
+        }
+        SkipArrow.ENTER -> {
+            val tEnter = ((p - 0.10f) / 0.90f).coerceIn(0f, 1f)
+            val scaleIn = tEnter.coerceAtLeast(0.001f)
+            val dockInShift = if (docked) sinDock * dockShiftPx else 0f
+            SkipArrowFrame(
+                translationX = if (isNext) {
+                    -slotSpacingPx * 0.20f * (1f - tEnter) - dockInShift
+                } else {
+                    slotSpacingPx + slotSpacingPx * 0.20f * (1f - tEnter) + dockInShift
+                },
+                scale = if (docked) {
+                    (scaleIn + 0.04f * sinDock).coerceIn(0.001f, 1.05f)
+                } else {
+                    scaleIn
+                },
+                alpha = tEnter,
+            )
+        }
+    }
+}
 
 /**
  * Fluid per-triangle Skip (Next / Previous) button with
@@ -94,171 +171,37 @@ fun ObsidianSkipButton(
             modifier = Modifier.size(width = iconSize, height = triangleHeight),
             contentAlignment = Alignment.CenterStart
         ) {
-            val progress = anim.value
+            val outIcon = if (isNext) R.drawable.ic_player_single_arrow else R.drawable.ic_player_single_arrow_left
+            val enterDescription = if (isNext) "Next" else "Previous"
 
-            // Exit timeline: 0.0 -> 0.45 (fades out gracefully early in flight)
-            val tExit = (progress / 0.45f).coerceIn(0f, 1f)
-            val scaleOut = (1f - tExit).coerceAtLeast(0.001f)
-            val alphaOut = (1f - tExit).coerceIn(0f, 1f)
-
-            // Emergence timeline: 0.10 -> 1.0 (emerges smoothly from 0.0 to 1.0)
-            val tEnter = ((progress - 0.10f) / 0.90f).coerceIn(0f, 1f)
-            val scaleIn = tEnter.coerceAtLeast(0.001f)
-            val alphaIn = tEnter.coerceIn(0f, 1f)
-
-            // Attachment bounce timeline: 0.65 -> 1.0 (when the 2nd triangle attaches to the 1st)
-            val dockP = ((progress - 0.65f) / 0.35f).coerceIn(0f, 1f)
-            val sinDock = kotlin.math.sin(dockP * Math.PI.toFloat())
-
-            val dockOvershoot = if (progress > 0.65f) (sinDock * 2.2f).dp else 0.dp
-            val scaleTravel = if (progress > 0.65f) {
-                1.0f + 0.06f * sinDock
-            } else {
-                (1f - 0.06f * kotlin.math.sin((progress / 0.65f) * Math.PI.toFloat())).coerceIn(0.94f, 1f)
-            }
-
-            val dockInScale = if (progress > 0.65f) {
-                (scaleIn + 0.04f * sinDock).coerceIn(0.001f, 1.05f)
-            } else {
-                scaleIn
-            }
-            val dockInShift = if (progress > 0.65f) (sinDock * 0.8f).dp else 0.dp
-
-            if (isNext) {
-                // Next: arrows flow to the right (▶ ▶)
-
-                // 1. Exiting triangle (lead right): glides forward and shrinks to 0
-                if (tExit < 1f) {
-                    Box(
-                        modifier = Modifier
-                            .offset(x = slotSpacing + slotSpacing * 0.50f * tExit)
-                            .size(width = triangleWidth, height = triangleHeight)
-                            .graphicsLayer {
-                                scaleX = scaleOut
-                                scaleY = scaleOut
-                                alpha = alphaOut
-                                transformOrigin = TransformOrigin(0.5f, 0.5f)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_player_single_arrow),
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(width = triangleWidth, height = triangleHeight)
-                        )
-                    }
-                }
-
-                // 2. Traveling triangle (2nd triangle): glides from slot 0 to slot 1, executing the docking bounce on attachment
+            // Read anim.value only inside graphicsLayer lambdas so conveyor frames skip recomposition.
+            for (arrow in SkipArrow.entries) {
                 Box(
                     modifier = Modifier
-                        .offset(x = (slotSpacing * progress) + dockOvershoot)
                         .size(width = triangleWidth, height = triangleHeight)
                         .graphicsLayer {
-                            scaleX = scaleTravel
-                            scaleY = scaleTravel
+                            val frame = computeSkipArrowFrame(
+                                progress = anim.value,
+                                slotSpacingPx = slotSpacing.toPx(),
+                                bouncePx = 2.2f.dp.toPx(),
+                                dockShiftPx = 0.8f.dp.toPx(),
+                                isNext = isNext,
+                                arrow = arrow,
+                            )
+                            translationX = frame.translationX
+                            scaleX = frame.scale
+                            scaleY = frame.scale
+                            alpha = frame.alpha
                             transformOrigin = TransformOrigin(0.5f, 0.5f)
                         },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_player_single_arrow),
-                        contentDescription = null,
+                        painter = painterResource(outIcon),
+                        contentDescription = if (arrow == SkipArrow.ENTER) enterDescription else null,
                         tint = tint,
                         modifier = Modifier.size(width = triangleWidth, height = triangleHeight)
                     )
-                }
-
-                // 3. Entering triangle: emerges behind traveling triangle, settling in lockstep with the attachment bounce
-                if (tEnter > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .offset(x = (-slotSpacing * 0.20f * (1f - tEnter)) - dockInShift)
-                            .size(width = triangleWidth, height = triangleHeight)
-                            .graphicsLayer {
-                                scaleX = dockInScale
-                                scaleY = dockInScale
-                                alpha = alphaIn
-                                transformOrigin = TransformOrigin(0.5f, 0.5f)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_player_single_arrow),
-                            contentDescription = "Next",
-                            tint = tint,
-                            modifier = Modifier.size(width = triangleWidth, height = triangleHeight)
-                        )
-                    }
-                }
-            } else {
-                // Previous: arrows flow to the left (◀ ◀)
-
-                // 1. Exiting triangle (lead left): glides left and shrinks to 0
-                if (tExit < 1f) {
-                    Box(
-                        modifier = Modifier
-                            .offset(x = -slotSpacing * 0.50f * tExit)
-                            .size(width = triangleWidth, height = triangleHeight)
-                            .graphicsLayer {
-                                scaleX = scaleOut
-                                scaleY = scaleOut
-                                alpha = alphaOut
-                                transformOrigin = TransformOrigin(0.5f, 0.5f)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_player_single_arrow_left),
-                            contentDescription = null,
-                            tint = tint,
-                            modifier = Modifier.size(width = triangleWidth, height = triangleHeight)
-                        )
-                    }
-                }
-
-                // 2. Traveling triangle (2nd triangle): glides from slot 1 left into slot 0, executing the docking bounce on attachment
-                Box(
-                    modifier = Modifier
-                        .offset(x = (slotSpacing * (1f - progress)) - dockOvershoot)
-                        .size(width = triangleWidth, height = triangleHeight)
-                        .graphicsLayer {
-                            scaleX = scaleTravel
-                            scaleY = scaleTravel
-                            transformOrigin = TransformOrigin(0.5f, 0.5f)
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_player_single_arrow_left),
-                        contentDescription = null,
-                        tint = tint,
-                        modifier = Modifier.size(width = triangleWidth, height = triangleHeight)
-                    )
-                }
-
-                // 3. Entering triangle: emerges behind traveling triangle, settling in lockstep with the attachment bounce
-                if (tEnter > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .offset(x = (slotSpacing + slotSpacing * 0.20f * (1f - tEnter)) + dockInShift)
-                            .size(width = triangleWidth, height = triangleHeight)
-                            .graphicsLayer {
-                                scaleX = dockInScale
-                                scaleY = dockInScale
-                                alpha = alphaIn
-                                transformOrigin = TransformOrigin(0.5f, 0.5f)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_player_single_arrow_left),
-                            contentDescription = "Previous",
-                            tint = tint,
-                            modifier = Modifier.size(width = triangleWidth, height = triangleHeight)
-                        )
-                    }
                 }
             }
         }

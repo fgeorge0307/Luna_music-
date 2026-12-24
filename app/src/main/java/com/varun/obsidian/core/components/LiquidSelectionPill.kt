@@ -1,18 +1,18 @@
 ﻿package com.varun.obsidian.core.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 
@@ -37,7 +37,10 @@ fun LiquidSelectionPill(
         modifier = modifier
             .fillMaxHeight()
             .fillMaxWidth(1f / validItemCount)
+            // Read motion values inside the layer/draw lambdas so motion frames skip recomposition.
             .graphicsLayer {
+                val presence = motion.liquidPresence
+
                 // Translation across tabs in tab coordinates
                 translationX = size.width * motion.position
 
@@ -49,40 +52,43 @@ fun LiquidSelectionPill(
 
                 scaleX = liftScaleX * (1f + motion.deviation)
                 scaleY = liftScaleY * (1f - motion.deviation)
+
+                shape = CircleShape
+                clip = true
+                shadowElevation = if (presence > 0.01f) 8.dp.toPx() * presence else 0f
+                ambientShadowColor = Color.Black.copy(alpha = 0.35f * presence)
+                spotShadowColor = Color.Black.copy(alpha = 0.40f * presence)
             }
-            .then(
-                if (motion.liquidPresence > 0.01f) {
-                    Modifier.shadow(
-                        elevation = 8.dp * motion.liquidPresence,
-                        shape = CircleShape,
-                        spotColor = Color.Black.copy(alpha = 0.40f * motion.liquidPresence),
-                        ambientColor = Color.Black.copy(alpha = 0.35f * motion.liquidPresence)
-                    )
-                } else Modifier
-            )
-            .clip(CircleShape)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        Color.White.copy(alpha = 0.13f + 0.07f * motion.liquidPresence),
-                        Color.White.copy(alpha = 0.08f + 0.04f * motion.liquidPresence)
+            .drawBehind {
+                val presence = motion.liquidPresence
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        colors = listOf(
+                            Color.White.copy(alpha = 0.13f + 0.07f * presence),
+                            Color.White.copy(alpha = 0.08f + 0.04f * presence)
+                        )
                     )
                 )
-            )
-            .then(
-                if (motion.liquidPresence > 0.02f) {
-                    Modifier.border(
-                        width = 0.75.dp,
+                if (presence > 0.02f) {
+                    val strokePx = 0.75.dp.toPx()
+                    val inset = strokePx * 0.5f
+                    drawRoundRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.24f * motion.liquidPresence),
-                                Color.White.copy(alpha = 0.06f * motion.liquidPresence),
+                                Color.White.copy(alpha = 0.24f * presence),
+                                Color.White.copy(alpha = 0.06f * presence),
                                 Color.Transparent
                             )
                         ),
-                        shape = CircleShape
+                        topLeft = Offset(inset, inset),
+                        size = Size(
+                            (size.width - strokePx).coerceAtLeast(0f),
+                            (size.height - strokePx).coerceAtLeast(0f)
+                        ),
+                        cornerRadius = CornerRadius((size.minDimension - strokePx).coerceAtLeast(0f) * 0.5f),
+                        style = Stroke(width = strokePx)
                     )
-                } else Modifier
-            )
+                }
+            }
     )
 }

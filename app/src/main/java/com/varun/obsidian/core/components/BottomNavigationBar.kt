@@ -374,7 +374,6 @@ private fun ExpandedTabsContent(
     }
 
     val itemCount = items.size.coerceAtLeast(1)
-    val animatedIndex = motion.position
 
     Box(
         modifier = Modifier
@@ -503,7 +502,7 @@ private fun ExpandedTabsContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center,
                         modifier = Modifier.graphicsLayer {
-                            val dist = Math.abs(animatedIndex - index)
+                            val dist = Math.abs(motion.position - index)
                             val progress = (1f - dist).coerceIn(0f, 1f)
                             val finalProgress = if (hasTrack) 0f else progress
 
@@ -518,7 +517,7 @@ private fun ExpandedTabsContent(
                             modifier = Modifier
                                 .size(tabIconSize)
                                 .graphicsLayer {
-                                    val dist = Math.abs(animatedIndex - index)
+                                    val dist = Math.abs(motion.position - index)
                                     val progress = (1f - dist).coerceIn(0f, 1f)
                                     scaleX = 1.0f + 0.1f * progress
                                     scaleY = scaleX
@@ -537,7 +536,7 @@ private fun ExpandedTabsContent(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .graphicsLayer {
-                                        val dist = Math.abs(animatedIndex - index)
+                                        val dist = Math.abs(motion.position - index)
                                         val progress = (1f - dist).coerceIn(0f, 1f)
                                         alpha = progress
                                     }
@@ -553,7 +552,7 @@ private fun ExpandedTabsContent(
                             maxLines = 1,
                             softWrap = false,
                             modifier = Modifier.graphicsLayer {
-                                val dist = Math.abs(animatedIndex - index)
+                                val dist = Math.abs(motion.position - index)
                                 val progress = (1f - dist).coerceIn(0f, 1f)
                                 val finalProgress = if (hasTrack) 0f else progress
 

@@ -222,7 +222,7 @@ fun UnifiedPlayerOverlay(
             }
         }
         val deckState = remember { PlayerOverlayDeckState() }
-        val (_, morphAccentColor) = rememberMorphAccentPair(playbackState.nowPlaying.artworkUri)
+        val morphAccentColorState = rememberMorphAccentColorState(playbackState.nowPlaying.artworkUri)
         val auraPaintNeeded = !PerformanceMode.isReducedEffects()
 
         val currentPlayPause by rememberUpdatedState(onPlayPause)
@@ -248,6 +248,7 @@ fun UnifiedPlayerOverlay(
                         if (!morphController.isVisible) return@drawBehind
                         val p = morphController.currentProgress
                         if (p >= 0.998f && !morphController.isDragging) return@drawBehind
+                        val morphAccentColor = morphAccentColorState.value
                         val geom = computeMorphedContainerGeometry(
                             startRect = startRectProvider(),
                             entryMode = effectiveEntryModeProvider(),

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -439,57 +440,25 @@ fun rememberPlayerMorphController(): PlayerMorphController {
 }
 
 @Composable
-fun rememberDominantAlbumColor(artworkUri: String?): Color {
+fun rememberMorphAccentColorState(artworkUri: String?): State<Color> {
     val context = LocalContext.current
-    var targetColor by remember { mutableStateOf(Color(0xFF7C8CFF)) }
+    var targetColor by remember { mutableStateOf(Color(0xFFB4C5FF)) }
 
     LaunchedEffect(artworkUri) {
         if (!artworkUri.isNullOrBlank()) {
             val colors = extractMeshColors(context, artworkUri)
             if (colors != null && colors.isNotEmpty()) {
-                targetColor = colors[0]
+                targetColor = colors.getOrElse(1) { colors[0] }
             }
         } else {
-            targetColor = Color(0xFF7C8CFF)
+            targetColor = Color(0xFFB4C5FF)
         }
     }
 
-    val animated by animateColorAsState(
+    // Returned as State so the overlay reads the accent only in draw lambdas without recomposing.
+    return animateColorAsState(
         targetValue = targetColor,
-        animationSpec = tween(durationMillis = 450, easing = FastOutSlowInEasing),
-        label = "dominant_album_glow"
-    )
-    return animated
-}
-
-@Composable
-fun rememberMorphAccentPair(artworkUri: String?): Pair<Color, Color> {
-    val context = LocalContext.current
-    var primaryTarget by remember { mutableStateOf(Color(0xFF7C8CFF)) }
-    var secondaryTarget by remember { mutableStateOf(Color(0xFFB4C5FF)) }
-
-    LaunchedEffect(artworkUri) {
-        if (!artworkUri.isNullOrBlank()) {
-            val colors = extractMeshColors(context, artworkUri)
-            if (colors != null && colors.isNotEmpty()) {
-                primaryTarget = colors[0]
-                secondaryTarget = colors.getOrElse(1) { colors[0] }
-            }
-        } else {
-            primaryTarget = Color(0xFF7C8CFF)
-            secondaryTarget = Color(0xFFB4C5FF)
-        }
-    }
-
-    val animatedPrimary by animateColorAsState(
-        targetValue = primaryTarget,
         animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
-        label = "morph_primary_accent"
+        label = "morph_accent_color"
     )
-    val animatedSecondary by animateColorAsState(
-        targetValue = secondaryTarget,
-        animationSpec = tween(durationMillis = 420, easing = FastOutSlowInEasing),
-        label = "morph_secondary_accent"
-    )
-    return animatedPrimary to animatedSecondary
 }

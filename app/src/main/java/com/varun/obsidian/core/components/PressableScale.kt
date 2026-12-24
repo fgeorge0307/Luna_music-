@@ -30,16 +30,17 @@ fun Modifier.pressableScale(
     var isPressed by remember { mutableStateOf(false) }
     val haptic = if (hapticsEnabled) LocalHapticFeedback.current else null
 
-    val scale by animateFloatAsState(
+    // Hold the State so press animation frames update the layer instead of recomposing.
+    val scaleState = animateFloatAsState(
         targetValue = if (enabled && isPressed) pressedScale.coerceIn(0.85f, 1f) else 1f,
-        animationSpec = spring(dampingRatio = 0.85f, stiffness = 450f),
+        animationSpec = spring(dampingRatio = 0.62f, stiffness = 460f),
         label = "press_scale"
     )
 
-    val safeScale = if (scale.isNaN() || scale <= 0f) 1f else scale.coerceIn(0.80f, 1.15f)
-
     this
         .graphicsLayer {
+            val raw = scaleState.value
+            val safeScale = if (raw.isNaN() || raw <= 0f) 1f else raw.coerceIn(0.80f, 1.15f)
             scaleX = safeScale
             scaleY = safeScale
         }
@@ -53,18 +54,15 @@ fun Modifier.pressableScale(
                     awaitFirstDown(requireUnconsumed = false)
                     isPressed = true
                     haptic?.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    
+
                     val up = waitForUpOrCancellation()
                     isPressed = false
                     if (up != null) {
                         haptic?.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     }
-                } catch (_: Throwable) {
-                    isPressed = false
                 } finally {
                     isPressed = false
                 }
             }
         }
 }
-
