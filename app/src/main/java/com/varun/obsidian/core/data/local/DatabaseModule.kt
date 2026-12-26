@@ -227,7 +227,7 @@ object DatabaseModule {
         // DATA PROTECTION: versions 1-3 are pre-release builds with no real user data.
         // v11 is a broken intermediate state (identity-hash mismatch) — safe to wipe
         // because the import tables it contained were brand-new and empty.
-        .fallbackToDestructiveMigrationFrom(1, 2, 3, 11)
+        .fallbackToDestructiveMigrationFrom(false, 1, 2, 3, 11)
         .build()
     }
 

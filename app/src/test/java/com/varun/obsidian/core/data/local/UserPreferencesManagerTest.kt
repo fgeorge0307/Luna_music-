@@ -336,6 +336,31 @@ class UserPreferencesManagerTest {
         )
     }
 
+    @Test
+    fun `reduced effects mode saved in prefs is restored when PerformanceMode initializes before manager`() {
+        val context = createFakeContext()
+        try {
+            com.varun.obsidian.core.utils.PerformanceMode.setMode(
+                context,
+                com.varun.obsidian.core.utils.PerformanceMode.MODE_REDUCED,
+            )
+            com.varun.obsidian.core.utils.PerformanceMode.init(context)
+
+            val manager = UserPreferencesManager(context)
+            org.junit.Assert.assertTrue("Reduced effects flow should start from saved mode", manager.reducedEffects)
+            org.junit.Assert.assertTrue(manager.reducedEffectsFlow.value)
+        } finally {
+            com.varun.obsidian.core.utils.PerformanceMode.init(
+                createFakeContext(
+                    mapOf(
+                        "reduced_effects_mode" to
+                            com.varun.obsidian.core.utils.PerformanceMode.MODE_FULL,
+                    )
+                )
+            )
+        }
+    }
+
     private fun createFakeContext(initialData: Map<String, Any> = emptyMap()): android.content.Context {
         val memory = initialData.toMutableMap()
         var editorProxy: android.content.SharedPreferences.Editor? = null

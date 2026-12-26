@@ -86,6 +86,7 @@ import dev.chrisbanes.haze.HazeState
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.LocalConfiguration
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
+import com.varun.obsidian.theme.ObsidianPalette
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
@@ -256,7 +257,7 @@ fun BottomNavigationBar(
                                         Modifier
                                             .clip(CircleShape)
                                             .frozenPlayerGlassSurface(strength = { 1f }, imageOpacity = 0.48f)
-                                            .border(0.75.dp, Color.White.copy(alpha = 0.15f), CircleShape)
+                                            .border(0.75.dp, ObsidianPalette.ink.copy(alpha = 0.15f), CircleShape)
                                     } else {
                                         Modifier.obsidianMinimalGlassEffect(hazeState, CircleShape)
                                     }
@@ -532,7 +533,7 @@ private fun ExpandedTabsContent(
                             Icon(
                                 imageVector = item.icon,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = ObsidianPalette.ink,
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .graphicsLayer {
@@ -548,7 +549,7 @@ private fun ExpandedTabsContent(
                         Text(
                             text = item.title,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = tabLabelSize, fontWeight = FontWeight.Bold),
-                            color = Color.White,
+                            color = ObsidianPalette.ink,
                             maxLines = 1,
                             softWrap = false,
                             modifier = Modifier.graphicsLayer {
@@ -594,14 +595,14 @@ private fun TabsCircleContent(
             Icon(
                 imageVector = item.icon,
                 contentDescription = null,
-                tint = Color(0xFF7A7A82).copy(alpha = 0.42f),
+                tint = ObsidianPalette.inkMuted.copy(alpha = 0.42f),
                 modifier = Modifier.size(16.dp).offset(x = offsetDp, y = offsetDp)
             )
         }
         Icon(
             imageVector = activeItem.icon,
             contentDescription = activeItem.title,
-            tint = Color.White,
+            tint = ObsidianPalette.ink,
             modifier = Modifier.size(24.dp)
         )
     }
@@ -651,7 +652,7 @@ private fun MiniPlayerProgressRing(
     ) {
         val progressFraction = ringStep.toFloat() / MINI_PLAYER_RING_STEPS
         val strokeWidth = 3.dp.toPx()
-        drawCircle(color = Color.White.copy(alpha = 0.16f), style = Stroke(width = strokeWidth))
+        drawCircle(color = ObsidianPalette.ink.copy(alpha = 0.16f), style = Stroke(width = strokeWidth))
         if (progressFraction > 0f) {
             drawArc(
                 color = primaryColor,
@@ -761,7 +762,7 @@ private fun UnifiedPlayerContent(
         MiniPlayerProgressRing(
             currentPositionFlow = currentPositionFlow,
             durationProvider = { playbackState.duration },
-            primaryColor = Color.White,
+            primaryColor = ObsidianPalette.ink,
             circleCanvasAlpha = circleCanvasAlpha,
             modifier = Modifier.align(Alignment.CenterStart)
         )
@@ -825,7 +826,7 @@ private fun UnifiedPlayerContent(
                 Text(
                     text = effectiveTitle,
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp),
-                    color = Color.White,
+                    color = ObsidianPalette.ink,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -840,8 +841,8 @@ private fun UnifiedPlayerContent(
                         isPlaying = playbackState.isPlaying,
                         isBuffering = playbackState.isBuffering,
                         iconSize = 28.dp,
-                        tint = Color.Black,
-                        circleBackgroundColor = Color.White,
+                        tint = ObsidianPalette.ground,
+                        circleBackgroundColor = ObsidianPalette.ink,
                         pressable = true,
                         onClick = onPlayPause,
                         modifier = Modifier.size(44.dp)
@@ -851,6 +852,7 @@ private fun UnifiedPlayerContent(
                         isNext = true,
                         onClick = onNext,
                         iconSize = 28.dp,
+                        tint = ObsidianPalette.ink,
                         modifier = Modifier.size(44.dp)
                     )
                 }

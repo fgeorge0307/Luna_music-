@@ -1162,7 +1162,7 @@ private fun OfflineDownloadedPlaylistsRow(
                         Icon(
                             imageVector = Icons.Rounded.DownloadDone,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = ObsidianPalette.accentInk,
                             modifier = Modifier.size(38.dp)
                         )
                     }
@@ -1926,9 +1926,9 @@ private fun HomeScreenError(message: String, onRetry: () -> Unit) {
                     .padding(horizontal = 20.dp, vertical = 10.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Refresh, contentDescription = null, tint = Color.White)
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary)
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Retry", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("Retry", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
                 }
             }
         }

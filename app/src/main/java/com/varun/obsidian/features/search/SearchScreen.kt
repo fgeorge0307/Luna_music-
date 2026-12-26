@@ -32,6 +32,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -369,7 +370,11 @@ fun SearchScreen(
             AnimatedContent(
                 targetState = uiState,
                 contentKey = { it::class },
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = {
+                    (fadeIn(tween(240, delayMillis = 40, easing = FastOutSlowInEasing)) +
+                        scaleIn(initialScale = 0.985f, animationSpec = tween(240, delayMillis = 40, easing = FastOutSlowInEasing))) togetherWith
+                        fadeOut(tween(160, easing = FastOutSlowInEasing))
+                },
                 label = "search_content",
                 modifier = Modifier
                     .fillMaxSize()
@@ -1855,7 +1860,7 @@ fun VoiceSearchFeedbackBanner(
             Icon(
                 imageVector = Icons.Rounded.Mic,
                 contentDescription = null,
-                tint = Color(0xFFFB7185),
+                tint = if (ObsidianPalette.isDark) Color(0xFFFB7185) else Color(0xFFBE123C),
                 modifier = Modifier.size(17.dp)
             )
         }
@@ -1900,7 +1905,7 @@ fun VoiceSearchFeedbackBanner(
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp
                 ),
-                color = Color(0xFFFF859B)
+                color = if (ObsidianPalette.isDark) Color(0xFFFF859B) else Color(0xFFBE123C)
             )
         }
 

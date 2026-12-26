@@ -263,7 +263,11 @@ fun ObsidianDialog(
                             Text(
                                 text = confirmText,
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = if (isDestructive) Color(0xFFFF453A) else ObsidianPalette.ink
+                                color = if (isDestructive) {
+                                    if (ObsidianPalette.isDark) Color(0xFFFF453A) else Color(0xFFD32F2F)
+                                } else {
+                                    ObsidianPalette.ink
+                                }
                             )
                         }
                     }

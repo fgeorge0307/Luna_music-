@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.varun.obsidian.theme.ObsidianMotion
+import com.varun.obsidian.theme.ObsidianPalette
 
 @Composable
 fun ObsidianSearchBar(
@@ -105,7 +106,7 @@ fun ObsidianSearchBar(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium
             ),
-            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            cursorBrush = SolidColor(ObsidianPalette.accentInk),
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = {
@@ -141,8 +142,8 @@ fun ObsidianSearchBar(
                                 text = textToDisplay,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = when (state) {
-                                    is VoiceSearchState.Listening -> MaterialTheme.colorScheme.primary
-                                    is VoiceSearchState.Error -> Color(0xFFF87171)
+                                    is VoiceSearchState.Listening -> ObsidianPalette.accentInk
+                                    is VoiceSearchState.Error -> if (ObsidianPalette.isDark) Color(0xFFF87171) else Color(0xFFB91C1C)
                                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                                 }
                             )
@@ -161,7 +162,7 @@ fun ObsidianSearchBar(
                 if (voiceSearchState is VoiceSearchState.Processing) {
                     Box(modifier = Modifier.padding(8.dp)) {
                         CircularProgressIndicator(
-                            color = MaterialTheme.colorScheme.primary,
+                            color = ObsidianPalette.accentInk,
                             modifier = Modifier.size(24.dp),
                             strokeWidth = 2.dp
                         )

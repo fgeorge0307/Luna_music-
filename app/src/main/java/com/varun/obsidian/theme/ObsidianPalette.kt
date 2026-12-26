@@ -25,4 +25,6 @@ object ObsidianPalette {
     val glassFallback: Color get() = if (isDark) Color(0xFF1A1A1A) else Color(0xFFF4F4F8)
     val scrim: Color get() = if (isDark) Color.Black else SurfaceLight0
     val onAccent: Color get() = if (isDark) TextPrimaryDark else SurfaceLight0
+    /** Foreground-safe brand accent for icons/text; primary is light beige in both themes. */
+    val accentInk: Color get() = if (isDark) MoltenOrange else Color(0xFF7A6F60)
 }

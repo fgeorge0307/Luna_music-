@@ -125,7 +125,7 @@ fun TrackActionRow(
                         Icon(
                             imageVector = if (isQueued) Icons.Rounded.Check else Icons.Rounded.QueueMusic,
                             contentDescription = null,
-                            tint = if (isQueued) MaterialTheme.colorScheme.primary else ObsidianPalette.ink
+                            tint = if (isQueued) ObsidianPalette.accentInk else ObsidianPalette.ink
                         )
                     },
                     onClick = {
@@ -152,7 +152,7 @@ fun TrackActionRow(
                         Icon(
                             imageVector = if (isDownloadTriggered) Icons.Rounded.Check else Icons.Rounded.FileDownload,
                             contentDescription = null,
-                            tint = if (isDownloadTriggered) MaterialTheme.colorScheme.primary else ObsidianPalette.ink
+                            tint = if (isDownloadTriggered) ObsidianPalette.accentInk else ObsidianPalette.ink
                         )
                     },
                     onClick = {

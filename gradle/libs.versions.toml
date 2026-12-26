@@ -1,5 +1,5 @@
 [versions]
-androidGradlePlugin = "8.9.1"
+androidGradlePlugin = "9.5.3"
 androidxCore = "1.18.0"
 androidxLifecycle = "2.10.0"
 androidxActivity = "1.13.0"
@@ -10,15 +10,15 @@ androidxTestRunner = "1.7.0"
 androidxTestEspresso = "3.7.0"
 coroutines = "1.10.2"
 junit = "4.13.2"
-kotlin = "2.0.20"
+kotlin = "2.2.10"
 nav3Core = "1.0.1"
 navigationCompose = "2.8.5"
 lifecycleViewmodelNav3 = "2.10.0"
 media3 = "1.10.1"
-hilt = "2.51.1"
+hilt = "2.61"
 hiltNavigationCompose = "1.2.0"
 coil = "2.6.0"
-room = "2.6.1"
+room = "2.8.5"
 haze = "1.6.0"
 
 [libraries]
@@ -65,5 +65,4 @@ android-application = { id = "com.android.application", version.ref = "androidGr
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-ksp = { id = "com.google.devtools.ksp", version = "2.0.20-1.0.25" }
+ksp = { id = "com.google.devtools.ksp", version = "2.3.6" }

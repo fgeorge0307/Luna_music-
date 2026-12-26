@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.dp
+import com.varun.obsidian.theme.ObsidianPalette
 import io.github.alexzhirkevich.cupertino.CupertinoButton
 import io.github.alexzhirkevich.cupertino.CupertinoButtonDefaults
 
@@ -67,7 +68,7 @@ fun PrimaryButton(
             ),
         colors = CupertinoButtonDefaults.filledButtonColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = Color.White
+            contentColor = MaterialTheme.colorScheme.onPrimary
         ),
         shape = CircleShape,
         contentPadding = PaddingValues(horizontal = 28.dp)
@@ -83,7 +84,7 @@ fun PrimaryButton(
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontSize = androidx.compose.ui.unit.TextUnit.Unspecified
                 ),
-                color = Color.White
+                color = MaterialTheme.colorScheme.onPrimary
             )
 
             Spacer(modifier = Modifier.weight(1f))
@@ -93,7 +94,7 @@ fun PrimaryButton(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(Color.White),
+                        .background(MaterialTheme.colorScheme.onPrimary),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -132,9 +133,9 @@ fun SecondaryButton(
             .height(56.dp)
             .scale(scale),
         shape = CircleShape,
-        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+        border = BorderStroke(2.dp, ObsidianPalette.accentInk),
         colors = CupertinoButtonDefaults.borderedButtonColors(
-            contentColor = MaterialTheme.colorScheme.primary
+            contentColor = ObsidianPalette.accentInk
         )
     ) {
         Text(

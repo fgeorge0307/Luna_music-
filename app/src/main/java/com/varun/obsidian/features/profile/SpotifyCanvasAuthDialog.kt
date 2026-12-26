@@ -117,7 +117,7 @@ fun SpotifyCanvasAuthDialog(
                     ) {
                         Text(
                             text = "Disconnect / Clear Token",
-                            color = Color(0xFFFF5252),
+                            color = if (ObsidianPalette.isDark) Color(0xFFFF5252) else Color(0xFFB91C1C),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium
                         )

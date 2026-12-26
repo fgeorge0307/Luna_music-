@@ -1,9 +1,11 @@
 @file:OptIn(dev.chrisbanes.haze.ExperimentalHazeApi::class)
 package com.varun.obsidian.core.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.varun.obsidian.theme.ObsidianPalette
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -78,8 +82,8 @@ fun LikeButton(
     modifier: Modifier = Modifier,
     iconSize: Dp = 24.dp,
     showBackground: Boolean = false,
-    unlikedColor: Color = Color.Gray,
-    likedColor: Color = Color.White,
+    unlikedColor: Color = ObsidianPalette.inkMuted,
+    likedColor: Color = ObsidianPalette.ink,
     hazeState: HazeState? = null,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
@@ -89,34 +93,54 @@ fun LikeButton(
     val isLiked = likedVideoIds.contains(track.videoId)
     var showUnlikeConfirm by remember { mutableStateOf(false) }
 
+    val scope = rememberCoroutineScope()
+    val scale = remember { Animatable(1f) }
+    val tint by animateColorAsState(
+        targetValue = if (isLiked) likedColor else unlikedColor,
+        animationSpec = tween(durationMillis = 160),
+        label = "like_tint"
+    )
+
+    val popScale: () -> Unit = {
+        scope.launch {
+            scale.snapTo(0.88f)
+            scale.animateTo(
+                targetValue = 1.26f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium
+                )
+            )
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            )
+        }
+    }
+
     val handleTap = {
         onClick?.invoke()
         if (isLiked && isCollectionTrackForUnlike(track)) {
             showUnlikeConfirm = true
         } else {
+            popScale()
             viewModel.toggleLike(track, isLiked)
         }
     }
-    
-    val scale by animateFloatAsState(
-        targetValue = if (isLiked) 1.2f else 1.0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
-        ),
-        label = "like_scale"
-    )
 
     val content = @Composable {
         Icon(
             imageVector = if (isLiked) Icons.Filled.Favorite else Icons.Rounded.FavoriteBorder,
             contentDescription = "Like",
-            tint = if (isLiked) likedColor else unlikedColor,
+            tint = tint,
             modifier = Modifier
                 .size(iconSize)
                 .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
+                    scaleX = scale.value
+                    scaleY = scale.value
                 }
         )
     }
@@ -135,7 +159,7 @@ fun LikeButton(
                             style = HazeStyle(
                                 backgroundColor = Color.Transparent,
                                 tints = listOf(
-                                    HazeTint(if (isLiked) likedColor.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.08f))
+                                    HazeTint(if (isLiked) likedColor.copy(alpha = 0.15f) else ObsidianPalette.ink.copy(alpha = 0.08f))
                                 ),
                                 blurRadius = 24.dp,
                                 noiseFactor = 0f,
@@ -149,7 +173,7 @@ fun LikeButton(
                         }
                     } else Modifier
                 )
-                .background(if (isLiked) likedColor.copy(alpha = 0.15f) else Color.White.copy(alpha = 0.06f), CircleShape)
+                .background(if (isLiked) likedColor.copy(alpha = 0.15f) else ObsidianPalette.ink.copy(alpha = 0.06f), CircleShape)
                 .pressableScale(hapticsEnabled = false)
                 .tapHapticClickable(
                     interactionSource = remember { MutableInteractionSource() },

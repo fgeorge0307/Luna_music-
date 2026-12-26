@@ -418,7 +418,7 @@ fun PlaylistScreen(
                         modifier = Modifier
                             .height(circleSize)
                             .clip(RoundedCornerShape(25.dp))
-                            .background(Color.White)
+                            .background(ObsidianPalette.ink)
                             .pressableScale(hapticsEnabled = false)
                             .tapHapticClickable {
                                 if (sortedTracks.isNotEmpty()) {
@@ -441,14 +441,14 @@ fun PlaylistScreen(
                             Icon(
                                 imageVector = Icons.Rounded.PlayArrow,
                                 contentDescription = "Play",
-                                tint = Color.Black,
+                                tint = ObsidianPalette.ground,
                                 modifier = Modifier.size(26.dp)
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "Play",
                                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = Color.Black
+                                color = ObsidianPalette.ground
                             )
                         }
                     }
@@ -1487,7 +1487,7 @@ fun PlaylistTrackItem(
                             Icon(
                                 imageVector = Icons.Rounded.DownloadDone,
                                 contentDescription = "Downloaded",
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = ObsidianPalette.accentInk,
                                 modifier = Modifier.size(24.dp).padding(end = 8.dp)
                             )
                         } else if ((downloadEntity == null || downloadEntity.status == "FAILED") && onRetryDownload != null) {
@@ -1515,13 +1515,13 @@ fun PlaylistTrackItem(
                         iconSize = 18.dp,
                         extraMenuItems = { closeMenu ->
                             DropdownMenuItem(
-                                text = { Text("Delete", color = Color(0xFFEF5350)) },
+                                text = { Text("Delete", color = if (ObsidianPalette.isDark) Color(0xFFEF5350) else Color(0xFFD32F2F)) },
                                 onClick = {
                                     closeMenu()
                                     onDelete()
                                 },
                                 leadingIcon = {
-                                    Icon(Icons.Rounded.Delete, contentDescription = null, tint = Color(0xFFEF5350))
+                                    Icon(Icons.Rounded.Delete, contentDescription = null, tint = if (ObsidianPalette.isDark) Color(0xFFEF5350) else Color(0xFFD32F2F))
                                 }
                             )
                         }

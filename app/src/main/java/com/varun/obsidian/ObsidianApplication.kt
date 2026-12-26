@@ -1,6 +1,7 @@
 package com.varun.obsidian
 
 import android.app.Application
+import android.content.Context
 import com.varun.obsidian.core.network.BasicDownloader
 import com.varun.obsidian.core.notifications.NotificationManager
 import com.varun.obsidian.core.utils.ObsidianLog
@@ -162,11 +163,16 @@ class ObsidianApplication : Application(), Configuration.Provider, ImageLoaderFa
         }
     }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // Before Hilt injects UserPreferencesManager, which captures the initial mode.
+        com.varun.obsidian.core.utils.PerformanceMode.init(base)
+    }
+
     @OptIn(coil.annotation.ExperimentalCoilApi::class)
     override fun onCreate() {
         super.onCreate()
         com.varun.obsidian.core.utils.ObsidianCrashHandler.install(this)
-        com.varun.obsidian.core.utils.PerformanceMode.init(this)
         ObsidianApplicationHolder.attach(this)
 
         ObsidianLog.init(this)

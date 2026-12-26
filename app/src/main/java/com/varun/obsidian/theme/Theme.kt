@@ -22,7 +22,7 @@ val LocalObsidianDarkTheme = compositionLocalOf { true }
 
 private val LightColorScheme = lightColorScheme(
     primary = MoltenOrange,
-    onPrimary = SurfaceLight0,
+    onPrimary = TextPrimaryLight,
     primaryContainer = AccentLight,
     onPrimaryContainer = AccentDark,
     secondary = MoltenOrangeAlt,
@@ -40,7 +40,7 @@ private val LightColorScheme = lightColorScheme(
 
 private val DarkColorScheme = darkColorScheme(
     primary = MoltenOrange,
-    onPrimary = TextPrimaryDark,
+    onPrimary = TextPrimaryLight,
     primaryContainer = AccentDark,
     onPrimaryContainer = AccentLight,
     secondary = MoltenOrangeAlt,

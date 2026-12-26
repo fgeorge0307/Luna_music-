@@ -913,7 +913,10 @@ private fun AddonEditorDialog(
             ) {
                 Text(
                     text = statusMessage!!,
-                    color = if (statusIsGood) Color(0xFF10B981) else Color(0xFFEF4444),
+                    color = when {
+                        statusIsGood -> if (ObsidianPalette.isDark) Color(0xFF10B981) else Color(0xFF047857)
+                        else -> if (ObsidianPalette.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C)
+                    },
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -938,11 +941,11 @@ private fun AddonEditorDialog(
                 enabled = !isVerifying && url.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, ObsidianPalette.accentInk.copy(alpha = 0.6f))
             ) {
                 Text(
                     text = if (isVerifying) "Testing Connection..." else "Test Connection",
-                    color = MaterialTheme.colorScheme.primary,
+                    color = ObsidianPalette.accentInk,
                     fontWeight = FontWeight.SemiBold
                 )
             }

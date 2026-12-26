@@ -105,6 +105,7 @@ import com.varun.obsidian.features.player.PlayerScreen
 import com.varun.obsidian.features.profile.ProfileScreen
 import com.varun.obsidian.features.search.SearchScreen
 import com.varun.obsidian.theme.ObsidianPalette
+import com.varun.obsidian.theme.ObsidianMotion
 import com.varun.obsidian.theme.ObsidianTheme
 import com.varun.obsidian.ui.main.AppViewModel
 import com.varun.obsidian.features.player.FluidMorphCurve
@@ -493,10 +494,34 @@ fun ObsidianApp(
                     .frozenPlayerGlassSource(frozenPlayerGlass, canPreparePlayerGlass) {
                         hasTrack && !morphController.isVisible
                     },
-                enterTransition = { fadeIn(tween(300)) + scaleIn(initialScale = 0.95f, animationSpec = tween(300)) },
-                exitTransition = { fadeOut(tween(300)) + scaleOut(targetScale = 0.95f, animationSpec = tween(300)) },
-                popEnterTransition = { fadeIn(tween(300)) + scaleIn(initialScale = 0.95f, animationSpec = tween(300)) },
-                popExitTransition = { fadeOut(tween(300)) + scaleOut(targetScale = 0.95f, animationSpec = tween(300)) }
+                enterTransition = {
+                    fadeIn(tween(ObsidianMotion.ScreenEnterMs, easing = FastOutSlowInEasing)) +
+                        scaleIn(
+                            initialScale = 0.985f,
+                            animationSpec = spring(dampingRatio = 0.85f, stiffness = 500f)
+                        )
+                },
+                exitTransition = {
+                    fadeOut(tween(ObsidianMotion.ScreenExitMs, easing = FastOutSlowInEasing)) +
+                        scaleOut(
+                            targetScale = 0.985f,
+                            animationSpec = tween(ObsidianMotion.ScreenExitMs, easing = FastOutSlowInEasing)
+                        )
+                },
+                popEnterTransition = {
+                    fadeIn(tween(ObsidianMotion.ScreenEnterMs, easing = FastOutSlowInEasing)) +
+                        scaleIn(
+                            initialScale = 0.985f,
+                            animationSpec = spring(dampingRatio = 0.85f, stiffness = 500f)
+                        )
+                },
+                popExitTransition = {
+                    fadeOut(tween(ObsidianMotion.ScreenExitMs, easing = FastOutSlowInEasing)) +
+                        scaleOut(
+                            targetScale = 0.985f,
+                            animationSpec = tween(ObsidianMotion.ScreenExitMs, easing = FastOutSlowInEasing)
+                        )
+                }
             ) {
                 composable(
                     route = "home"

@@ -495,7 +495,7 @@ fun CategoryTrackItem(
                     Icon(
                         imageVector = if (isPlaying) Icons.Rounded.GraphicEq else Icons.Rounded.PlayArrow,
                         contentDescription = "Now Playing",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = ObsidianPalette.accentInk,
                         modifier = Modifier.size(18.dp)
                     )
                 } else {
@@ -541,7 +541,7 @@ fun CategoryTrackItem(
                     text = result.title,
                     style = MaterialTheme.typography.bodyLarge.copy(
                         fontWeight = FontWeight.SemiBold,
-                        color = if (isCurrent) MaterialTheme.colorScheme.primary else foreground
+                        color = if (isCurrent) ObsidianPalette.accentInk else foreground
                     ),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

@@ -421,7 +421,7 @@ fun ProfileScreen(
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.Medium
                                                 ),
-                                                color = Color(0xFFF87171),
+                                                color = if (ObsidianPalette.isDark) Color(0xFFF87171) else Color(0xFFB91C1C),
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis
                                             )
@@ -1178,7 +1178,7 @@ fun ProfileScreen(
                                         if (downloadWifiOnly && metered == true) {
                                             Text(
                                                 text = "Blocking",
-                                                color = Color(0xFFEF4444),
+                                                color = if (ObsidianPalette.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 modifier = Modifier
@@ -1841,7 +1841,7 @@ fun ProfileScreen(
                     monochromeChallengeError?.let { err ->
                         Text(
                             text = err,
-                            color = Color(0xFFEF4444),
+                            color = if (ObsidianPalette.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C),
                             fontSize = 12.sp,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
@@ -3148,7 +3148,7 @@ private fun AnimatedIntegrationInput(
             ) {
                 Text(
                     text = errorMessage,
-                    color = Color(0xFFFF5252),
+                    color = if (ObsidianPalette.isDark) Color(0xFFFF5252) else Color(0xFFB91C1C),
                     fontSize = 13.sp,
                     modifier = Modifier.padding(start = 12.dp)
                 )

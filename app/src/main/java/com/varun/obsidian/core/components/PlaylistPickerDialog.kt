@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.varun.obsidian.theme.ObsidianPalette
 import coil.compose.AsyncImage
 import com.varun.obsidian.core.data.local.PlaylistEntity
 import com.varun.obsidian.core.music.SearchResult
@@ -108,7 +109,7 @@ fun ImportTargetPlaylistPickerDialog(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color.White.copy(alpha = 0.06f))
+                    .background(ObsidianPalette.ink.copy(alpha = 0.06f))
                     .padding(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -140,14 +141,14 @@ fun ImportTargetPlaylistPickerDialog(
                     Text(
                         text = displayTrack.title,
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = Color.White,
+                        color = ObsidianPalette.ink,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = displayTrack.uploader.ifBlank { "Unknown Artist" },
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFF94A3B8),
+                        color = ObsidianPalette.inkSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -183,7 +184,7 @@ fun ImportTargetPlaylistPickerDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.Add,
                                     contentDescription = "New Playlist",
-                                    tint = Color.White,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(24.dp)
                                 )
                             }
@@ -191,7 +192,7 @@ fun ImportTargetPlaylistPickerDialog(
                             Text(
                                 text = "New Playlist",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = Color.White
+                                color = ObsidianPalette.ink
                             )
                         }
 
@@ -267,14 +268,14 @@ fun ImportTargetPlaylistPickerDialog(
                                         Text(
                                             text = playlist.name,
                                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = Color.White,
+                                            color = ObsidianPalette.ink,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = "${playlist.trackCount} songs",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color(0xFF94A3B8)
+                                            color = ObsidianPalette.inkSecondary
                                         )
                                     }
                                 }
@@ -285,13 +286,13 @@ fun ImportTargetPlaylistPickerDialog(
                     OutlinedTextField(
                         value = newPlaylistName,
                         onValueChange = { newPlaylistName = it },
-                        placeholder = { Text("Playlist name", color = Color.Gray) },
+                        placeholder = { Text("Playlist name", color = ObsidianPalette.inkMuted) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            focusedTextColor = ObsidianPalette.ink,
+                            unfocusedTextColor = ObsidianPalette.ink
                         )
                     )
                 }

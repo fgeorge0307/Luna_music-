@@ -160,7 +160,7 @@ fun LyricsSourcesDialog(
                                             text = "WORD SYNC",
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF60A5FA),
+                                            color = if (ObsidianPalette.isDark) Color(0xFF60A5FA) else Color(0xFF1D4ED8),
                                             maxLines = 1,
                                             softWrap = false
                                         )

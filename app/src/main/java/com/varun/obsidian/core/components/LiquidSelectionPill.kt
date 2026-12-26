@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
+import com.varun.obsidian.theme.ObsidianPalette
 
 /**
  * Liquid Selection Pill for the bottom navigation bar.
@@ -64,8 +65,8 @@ fun LiquidSelectionPill(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color.White.copy(alpha = 0.13f + 0.07f * presence),
-                            Color.White.copy(alpha = 0.08f + 0.04f * presence)
+                            ObsidianPalette.ink.copy(alpha = 0.13f + 0.07f * presence),
+                            ObsidianPalette.ink.copy(alpha = 0.08f + 0.04f * presence)
                         )
                     )
                 )
@@ -75,8 +76,8 @@ fun LiquidSelectionPill(
                     drawRoundRect(
                         brush = Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.24f * presence),
-                                Color.White.copy(alpha = 0.06f * presence),
+                                ObsidianPalette.ink.copy(alpha = 0.24f * presence),
+                                ObsidianPalette.ink.copy(alpha = 0.06f * presence),
                                 Color.Transparent
                             )
                         ),

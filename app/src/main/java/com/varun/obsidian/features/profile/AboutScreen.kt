@@ -95,7 +95,7 @@ fun AboutScreen(
                             Icon(
                                 imageVector = Icons.Rounded.CheckCircle,
                                 contentDescription = "Done",
-                                tint = Color(0xFF34D399),
+                                tint = if (ObsidianPalette.isDark) Color(0xFF34D399) else Color(0xFF047857),
                                 modifier = Modifier.size(48.dp)
                             )
                         } else {

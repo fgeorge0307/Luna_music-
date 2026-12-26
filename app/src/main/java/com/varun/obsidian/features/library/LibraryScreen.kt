@@ -242,9 +242,17 @@ private fun LibraryScreenContent(
                                         }
                                         Spacer(modifier = Modifier.height(20.dp))
                                         Text(
-                                            text = "Your download folders will appear here",
+                                            text = "No downloads yet",
                                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                            color = ObsidianPalette.inkMuted
+                                            color = ObsidianPalette.ink
+                                        )
+                                        Spacer(modifier = Modifier.height(6.dp))
+                                        Text(
+                                            text = "Tap + to add a download folder, or save a track from its menu.",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = ObsidianPalette.inkMuted,
+                                            textAlign = TextAlign.Center,
+                                            modifier = Modifier.padding(horizontal = 36.dp)
                                         )
                                     }
                                 }
@@ -729,8 +737,12 @@ private fun LibraryHeaderBar(
             val progress = (currentOffset / tabWidthPx.coerceAtLeast(1f)).coerceIn(0f, 1f)
 
             val indicatorColor = lerp(MaterialTheme.colorScheme.primary, Color(0xFF0284C7), progress)
-            val libraryTextColor = lerp(ObsidianPalette.ink, ObsidianPalette.ink.copy(alpha = 0.6f), progress)
-            val downloadsTextColor = lerp(ObsidianPalette.ink.copy(alpha = 0.6f), ObsidianPalette.ink, progress)
+            // Both indicator colors (beige primary and blue) are light enough that dark ink
+            // stays legible in both themes.
+            val selectedTextColor = Color(0xFF0E0E14)
+            val unselectedTextColor = ObsidianPalette.ink.copy(alpha = 0.6f)
+            val libraryTextColor = lerp(selectedTextColor, unselectedTextColor, progress)
+            val downloadsTextColor = lerp(unselectedTextColor, selectedTextColor, progress)
 
             Box(
                 modifier = Modifier
@@ -1796,12 +1808,12 @@ private fun CompactPlaylistRow(
                     }
                     if (onDeleteClick != null) {
                         DropdownMenuItem(
-                            text = { Text("Delete", color = Color(0xFFEF5350)) },
+                            text = { Text("Delete", color = if (ObsidianPalette.isDark) Color(0xFFEF5350) else Color(0xFFD32F2F)) },
                             onClick = {
                                 showMenu = false
                                 onDeleteClick()
                             },
-                            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = Color(0xFFEF5350)) }
+                            leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = if (ObsidianPalette.isDark) Color(0xFFEF5350) else Color(0xFFD32F2F)) }
                         )
                     }
                 }
@@ -2169,12 +2181,12 @@ fun PlaylistListItem(
                     leadingIcon = { Icon(Icons.Rounded.Edit, contentDescription = null, tint = ObsidianPalette.ink) }
                 )
                 DropdownMenuItem(
-                    text = { Text("Delete", color = Color(0xFFEF5350)) },
+                    text = { Text("Delete", color = if (ObsidianPalette.isDark) Color(0xFFEF5350) else Color(0xFFD32F2F)) },
                     onClick = {
                         showMenu = false
                         onDelete()
                     },
-                    leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = Color(0xFFEF5350)) }
+                    leadingIcon = { Icon(Icons.Rounded.Delete, contentDescription = null, tint = if (ObsidianPalette.isDark) Color(0xFFEF5350) else Color(0xFFD32F2F)) }
                 )
             }
         }

@@ -1,5 +1,11 @@
 package com.varun.obsidian.features.radio
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -45,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -498,13 +505,32 @@ private fun RadioStationRow(
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (isCurrent) {
+                    val pulse = rememberInfiniteTransition(label = "live_pulse")
+                    val pulseAlpha by pulse.animateFloat(
+                        initialValue = 0.35f,
+                        targetValue = 1f,
+                        animationSpec = infiniteRepeatable(
+                            animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
+                            repeatMode = RepeatMode.Reverse
+                        ),
+                        label = "live_pulse_alpha"
+                    )
+                    val liveColor = if (ObsidianPalette.isDark) Color(0xFFF87171) else Color(0xFFB91C1C)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Box(
+                    Row(
                         modifier = Modifier
                             .clip(CircleShape)
                             .background(Color(0xFFEF4444).copy(alpha = 0.22f))
                             .padding(horizontal = 7.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .graphicsLayer { alpha = pulseAlpha }
+                                .background(liveColor, CircleShape)
+                        )
                         Text(
                             text = "LIVE",
                             style = MaterialTheme.typography.labelSmall.copy(
@@ -512,7 +538,7 @@ private fun RadioStationRow(
                                 fontWeight = FontWeight.Bold,
                                 letterSpacing = 0.6.sp,
                             ),
-                            color = Color(0xFFF87171),
+                            color = liveColor,
                         )
                     }
                 }
@@ -526,7 +552,7 @@ private fun RadioStationRow(
                     Icon(
                         imageVector = Icons.Rounded.MusicNote,
                         contentDescription = null,
-                        tint = Color(0xFF93C5FD),
+                        tint = if (ObsidianPalette.isDark) Color(0xFF93C5FD) else Color(0xFF1D4ED8),
                         modifier = Modifier.size(13.dp),
                     )
                     Text(
@@ -535,7 +561,7 @@ private fun RadioStationRow(
                             fontSize = 12.5.sp,
                             fontWeight = FontWeight.Medium,
                         ),
-                        color = Color(0xFF93C5FD),
+                        color = if (ObsidianPalette.isDark) Color(0xFF93C5FD) else Color(0xFF1D4ED8),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

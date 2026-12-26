@@ -471,7 +471,7 @@ fun EqualizerScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(Color(0xFF1A1113))
+                    .background(if (ObsidianPalette.isDark) Color(0xFF1A1113) else Color(0xFFFFF1F2))
                     .border(1.dp, Color(0xFFEF4444).copy(alpha = 0.32f), RoundedCornerShape(16.dp))
                     .pressableScale(0.98f, hapticsEnabled = false)
                     .tapHapticClickable { showResetConfirmDialog = true }
@@ -485,12 +485,12 @@ fun EqualizerScreen(
                     Icon(
                         imageVector = Icons.Rounded.RestartAlt,
                         contentDescription = null,
-                        tint = Color(0xFFFCA5A5),
+                        tint = if (ObsidianPalette.isDark) Color(0xFFFCA5A5) else Color(0xFFDC2626),
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
                         text = "Reset All Equalizer Settings",
-                        color = Color.White,
+                        color = if (ObsidianPalette.isDark) Color.White else Color(0xFF991B1B),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -732,12 +732,13 @@ private fun EqMasterToggleCard(
         attachError != null -> "Effect unavailable · $attachError"
         else -> "Enabled · Waiting for audio session"
     }
+    val dark = ObsidianPalette.isDark
     val statusColor = when {
-        bitPerfectMode -> Color(0xFFFBBF24)
+        bitPerfectMode -> if (dark) Color(0xFFFBBF24) else Color(0xFFB45309)
         !masterEnabled -> ObsidianPalette.inkSecondary
-        isAttached -> Color(0xFF6EE7B7)
-        attachError != null -> Color(0xFFFCA5A5)
-        else -> Color(0xFF93C5FD)
+        isAttached -> if (dark) Color(0xFF6EE7B7) else Color(0xFF047857)
+        attachError != null -> if (dark) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+        else -> if (dark) Color(0xFF93C5FD) else Color(0xFF1D4ED8)
     }
 
     EqCardContainer(padding = 18.dp) {
@@ -791,7 +792,7 @@ private fun EqMasterToggleCard(
             ) {
                 Text(
                     text = "Disable Bit-Perfect Mode to use Equalizer",
-                    color = Color(0xFFFDE68A),
+                    color = if (ObsidianPalette.isDark) Color(0xFFFDE68A) else Color(0xFF92400E),
                     fontSize = 12.5.sp,
                     fontWeight = FontWeight.SemiBold
                 )

@@ -15,7 +15,6 @@ import java.util.zip.ZipFile
 
 plugins {
   alias(libs.plugins.android.application)
-  alias(libs.plugins.kotlin.android)
   alias(libs.plugins.kotlin.serialization)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.hilt.android)
@@ -119,6 +118,11 @@ android {
 
 kotlin {
     jvmToolchain(17)
+    compilerOptions {
+        // Kotlin 2.2 warns for constructor properties whose annotations apply to the value
+        // parameter; opt into applying them to both the parameter and property/field.
+        freeCompilerArgs.add("-Xannotation-default-target=param-property")
+    }
 }
 
 configurations.all {
@@ -131,7 +135,8 @@ configurations.all {
     val isProcessorConfig = name.contains("ksp", ignoreCase = true) ||
         name.contains("kapt", ignoreCase = true) ||
         name.contains("annotationProcessor", ignoreCase = true) ||
-        name.contains("classpath", ignoreCase = true)
+        name.contains("classpath", ignoreCase = true) ||
+        name.contains("lint", ignoreCase = true)
     if (!isProcessorConfig) {
         exclude(group = "com.google.protobuf", module = "protobuf-java")
     }
