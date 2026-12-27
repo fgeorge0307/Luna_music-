@@ -58,11 +58,12 @@ fun FrostedGlassBox(
     contentAlignment: Alignment = Alignment.Center,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val hazeStyle = remember(blurRadius, backgroundColor, ObsidianPalette.isDark) {
+    val hazeStyle = remember(blurRadius, ObsidianPalette.isDark) {
         HazeStyle(
             blurRadius = blurRadius,
-            backgroundColor = backgroundColor,
-            tint = HazeTint(ObsidianPalette.ink.copy(alpha = 0.08f)),
+            // Opaque base: the translucent tint is applied by the overlay background brush.
+            backgroundColor = ObsidianPalette.surfaceElevated,
+            tint = HazeTint(ObsidianPalette.glassVeil),
             noiseFactor = 0f
         )
     }

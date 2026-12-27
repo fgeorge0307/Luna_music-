@@ -65,8 +65,9 @@ fun LiquidSelectionPill(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            ObsidianPalette.ink.copy(alpha = 0.13f + 0.07f * presence),
-                            ObsidianPalette.ink.copy(alpha = 0.08f + 0.04f * presence)
+                            // Opposite of ink: darkens dark glass under white icons, brightens light glass under dark icons.
+                            ObsidianPalette.ground.copy(alpha = 0.20f + 0.08f * presence),
+                            ObsidianPalette.ground.copy(alpha = 0.12f + 0.05f * presence)
                         )
                     )
                 )

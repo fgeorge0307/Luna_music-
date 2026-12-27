@@ -56,7 +56,12 @@ import coil.imageLoader
 import coil.request.ImageRequest
 import com.varun.obsidian.core.components.ObsidianDialog
 import com.varun.obsidian.core.components.elasticListOverscrollItem
+import com.varun.obsidian.core.components.pressableScale
 import com.varun.obsidian.core.components.rememberElasticListOverscroll
+import com.varun.obsidian.core.components.tapHapticClickable
+import com.varun.obsidian.core.ui.FrostedGlassBox
+import com.varun.obsidian.core.ui.backdropSource
+import dev.chrisbanes.haze.HazeState
 import com.varun.obsidian.core.data.HistoryItem
 import com.varun.obsidian.core.data.local.HistoryEntity
 import com.varun.obsidian.core.utils.animatedStatusBarsPadding
@@ -90,6 +95,7 @@ fun HistoryScreen(
     var activeCardPage by remember { mutableStateOf<HistoryCardType?>(null) }
 
     val listState = rememberLazyListState()
+    val historyHazeState = remember { HazeState() }
     val coroutineScope = rememberCoroutineScope()
     val context = LocalContext.current
 
@@ -153,61 +159,33 @@ fun HistoryScreen(
                 // MAIN HISTORY SCREEN
                 // ═══════════════════════════════════════════════════════════════
                 Box(modifier = Modifier.fillMaxSize()) {
-                    // ── Floating Solid Black Back & Clear Controls (No Blur) ──
+                    // ── Floating Frosted Glass Back & Clear Controls ──
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .animatedStatusBarsPadding()
                             .landscapeSafeHorizontalPadding()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .padding(horizontal = 13.dp, vertical = 5.dp)
                             .zIndex(20f),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Solid black back button (NO blur)
-                        Box(
-                            modifier = Modifier
-                                .size(42.dp)
-                                .clip(CircleShape)
-                                .background(ObsidianPalette.surfaceElevated)
-                                .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.22f), CircleShape)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
-                                    onClick = onNavigateBack
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                                tint = ObsidianPalette.ink,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        // Frosted glass back button
+                        HistoryGlassIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back",
+                            onClick = onNavigateBack,
+                            hazeState = historyHazeState
+                        )
 
-                        // Solid black clear history button (NO blur)
+                        // Frosted glass clear history button
                         if (historyItems.isNotEmpty()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(42.dp)
-                                    .clip(CircleShape)
-                                    .background(ObsidianPalette.surfaceElevated)
-                                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.22f), CircleShape)
-                                    .clickable(
-                                        interactionSource = remember { MutableInteractionSource() },
-                                        indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
-                                        onClick = { showClearDialog = true }
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = "Clear History",
-                                    tint = ObsidianPalette.ink,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
+                            HistoryGlassIconButton(
+                                icon = Icons.Rounded.DeleteOutline,
+                                contentDescription = "Clear History",
+                                onClick = { showClearDialog = true },
+                                hazeState = historyHazeState
+                            )
                         }
                     }
 
@@ -218,6 +196,7 @@ fun HistoryScreen(
                         state = listState,
                         modifier = Modifier
                             .fillMaxSize()
+                            .backdropSource(historyHazeState)
                             .landscapeSafeHorizontalPadding(),
                         contentPadding = PaddingValues(bottom = 120.dp)
                     ) {
@@ -774,6 +753,50 @@ fun HistoryScreen(
 // ═══════════════════════════════════════════════════════════════════════════════
 // DEDICATED PAGE 1: TOP SONGS (Top 10 Songs of All Time)
 // ═══════════════════════════════════════════════════════════════════════════════
+// 48dp touch target around a 42dp frosted-glass circle.
+@Composable
+private fun HistoryGlassIconButton(
+    icon: ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+    hazeState: HazeState,
+    modifier: Modifier = Modifier,
+) {
+    val glassBackground = if (ObsidianPalette.isDark) {
+        ObsidianPalette.surfaceElevated.copy(alpha = 0.42f)
+    } else {
+        ObsidianPalette.surfaceElevated.copy(alpha = 0.66f)
+    }
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .pressableScale(0.96f, hapticsEnabled = false)
+            .tapHapticClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        FrostedGlassBox(
+            modifier = Modifier.size(42.dp),
+            shape = CircleShape,
+            backgroundColor = glassBackground,
+            borderColor = ObsidianPalette.ink.copy(alpha = 0.24f),
+            borderWidth = 0.75.dp,
+            blurRadius = 22.dp,
+            hazeState = hazeState
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                tint = ObsidianPalette.ink,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun TopSongsDetailPage(
     stats: HistoryStats,
@@ -781,6 +804,7 @@ private fun TopSongsDetailPage(
     onBack: () -> Unit,
     onPlaySong: (HistoryEntity) -> Unit
 ) {
+    val detailHazeState = remember { HazeState() }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -799,35 +823,21 @@ private fun TopSongsDetailPage(
                 }
             )
     ) {
-        // Floating Solid Black Back Arrow (No Blur, Pinned at top-left)
+        // Floating frosted glass back button (Pinned at top-left)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .animatedStatusBarsPadding()
                 .landscapeSafeHorizontalPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 13.dp, vertical = 5.dp)
                 .zIndex(20f)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(ObsidianPalette.surfaceElevated)
-                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.22f), CircleShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
-                        onClick = onBack
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = ObsidianPalette.ink,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            HistoryGlassIconButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                onClick = onBack,
+                hazeState = detailHazeState
+            )
         }
 
         val topSongsListState = rememberLazyListState()
@@ -837,6 +847,7 @@ private fun TopSongsDetailPage(
             state = topSongsListState,
             modifier = Modifier
                 .fillMaxSize()
+                .backdropSource(detailHazeState)
                 .landscapeSafeHorizontalPadding(),
             contentPadding = PaddingValues(bottom = 120.dp)
         ) {
@@ -1027,6 +1038,7 @@ private fun TopArtistsDetailPage(
     onBack: () -> Unit,
     onOpenArtist: (String) -> Unit
 ) {
+    val detailHazeState = remember { HazeState() }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1045,35 +1057,21 @@ private fun TopArtistsDetailPage(
                 }
             )
     ) {
-        // Floating Solid Black Back Arrow (No Blur, Pinned at top-left)
+        // Floating frosted glass back button (Pinned at top-left)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .animatedStatusBarsPadding()
                 .landscapeSafeHorizontalPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 13.dp, vertical = 5.dp)
                 .zIndex(20f)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(ObsidianPalette.surfaceElevated)
-                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.22f), CircleShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
-                        onClick = onBack
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = ObsidianPalette.ink,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            HistoryGlassIconButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                onClick = onBack,
+                hazeState = detailHazeState
+            )
         }
 
         val topArtistsListState = rememberLazyListState()
@@ -1083,6 +1081,7 @@ private fun TopArtistsDetailPage(
             state = topArtistsListState,
             modifier = Modifier
                 .fillMaxSize()
+                .backdropSource(detailHazeState)
                 .landscapeSafeHorizontalPadding(),
             contentPadding = PaddingValues(bottom = 120.dp)
         ) {
@@ -1274,6 +1273,7 @@ private fun TopAlbumsDetailPage(
     onBack: () -> Unit,
     onOpenAlbum: (AlbumStat) -> Unit
 ) {
+    val detailHazeState = remember { HazeState() }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1292,35 +1292,21 @@ private fun TopAlbumsDetailPage(
                 }
             )
     ) {
-        // Floating Solid Black Back Arrow (No Blur, Pinned at top-left)
+        // Floating frosted glass back button (Pinned at top-left)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .animatedStatusBarsPadding()
                 .landscapeSafeHorizontalPadding()
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 13.dp, vertical = 5.dp)
                 .zIndex(20f)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(ObsidianPalette.surfaceElevated)
-                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.22f), CircleShape)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = ripple(bounded = true, color = ObsidianPalette.ink.copy(alpha = 0.2f)),
-                        onClick = onBack
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = "Back",
-                    tint = ObsidianPalette.ink,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
+            HistoryGlassIconButton(
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                onClick = onBack,
+                hazeState = detailHazeState
+            )
         }
 
         val topAlbumsListState = rememberLazyListState()
@@ -1330,6 +1316,7 @@ private fun TopAlbumsDetailPage(
             state = topAlbumsListState,
             modifier = Modifier
                 .fillMaxSize()
+                .backdropSource(detailHazeState)
                 .landscapeSafeHorizontalPadding(),
             contentPadding = PaddingValues(bottom = 120.dp)
         ) {

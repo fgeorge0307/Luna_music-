@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.focus.FocusRequester
@@ -70,9 +71,18 @@ fun ObsidianSearchBar(
     var isFocused by remember { mutableStateOf(false) }
 
     val backgroundColor by animateColorAsState(
-        targetValue = if (isFocused) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+        targetValue = if (isFocused) ObsidianPalette.surfaceHigh else ObsidianPalette.surfaceElevated,
         animationSpec = androidx.compose.animation.core.tween(200),
         label = "search_bg"
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            ObsidianPalette.accentInk.copy(alpha = 0.55f)
+        } else {
+            ObsidianPalette.ink.copy(alpha = 0.12f)
+        },
+        animationSpec = androidx.compose.animation.core.tween(200),
+        label = "search_border"
     )
 
     Row(
@@ -81,6 +91,7 @@ fun ObsidianSearchBar(
             .height(56.dp)
             .clip(CircleShape)
             .background(backgroundColor)
+            .border(1.dp, borderColor, CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null
@@ -168,57 +179,69 @@ fun ObsidianSearchBar(
                         )
                     }
                 } else {
-                    Icon(
-                        imageVector = Icons.Rounded.Clear,
-                        contentDescription = "Clear",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    Box(
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(48.dp)
                             .clip(CircleShape)
-                            .clickable { onClearClick() }
-                            .padding(4.dp)
-                    )
+                            .clickable { onClearClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Clear,
+                            contentDescription = "Clear",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
                 }
             } else {
+                // 48dp hit target around the 40dp voice circle
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary)
                         .clickable { onVoiceSearchClick() },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (voiceSearchState is VoiceSearchState.Listening) {
-                        val rippleScale by animateFloatAsState(
-                            targetValue = 1f + (voiceAmplitude * 0.8f),
-                            animationSpec = spring(
-                                dampingRatio = Spring.DampingRatioMediumBouncy,
-                                stiffness = Spring.StiffnessLow
-                            ),
-                            label = "ripple_scale"
-                        )
-                        
-                        val rippleAlpha by animateFloatAsState(
-                            targetValue = 0.5f - (voiceAmplitude * 0.3f),
-                            animationSpec = tween(150),
-                            label = "ripple_alpha"
-                        )
-            
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .scale(rippleScale)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = rippleAlpha.coerceIn(0f, 1f)))
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (voiceSearchState is VoiceSearchState.Listening) {
+                            val rippleScale by animateFloatAsState(
+                                targetValue = 1f + (voiceAmplitude * 0.8f),
+                                animationSpec = spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessLow
+                                ),
+                                label = "ripple_scale"
+                            )
+
+                            val rippleAlpha by animateFloatAsState(
+                                targetValue = 0.5f - (voiceAmplitude * 0.3f),
+                                animationSpec = tween(150),
+                                label = "ripple_alpha"
+                            )
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .scale(rippleScale)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = rippleAlpha.coerceIn(0f, 1f)))
+                            )
+                        }
+
+                        Icon(
+                            imageVector = Icons.Rounded.Mic,
+                            contentDescription = "Voice Search",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
-
-                    Icon(
-                        imageVector = Icons.Rounded.Mic,
-                        contentDescription = "Voice Search",
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
                 }
             }
         }

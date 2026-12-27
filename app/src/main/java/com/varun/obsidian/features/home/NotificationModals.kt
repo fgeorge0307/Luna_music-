@@ -42,17 +42,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.varun.obsidian.core.components.MorphingDialogOverlay
 import com.varun.obsidian.core.components.obsidianClickable
+import com.varun.obsidian.core.ui.FrostedGlassBox
 import com.varun.obsidian.core.notifications.Notification
 import com.varun.obsidian.core.notifications.NotificationManager
 import com.varun.obsidian.theme.ObsidianPalette
-import dev.chrisbanes.haze.HazeState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
 fun NotificationMorphingBox(
-    hazeState: HazeState?,
     topPadding: androidx.compose.ui.unit.Dp,
     endPadding: androidx.compose.ui.unit.Dp,
     isHistoryOpen: Boolean = false
@@ -72,11 +71,10 @@ fun NotificationMorphingBox(
         collapsedPaddingEnd = endPadding,
         panelColor          = ObsidianPalette.surfaceElevated.copy(alpha = 0.97f),
         collapsedContent = {
+            // 48dp target around the 42dp visual bell
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(ObsidianPalette.surfaceElevated)
+                    .size(48.dp)
                     .obsidianClickable {
                         if (!isHistoryOpen && !isExpanded) {
                             isExpanded = true
@@ -89,20 +87,35 @@ fun NotificationMorphingBox(
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    Icons.Rounded.Notifications,
-                    contentDescription = "Notifications",
-                    tint               = ObsidianPalette.ink,
-                    modifier           = Modifier.size(24.dp)
-                )
-                if (hasUnread) {
-                    Box(
-                        modifier = Modifier
-                            .size(10.dp)
-                            .clip(CircleShape)
-                            .background(Color(0xFFFF4081))
-                            .align(Alignment.TopEnd)
+                FrostedGlassBox(
+                    modifier = Modifier.size(42.dp),
+                    shape = CircleShape,
+                    backgroundColor = if (ObsidianPalette.isDark) {
+                        ObsidianPalette.surfaceElevated.copy(alpha = 0.45f)
+                    } else {
+                        ObsidianPalette.surfaceElevated.copy(alpha = 0.68f)
+                    },
+                    borderColor = ObsidianPalette.ink.copy(alpha = 0.24f),
+                    borderWidth = 0.75.dp,
+                    blurRadius = 22.dp,
+                    // The top bar behind it already blurs the backdrop; avoid a second Haze layer.
+                    hazeState = null
+                ) {
+                    Icon(
+                        Icons.Rounded.Notifications,
+                        contentDescription = "Notifications",
+                        tint               = ObsidianPalette.ink,
+                        modifier           = Modifier.size(24.dp)
                     )
+                    if (hasUnread) {
+                        Box(
+                            modifier = Modifier
+                                .size(10.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFFF4081))
+                                .align(Alignment.TopEnd)
+                        )
+                    }
                 }
             }
         },

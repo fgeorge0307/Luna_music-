@@ -690,14 +690,14 @@ private fun LibraryHeaderBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
+            .padding(horizontal = 20.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .width(236.dp)
-                .height(44.dp)
+                .height(48.dp)
                 .clip(CircleShape)
                 .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                 .padding(4.dp)
@@ -924,7 +924,7 @@ private fun LibraryHeaderBar(
 
         Box(
             modifier = Modifier
-                .size(44.dp)
+                .size(48.dp)
                 .clip(CircleShape)
                 .background(ObsidianPalette.ink.copy(alpha = 0.08f))
                 .clickable(

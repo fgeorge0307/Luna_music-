@@ -527,7 +527,7 @@ private fun ExpandedTabsContent(
                             Icon(
                                 imageVector = item.icon,
                                 contentDescription = item.title,
-                                tint = Color(0xFF8A8A93),
+                                tint = ObsidianPalette.ink.copy(alpha = 0.68f),
                                 modifier = Modifier.fillMaxSize()
                             )
                             Icon(
@@ -833,27 +833,39 @@ private fun UnifiedPlayerContent(
                 )
 
                 Row(
-                    modifier = Modifier.padding(start = 8.dp, end = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.padding(start = 6.dp, end = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PlayPauseButton(
-                        isPlaying = playbackState.isPlaying,
-                        isBuffering = playbackState.isBuffering,
-                        iconSize = 28.dp,
-                        tint = ObsidianPalette.ground,
-                        circleBackgroundColor = ObsidianPalette.ink,
-                        pressable = true,
-                        onClick = onPlayPause,
-                        modifier = Modifier.size(44.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(48.dp)
+                            .pressableScale()
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = onPlayPause
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PlayPauseButton(
+                            isPlaying = playbackState.isPlaying,
+                            isBuffering = playbackState.isBuffering,
+                            iconSize = 28.dp,
+                            tint = ObsidianPalette.ground,
+                            circleBackgroundColor = ObsidianPalette.ink,
+                            pressable = false,
+                            onClick = null,
+                            modifier = Modifier.size(44.dp)
+                        )
+                    }
 
                     ObsidianSkipButton(
                         isNext = true,
                         onClick = onNext,
                         iconSize = 28.dp,
                         tint = ObsidianPalette.ink,
-                        modifier = Modifier.size(44.dp)
+                        modifier = Modifier.size(48.dp)
                     )
                 }
             }

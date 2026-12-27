@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.graphics.lerp as lerpColor
 import androidx.compose.ui.platform.LocalDensity
 import dev.chrisbanes.haze.HazeStyle
@@ -157,7 +158,7 @@ internal fun MorphingDialogOverlay(
             val margins = if (landscape) {
                 Modifier.safeDrawingPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp)
             } else {
-                Modifier.padding(start = 16.dp, top = 72.dp, end = 16.dp, bottom = 24.dp)
+                Modifier.statusBarsPadding().padding(start = 16.dp, top = 72.dp, end = 16.dp, bottom = 24.dp)
             }
             Box(
                 Modifier.fillMaxSize().graphicsLayer {

@@ -114,10 +114,11 @@ internal val GlassBorderBrush: Brush
 
 internal val GlassFallbackColor: Color
     get() = ObsidianPalette.surface.copy(alpha = 0.90f)
+// Haze draws the source content into a layer over backgroundColor before blurring. That
+// background must be opaque, otherwise the sharp source underneath bleeds through the
+// translucent blur layer and kills the frosted effect.
 internal val GlassBackgroundColor: Color
-    get() = if (ObsidianPalette.isDark) Color(0xFF0F1117).copy(alpha = 0.38f) else ObsidianPalette.surface.copy(alpha = 0.38f)
-internal val GlassTintColor: Color
-    get() = ObsidianPalette.ink.copy(alpha = 0.05f)
+    get() = if (ObsidianPalette.isDark) Color(0xFF0F1117) else ObsidianPalette.surface
 
 private val MinimalBarBorderBrush: Brush
     get() = Brush.linearGradient(
@@ -129,9 +130,7 @@ private val MinimalBarBorderBrush: Brush
 private val MinimalBarFallbackColor: Color
     get() = if (ObsidianPalette.isDark) Color(0xFF08080A).copy(alpha = 0.94f) else ObsidianPalette.ground.copy(alpha = 0.94f)
 private val MinimalBarBackgroundColor: Color
-    get() = ObsidianPalette.scrim.copy(alpha = 0.72f)
-private val MinimalBarTintColor: Color
-    get() = ObsidianPalette.ink.copy(alpha = 0.03f)
+    get() = ObsidianPalette.scrim
 
 /**
  * Flicker-free obsidian glass effect.
@@ -144,8 +143,8 @@ internal fun rememberObsidianGlassStyle(blurRadius: Dp = 25.dp): HazeStyle = rem
     HazeStyle(
         blurRadius = blurRadius,
         backgroundColor = GlassBackgroundColor,
-        tint = HazeTint(GlassTintColor),
-        noiseFactor = 0.08f
+        tint = HazeTint(ObsidianPalette.glassVeil),
+        noiseFactor = 0.04f
     )
 }
 
@@ -180,8 +179,8 @@ fun Modifier.obsidianMinimalGlassEffect(
         HazeStyle(
             blurRadius = blurRadius,
             backgroundColor = MinimalBarBackgroundColor,
-            tint = HazeTint(MinimalBarTintColor),
-            noiseFactor = 0.05f,
+            tint = HazeTint(ObsidianPalette.glassVeil),
+            noiseFactor = 0.02f,
             fallbackTint = HazeTint(MinimalBarFallbackColor),
         )
     }

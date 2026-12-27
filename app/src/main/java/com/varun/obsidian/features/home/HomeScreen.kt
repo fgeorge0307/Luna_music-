@@ -56,6 +56,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.platform.LocalConfiguration
 import com.varun.obsidian.core.utils.landscapeSafeHorizontalPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -140,6 +141,8 @@ import com.varun.obsidian.theme.ObsidianPalette
 import com.varun.obsidian.theme.SectionHeadingFontFamily
 import com.varun.obsidian.core.components.FluidPullRefreshIndicator
 import com.varun.obsidian.core.components.PulseLoader
+import com.varun.obsidian.core.ui.FrostedGlassBox
+import com.varun.obsidian.core.ui.backdropEffect
 import com.varun.obsidian.core.components.TrackActionRow
 import com.varun.obsidian.core.components.elasticListOverscrollItem
 import com.varun.obsidian.core.components.obsidianClickable
@@ -150,12 +153,14 @@ import com.varun.obsidian.core.components.shimmer
 import com.varun.obsidian.core.music.SearchResult
 import com.varun.obsidian.core.notifications.NotificationManager
 import com.varun.obsidian.core.utils.ArtworkUtils
-import com.varun.obsidian.core.utils.animatedStatusBarsPadding
 import com.varun.obsidian.features.auth.YouTubeLoginDialog
 import com.varun.obsidian.features.home.domain.model.HomeShelf
 import com.varun.obsidian.features.home.domain.model.HomeTrack
 import androidx.core.content.res.ResourcesCompat
+import dev.chrisbanes.haze.HazeInputScale
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeStyle
+import dev.chrisbanes.haze.HazeTint
 import kotlinx.coroutines.launch
 
 private data class HalftoneDot(
@@ -431,6 +436,7 @@ fun HomeScreen(
     )
 
     val localHazeState = remember { HazeState() }
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val homeListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
     val currentShelves = remember(uiState) {
@@ -484,7 +490,6 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(ObsidianPalette.ground)
-            .animatedStatusBarsPadding()
             .landscapeSafeHorizontalPadding()
             .pullRefresh(pullRefreshState)
     ) {
@@ -590,155 +595,134 @@ fun HomeScreen(
             state = pullRefreshState,
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 70.dp),
+                .padding(top = statusBarTop + 70.dp),
             color = MaterialTheme.colorScheme.primary
         )
 
-        // ── LAYER 2: Floating Top Bar with Progressive Fog ──
+        // ── LAYER 2: Frosted Glass Top Bar ──
+        val topBarGlassStyle = remember(ObsidianPalette.isDark) {
+            HazeStyle(
+                blurRadius = 36.dp,
+                // Opaque base so blurred content replaces the sharp content underneath.
+                backgroundColor = ObsidianPalette.ground,
+                tint = HazeTint(ObsidianPalette.glassVeil),
+                noiseFactor = 0.03f
+            )
+        }
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .fillMaxWidth()
-                .height(68.dp)
-                .background(
-                    Brush.verticalGradient(
-                        0.00f to ObsidianPalette.ground.copy(alpha = 0.96f),
-                        0.60f to ObsidianPalette.ground.copy(alpha = 0.70f),
-                        1.00f to Color.Transparent
-                    )
-                )
+                // Cover the status bar too so scrolling artwork frosts behind the system icons.
+                .height(statusBarTop + 68.dp)
+                .backdropEffect(localHazeState, topBarGlassStyle) {
+                    inputScale = HazeInputScale.Fixed(0.5f)
+                }
         ) {
-            // Continuous half-pill black fog backdrop (C1-smooth shader SDF, cut flat at left bezel, zero banding or outlines)
-            val pillDensity = LocalDensity.current
-            val pillFogConfig = remember(pillDensity) {
-                val xCenterPx = with(pillDensity) { 29.dp.roundToPx().toFloat() }
-                val yCenterPx = with(pillDensity) { 27.dp.toPx() }
-                val rPx = with(pillDensity) { 28.dp.toPx() }
-
-                val leftBrush = Brush.verticalGradient(
-                    0.000f to Color.Transparent,
-                    0.010f to ObsidianPalette.ground.copy(alpha = 0.03f),
-                    0.030f to ObsidianPalette.ground.copy(alpha = 0.10f),
-                    0.055f to ObsidianPalette.ground.copy(alpha = 0.24f),
-                    0.090f to ObsidianPalette.ground.copy(alpha = 0.45f),
-                    0.130f to ObsidianPalette.ground.copy(alpha = 0.68f),
-                    0.175f to ObsidianPalette.ground.copy(alpha = 0.86f),
-                    0.225f to ObsidianPalette.ground.copy(alpha = 0.96f),
-                    0.275f to ObsidianPalette.ground,
-                    0.725f to ObsidianPalette.ground,
-                    0.775f to ObsidianPalette.ground.copy(alpha = 0.96f),
-                    0.825f to ObsidianPalette.ground.copy(alpha = 0.86f),
-                    0.870f to ObsidianPalette.ground.copy(alpha = 0.68f),
-                    0.910f to ObsidianPalette.ground.copy(alpha = 0.45f),
-                    0.945f to ObsidianPalette.ground.copy(alpha = 0.24f),
-                    0.970f to ObsidianPalette.ground.copy(alpha = 0.10f),
-                    0.990f to ObsidianPalette.ground.copy(alpha = 0.03f),
-                    1.000f to Color.Transparent,
-                    startY = yCenterPx - rPx,
-                    endY = yCenterPx + rPx
-                )
-                val rightBrush = Brush.radialGradient(
-                    0.00f to ObsidianPalette.ground,
-                    0.45f to ObsidianPalette.ground,
-                    0.55f to ObsidianPalette.ground.copy(alpha = 0.96f),
-                    0.65f to ObsidianPalette.ground.copy(alpha = 0.86f),
-                    0.74f to ObsidianPalette.ground.copy(alpha = 0.68f),
-                    0.82f to ObsidianPalette.ground.copy(alpha = 0.45f),
-                    0.89f to ObsidianPalette.ground.copy(alpha = 0.24f),
-                    0.94f to ObsidianPalette.ground.copy(alpha = 0.10f),
-                    0.98f to ObsidianPalette.ground.copy(alpha = 0.03f),
-                    1.00f to Color.Transparent,
-                    center = Offset(xCenterPx, yCenterPx),
-                    radius = rPx
-                )
-                Triple(xCenterPx, leftBrush, rightBrush)
-            }
-
             Box(
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .size(width = 60.dp, height = 58.dp)
-                    .drawBehind {
-                        val (xCenterPx, leftBrush, rightBrush) = pillFogConfig
-                        clipRect(left = 0f, top = 0f, right = xCenterPx, bottom = size.height) {
-                            drawRect(
-                                brush = leftBrush,
-                                topLeft = Offset.Zero,
-                                size = Size(xCenterPx, size.height)
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(68.dp)
+            ) {
+                // Left animated logo (infinite hardware-accelerated loop)
+                AnimatedObsidianLogo(
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(top = 8.dp, start = 10.dp)
+                        .size(38.dp)
+                )
+
+                // Floating frosted category pills with progressive horizontal fog on both sides
+                HomeCategoryChips(
+                    categories = categories,
+                    selectedCategory = selectedCategory,
+                    onSelectCategory = { cat -> viewModel.selectCategory(cat) },
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(top = 3.dp, start = 58.dp, end = 114.dp)
+                        .height(48.dp)
+                )
+
+                // Top-right frosted Profile / Sign-in button (48dp target, 42dp visual)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 3.dp, end = 13.dp)
+                        .size(48.dp)
+                        .pressableScale(0.96f, hapticsEnabled = false)
+                        .tapHapticClickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                if (account != null) {
+                                    onProfileClick()
+                                } else {
+                                    showLoginDialog = true
+                                }
+                            }
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    FrostedGlassBox(
+                        modifier = Modifier.size(42.dp),
+                        shape = CircleShape,
+                        backgroundColor = if (ObsidianPalette.isDark) {
+                            ObsidianPalette.surfaceElevated.copy(alpha = 0.45f)
+                        } else {
+                            ObsidianPalette.surfaceElevated.copy(alpha = 0.68f)
+                        },
+                        borderColor = ObsidianPalette.ink.copy(alpha = 0.24f),
+                        borderWidth = 0.75.dp,
+                        blurRadius = 22.dp,
+                        // The top bar behind it already blurs the backdrop; avoid a second Haze layer.
+                        hazeState = null
+                    ) {
+                        if (account != null && account?.avatarUrl?.isNotBlank() == true) {
+                            AsyncImage(
+                                model = account?.avatarUrl,
+                                contentDescription = "User Profile",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(CircleShape)
                             )
-                        }
-                        clipRect(left = xCenterPx, top = 0f, right = size.width, bottom = size.height) {
-                            drawRect(
-                                brush = rightBrush,
-                                topLeft = Offset(xCenterPx, 0f),
-                                size = Size(size.width - xCenterPx, size.height)
+                        } else {
+                            Icon(
+                                imageVector = Icons.Rounded.AccountCircle,
+                                contentDescription = "Sign in",
+                                tint = ObsidianPalette.ink.copy(alpha = 0.85f),
+                                modifier = Modifier.size(24.dp)
                             )
                         }
                     }
-            )
-
-            // Left animated logo (infinite hardware-accelerated loop, centered inside half-pill fog)
-            AnimatedObsidianLogo(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = 8.dp, start = 10.dp)
-                    .size(38.dp)
-            )
-
-            // Floating Category Pills: Centered with action buttons, progressive horizontal fog on both sides
-            HomeCategoryChips(
-                categories = categories,
-                selectedCategory = selectedCategory,
-                onSelectCategory = { cat -> viewModel.selectCategory(cat) },
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = 6.dp, start = 58.dp, end = 114.dp)
-                    .height(42.dp)
-            )
-
-            // Top-right floating Profile / Sign-in button (top = 6.dp, center Y = 27dp)
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 6.dp, end = 16.dp)
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(ObsidianPalette.surfaceElevated)
-                    .border(1.dp, ObsidianPalette.ink.copy(alpha = 0.12f), CircleShape)
-                    .obsidianClickable {
-                        if (account != null) {
-                            onProfileClick()
-                        } else {
-                            showLoginDialog = true
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                if (account != null && account?.avatarUrl?.isNotBlank() == true) {
-                    AsyncImage(
-                        model = account?.avatarUrl,
-                        contentDescription = "User Profile",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Rounded.AccountCircle,
-                        contentDescription = "Sign in",
-                        tint = ObsidianPalette.ink.copy(alpha = 0.85f),
-                        modifier = Modifier.size(24.dp)
-                    )
                 }
             }
+
+            // Bottom specular hairline that grounds the frosted bar over scrolling artwork
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(0.75.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.Transparent,
+                                ObsidianPalette.ink.copy(alpha = 0.16f),
+                                ObsidianPalette.ink.copy(alpha = 0.06f),
+                                Color.Transparent
+                            )
+                        )
+                    )
+            )
         }
 
         // ── LAYER 3: NotificationMorphingBox Overlay (Full-screen scope for morphing dialog) ──
         NotificationMorphingBox(
-            hazeState = localHazeState,
-            topPadding = 6.dp,
-            endPadding = 66.dp,
+            // 48dp touch holder with a 42dp visual bell keeps the bell centered like the avatar.
+            topPadding = statusBarTop + 3.dp,
+            endPadding = 63.dp,
             isHistoryOpen = false
         )
 
@@ -886,7 +870,10 @@ private fun ShelvesLazyColumn(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(top = 58.dp, bottom = 140.dp)
+                contentPadding = PaddingValues(
+                    top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 58.dp,
+                    bottom = 140.dp
+                )
             ) {
                 if (hasOfflinePlaylists) {
                     item(key = "shelf_offline_downloaded_playlists") {
@@ -1800,7 +1787,10 @@ private fun StandardShelfSection(
 private fun HomeScreenLoading() {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 58.dp, bottom = 140.dp)
+        contentPadding = PaddingValues(
+            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 58.dp,
+            bottom = 140.dp
+        )
     ) {
         // Shimmer for quick picks (4 stacked rows in columns)
         item(key = "loading_quick_picks") {
@@ -1943,6 +1933,15 @@ private fun HomeCategoryChips(
     onSelectCategory: (HomeCategory) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val chipShape = RoundedCornerShape(17.dp)
+    val chipRimBrush = remember(ObsidianPalette.isDark) {
+        Brush.verticalGradient(
+            listOf(
+                ObsidianPalette.ink.copy(alpha = 0.28f),
+                ObsidianPalette.ink.copy(alpha = 0.06f)
+            )
+        )
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -1989,9 +1988,13 @@ private fun HomeCategoryChips(
                     label = "cat_scale_${category.name}"
                 )
 
-                // Black pill with white text; White pill with black text when selected; NO outline!
+                // Selected: solid ink pill. Unselected: frosted glass pill with a specular rim.
                 val backgroundColor by animateColorAsState(
-                    targetValue = if (isSelected) ObsidianPalette.ink else ObsidianPalette.surfaceElevated,
+                    targetValue = when {
+                        isSelected -> ObsidianPalette.ink
+                        ObsidianPalette.isDark -> ObsidianPalette.surfaceElevated.copy(alpha = 0.42f)
+                        else -> ObsidianPalette.surfaceElevated.copy(alpha = 0.66f)
+                    },
                     animationSpec = tween(durationMillis = 150),
                     label = "cat_bg_${category.name}"
                 )
@@ -2003,33 +2006,45 @@ private fun HomeCategoryChips(
 
                 Box(
                     modifier = Modifier
+                        .widthIn(min = 48.dp)
+                        .height(48.dp)
                         .graphicsLayer {
                             val safeScale = scale.coerceIn(0.90f, 1.05f)
                             scaleX = safeScale
                             scaleY = safeScale
                         }
-                        .height(34.dp)
-                        .clip(RoundedCornerShape(17.dp))
-                        .background(backgroundColor)
-                        // No outline / border as requested
                         .clickable(
                             interactionSource = interactionSource,
                             indication = null
                         ) {
                             onSelectCategory(category)
-                        }
-                        .padding(horizontal = 16.dp),
+                        },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = category.name,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 13.5.sp,
-                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
-                        ),
-                        color = textColor,
-                        maxLines = 1
-                    )
+                    Box(
+                        modifier = Modifier
+                            .height(34.dp)
+                            .clip(chipShape)
+                            // Translucent tint over the already-blurred top bar; no per-chip blur pass.
+                            .background(backgroundColor)
+                            .then(
+                                if (!isSelected) {
+                                    Modifier.border(0.75.dp, chipRimBrush, chipShape)
+                                } else Modifier
+                            )
+                            .padding(horizontal = 16.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = category.name,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontSize = 13.5.sp,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                            ),
+                            color = textColor,
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }

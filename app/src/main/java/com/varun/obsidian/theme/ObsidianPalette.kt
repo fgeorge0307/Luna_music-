@@ -23,6 +23,9 @@ object ObsidianPalette {
     val inkMuted: Color get() = if (isDark) TextMutedDark else Color(0xFF71717A)
     val border: Color get() = if (isDark) BorderDark else DividerLight
     val glassFallback: Color get() = if (isDark) Color(0xFF1A1A1A) else Color(0xFFF4F4F8)
+    /** Smoked glass in dark, milk glass in light; drawn over blurred content to keep chrome legible. */
+    val glassVeil: Color
+        get() = if (isDark) Color(0xFF0F1117).copy(alpha = 0.60f) else Color.White.copy(alpha = 0.68f)
     val scrim: Color get() = if (isDark) Color.Black else SurfaceLight0
     val onAccent: Color get() = if (isDark) TextPrimaryDark else SurfaceLight0
     /** Foreground-safe brand accent for icons/text; primary is light beige in both themes. */
