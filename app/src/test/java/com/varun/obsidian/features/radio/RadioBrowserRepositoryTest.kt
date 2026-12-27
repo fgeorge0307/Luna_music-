@@ -201,6 +201,22 @@ class RadioBrowserRepositoryTest {
     }
 
     @Test
+    fun `every region requests enough stations to exceed 100 after filtering`() {
+        RadioRegion.entries.forEach { region ->
+            val budget = region.primaryCountryCodes.sumOf { code ->
+                RadioBrowserRepository.perCountryFetchLimit(region, code)
+            }
+            assertTrue(
+                "Expected ${region.label} fetch budget above 100, was $budget",
+                budget > 100,
+            )
+        }
+        // US / Canada has only two primary countries; each must carry half the target.
+        assertEquals(100, RadioBrowserRepository.perCountryFetchLimit(RadioRegion.USA_CANADA, "US"))
+        assertEquals(100, RadioBrowserRepository.perCountryFetchLimit(RadioRegion.USA_CANADA, "CA"))
+    }
+
+    @Test
     fun `interleaveByCountry balances UK and EU channels near the top`() {
         val fr1 = RadioStation("fr1", "RTL", "https://fr.example/1", "France", "FR", emptyList(), null, 128, "MP3", 900)
         val fr2 = RadioStation("fr2", "FIP", "https://fr.example/2", "France", "FR", emptyList(), null, 128, "MP3", 800)

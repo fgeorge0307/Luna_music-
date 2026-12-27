@@ -359,11 +359,12 @@ class RadioBrowserRepository @Inject constructor(
         }
 
         internal fun perCountryFetchLimit(region: RadioRegion, countryCode: String): Int = when {
-            region.primaryCountryCodes.size <= 2 -> 30
-            countryCode.equals("GB", ignoreCase = true) -> 30
-            region == RadioRegion.UK_EU && countryCode in setOf("FR", "DE", "ES", "IT", "NL", "IE") -> 16
-            region == RadioRegion.UK_EU -> 12
-            else -> 12
+            // Each region should load >100 unique playable stations. Request a margin because
+            // http-only, broken and duplicate entries are filtered after fetching.
+            region.primaryCountryCodes.size <= 2 -> 100
+            countryCode.equals("GB", ignoreCase = true) -> 60
+            region == RadioRegion.UK_EU -> 40
+            else -> 50
         }
 
         internal fun interleaveByCountry(
