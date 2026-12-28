@@ -114,6 +114,7 @@ import com.varun.obsidian.features.auth.YouTubeLoginDialog
 fun ProfileScreen(
     hazeState: dev.chrisbanes.haze.HazeState? = null,
     spotifyViewModel: SpotifyIntegrationViewModel = hiltViewModel(),
+    onNavigateBack: (() -> Unit)? = null,
     onNavigateToAbout: () -> Unit,
     onNavigateToSources: () -> Unit = {},
     onNavigateToCheckUpdate: () -> Unit = {},
@@ -301,9 +302,15 @@ fun ProfileScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 val currentSubPage = activeSubPage
-                if (currentSubPage != null) {
+                if (currentSubPage != null || onNavigateBack != null) {
                     IconButton(
-                        onClick = { activeSubPage = null },
+                        onClick = {
+                            if (currentSubPage != null) {
+                                activeSubPage = null
+                            } else {
+                                onNavigateBack?.invoke()
+                            }
+                        },
                         modifier = Modifier.padding(end = 6.dp)
                     ) {
                         Icon(

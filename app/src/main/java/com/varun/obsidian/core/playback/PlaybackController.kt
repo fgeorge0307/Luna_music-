@@ -1016,14 +1016,15 @@ class PlaybackController @Inject constructor(
         return itemType in setOf("album", "playlist", "artist")
     }
 
-    fun playTrack(mediaItem: MediaItem) {
+    fun playTrack(mediaItem: MediaItem, startPositionMs: Long = 0L) {
         if (isCollectionContainerItem(mediaItem)) return
         ensureServiceStarted()
         resumeAfterRestore = false
         restoreQueueJob?.cancel()
         val targetItem = mediaItem.withQueueEntryId() // Original artworkUri preserved — identity owned by ArtworkRepository.
+        val initialPositionMs = startPositionMs.coerceAtLeast(0L)
         mediaController?.shuffleModeEnabled = false
-        _currentPosition.value = 0L
+        _currentPosition.value = initialPositionMs
 
         // A direct selection starts its own radio session.
         val isVideo = targetItem.isVideo
@@ -1082,7 +1083,11 @@ class PlaybackController @Inject constructor(
 
         val playAction = { controller: MediaController ->
             controller.volume = 1.0f
-            controller.setMediaItem(targetItem)
+            if (initialPositionMs > 0L) {
+                controller.setMediaItem(targetItem, initialPositionMs)
+            } else {
+                controller.setMediaItem(targetItem)
+            }
             controller.prepare()
             controller.play()
         }
@@ -1213,6 +1218,11 @@ class PlaybackController @Inject constructor(
         } else {
             _playbackState.value.currentMediaItem?.let(::playTrack)
         }
+    }
+
+    fun pause() {
+        resumeAfterRestore = false
+        mediaController?.pause()
     }
 
     fun togglePlayPause() {

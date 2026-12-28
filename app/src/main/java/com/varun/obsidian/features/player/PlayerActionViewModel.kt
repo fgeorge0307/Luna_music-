@@ -66,8 +66,32 @@ class PlayerActionViewModel @Inject constructor(
     audioQualityStore: com.varun.obsidian.core.audio.AudioQualityStore,
     private val playbackController: com.varun.obsidian.core.playback.PlaybackController,
     val musicService: com.varun.obsidian.core.music.MusicService,
-    val jadooDspManager: com.varun.obsidian.core.audio.dsp.JadooDspManager
+    val jadooDspManager: com.varun.obsidian.core.audio.dsp.JadooDspManager,
+    private val videoStreamResolver: com.varun.obsidian.core.video.VideoStreamResolver,
 ) : ViewModel() {
+
+    suspend fun resolveInlineVideo(
+        videoId: String,
+        forceRefresh: Boolean = false,
+    ): com.varun.obsidian.core.video.ResolvedVideoBundle? =
+        videoStreamResolver.resolve(videoId, forceRefresh = forceRefresh)
+
+    fun invalidateInlineVideo(videoId: String) {
+        videoStreamResolver.invalidate(videoId)
+    }
+
+    fun pauseAudioForInlineVideo() {
+        playbackController.pause()
+    }
+
+    fun resumeAudioFromInlineVideo(positionMs: Long?, shouldResume: Boolean) {
+        if (positionMs != null) {
+            playbackController.seekTo(positionMs.coerceAtLeast(0L))
+        }
+        if (shouldResume) {
+            playbackController.resumePlayback()
+        }
+    }
 
     suspend fun getTrackLinks(videoId: String): com.varun.obsidian.core.music.TrackLinks? {
         return musicService.getTrackLinks(videoId)

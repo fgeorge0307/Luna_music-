@@ -417,8 +417,6 @@ fun HomeScreen(
     val isOffline by viewModel.isOffline.collectAsStateWithLifecycle()
     val offlineDownloadedPlaylists by viewModel.offlineDownloadedPlaylists.collectAsStateWithLifecycle()
 
-    var showLoginDialog by remember { mutableStateOf(false) }
-
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -654,13 +652,7 @@ fun HomeScreen(
                         .tapHapticClickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
-                            onClick = {
-                                if (account != null) {
-                                    onProfileClick()
-                                } else {
-                                    showLoginDialog = true
-                                }
-                            }
+                            onClick = { onProfileClick() }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -690,7 +682,7 @@ fun HomeScreen(
                         } else {
                             Icon(
                                 imageVector = Icons.Rounded.AccountCircle,
-                                contentDescription = "Sign in",
+                                contentDescription = "Profile and Settings",
                                 tint = ObsidianPalette.ink.copy(alpha = 0.85f),
                                 modifier = Modifier.size(24.dp)
                             )
@@ -725,17 +717,6 @@ fun HomeScreen(
             endPadding = 63.dp,
             isHistoryOpen = false
         )
-
-        if (showLoginDialog) {
-            YouTubeLoginDialog(
-                userAccountManager = viewModel.userAccountManager,
-                onDismissRequest = { showLoginDialog = false },
-                onLoginSuccess = {
-                    showLoginDialog = false
-                    viewModel.loadHomeData()
-                }
-            )
-        }
 
         SnackbarHost(
             hostState = snackbarHostState,

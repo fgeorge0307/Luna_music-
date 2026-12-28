@@ -52,6 +52,7 @@ object YouTubeInnertubeResolver {
     private val YOUTUBE_VIDEO_ID_REGEX = Regex("^[A-Za-z0-9_-]{11}$")
     private val STREAM_CLIENT_PARAM_REGEX = Regex("""(?:(?:[?&]|^)c=|/c/)([^/?&#]+)""", RegexOption.IGNORE_CASE)
     private val STREAM_N_PARAM_REGEX = Regex("""(?:[?&]|^)n=""", RegexOption.IGNORE_CASE)
+    private val MIME_CODECS_REGEX = Regex("""codecs="([^"]+)"""")
 
     private const val YOUTUBE_ORIGIN = "https://www.youtube.com"
     private const val MUSIC_ORIGIN = "https://music.youtube.com"
@@ -320,6 +321,20 @@ object YouTubeInnertubeResolver {
         val bitrateBps: Int = 0
     )
 
+    data class ExtractedVideoCandidate(
+        val url: String,
+        val width: Int = 0,
+        val height: Int = 0,
+        val fps: Int = 30,
+        val codec: String = "avc1",
+        val mimeType: String = "video/mp4",
+        val bitrateBps: Int = 0,
+        val qualityLabel: String = "",
+        val isVideoOnly: Boolean = true,
+        val isHls: Boolean = false,
+        val headers: Map<String, String> = emptyMap(),
+    )
+
     data class ExtractionResult(
         val title: String,
         val artist: String,
@@ -327,6 +342,7 @@ object YouTubeInnertubeResolver {
         val candidates: List<ExtractedCandidate>,
         val blockedStatus: String? = null,
         val blockedReason: String? = null,
+        val videoCandidates: List<ExtractedVideoCandidate> = emptyList(),
     )
 
     private val client: OkHttpClient = com.varun.obsidian.core.network.NetworkModule.sharedClient.newBuilder()
@@ -359,6 +375,7 @@ object YouTubeInnertubeResolver {
         val preferMusicContainer: Boolean,
         val country: String,
         val scopeKey: ScopeKey,
+        val includeVideo: Boolean = false,
     )
 
     private val scopedHealth = ConcurrentHashMap<ScopeKey, ScopeClientHealth>()
@@ -634,6 +651,7 @@ object YouTubeInnertubeResolver {
         preferMusicContainer: Boolean,
         authSession: AuthSession?,
         useCookie: Boolean,
+        includeVideo: Boolean = false,
     ): PlayerOutcome {
         val activeCookie = if (useCookie && playerClient.supportsCookie) authSession?.cookie?.takeIf { it.isNotBlank() } else null
         val poTokenPair = if (playerClient.supportsPoToken && !visitorData.isNullOrBlank() &&
@@ -715,6 +733,7 @@ object YouTubeInnertubeResolver {
                                 preferMusicContainer = preferMusicContainer,
                                 videoId = videoId,
                                 contentPoToken = poTokenPair?.contentPoToken,
+                                includeVideo = includeVideo,
                             ) ?: parseBlockedMetadata(body)
                         )
                     }
@@ -749,7 +768,8 @@ object YouTubeInnertubeResolver {
     fun resolve(
         videoId: String,
         preferMusicContainer: Boolean = false,
-        region: String = Locale.getDefault().country
+        region: String = Locale.getDefault().country,
+        includeVideo: Boolean = false,
     ): ExtractionResult? {
         val cleanId = videoId.trim()
         if (!YOUTUBE_VIDEO_ID_REGEX.matches(cleanId)) return null
@@ -762,6 +782,7 @@ object YouTubeInnertubeResolver {
             preferMusicContainer = preferMusicContainer,
             country = initialCountry,
             scopeKey = initialScope,
+            includeVideo = includeVideo,
         )
         val existing = inFlightResolves[flightKey]
         if (existing != null) {
@@ -778,6 +799,7 @@ object YouTubeInnertubeResolver {
                 preferMusicContainer = preferMusicContainer,
                 initialCountry = initialCountry,
                 scopeKey = initialScope,
+                includeVideo = includeVideo,
             ).also { created.complete(it) }
         } catch (t: Throwable) {
             created.complete(null)
@@ -797,6 +819,7 @@ object YouTubeInnertubeResolver {
         preferMusicContainer: Boolean,
         initialCountry: String,
         scopeKey: ScopeKey,
+        includeVideo: Boolean = false,
     ): ExtractionResult? {
         val nowMs = clockMs()
         val health = healthForScope(scopeKey)
@@ -854,12 +877,22 @@ object YouTubeInnertubeResolver {
                     preferMusicContainer = preferMusicContainer,
                     authSession = activeSession,
                     useCookie = useCookie,
+                    includeVideo = includeVideo,
                 )
                 when (outcome) {
                     is PlayerOutcome.Success -> {
                         val result = outcome.result
-                        if (result != null && result.candidates.isNotEmpty()) {
-                            val verified = verifyCandidatesWithProbe(cleanId, playerClient, result)
+                        val hasUsableStreams = if (includeVideo) {
+                            result != null && result.videoCandidates.isNotEmpty()
+                        } else {
+                            result != null && result.candidates.isNotEmpty()
+                        }
+                        if (hasUsableStreams && result != null) {
+                            val verified = if (includeVideo) {
+                                verifyVideoCandidatesWithProbe(cleanId, playerClient, result)
+                            } else {
+                                verifyCandidatesWithProbe(cleanId, playerClient, result)
+                            }
                             if (verified != null) {
                                 activeSession?.onCookieAccepted?.invoke(activeSession.cookie)
                                 markClientHealthy(playerClient.key, scopeKey)
@@ -1044,6 +1077,92 @@ object YouTubeInnertubeResolver {
         return result.copy(candidates = orderedRemaining)
     }
 
+    private fun verifyVideoCandidatesWithProbe(
+        videoId: String,
+        playerClient: PlayerClient,
+        result: ExtractionResult,
+    ): ExtractionResult? = verifyVideoCandidatesWithProbe(videoId, playerClient.clientName, result)
+
+    internal fun verifyVideoCandidatesWithProbe(
+        videoId: String,
+        clientName: String,
+        result: ExtractionResult,
+        probeFn: (url: String, headers: Map<String, String>, isHls: Boolean, allowVideoMime: Boolean) -> StreamHealthProber.Verdict =
+            StreamHealthProber::probe,
+    ): ExtractionResult? {
+        val adaptive = result.videoCandidates.filter { it.isVideoOnly && !it.isHls }
+        val muxed = result.videoCandidates.filter { !it.isVideoOnly && !it.isHls }
+        val hls = result.videoCandidates.filter { it.isHls }
+
+        val muxedUrls = muxed.mapTo(HashSet()) { it.url }
+        val progressiveAudio = result.candidates.filter { !it.isHls && it.url !in muxedUrls }
+
+        if (!StreamHealthProber.enabled) {
+            val usableVideos = if (progressiveAudio.isNotEmpty()) {
+                result.videoCandidates
+            } else {
+                muxed + hls
+            }
+            return if (usableVideos.isEmpty()) null else result.copy(videoCandidates = usableVideos)
+        }
+
+        // Only probe adaptive video-only streams if a matching progressive audio stream is also healthy.
+        val healthyAudio = if (adaptive.isNotEmpty()) {
+            progressiveAudio.firstOrNull { audio ->
+                probeFn(audio.url, audio.headers, false, false) == StreamHealthProber.Verdict.OK
+            }
+        } else null
+
+        val probeOrder = buildList {
+            if (healthyAudio != null) adaptive.firstOrNull()?.let(::add)
+            muxed.firstOrNull()?.let(::add)
+            hls.firstOrNull()?.let(::add)
+        }
+
+        var workingPrimary: ExtractedVideoCandidate? = null
+        val rejectedUrls = HashSet<String>()
+        for (candidate in probeOrder) {
+            when (probeFn(candidate.url, candidate.headers, candidate.isHls, true)) {
+                StreamHealthProber.Verdict.OK -> {
+                    workingPrimary = candidate
+                    break
+                }
+                StreamHealthProber.Verdict.REFUSED,
+                StreamHealthProber.Verdict.UNREACHABLE -> rejectedUrls += candidate.url
+            }
+        }
+        if (workingPrimary == null) {
+            ObsidianLog.w(TAG, "$clientName video candidates failed pre-flight probe for $videoId; trying next client")
+            return null
+        }
+
+        val dropAdaptive = !workingPrimary.isVideoOnly &&
+            (healthyAudio == null || adaptive.any { it.url in rejectedUrls })
+        val dropUnprobedProgressive = workingPrimary.isHls &&
+            (adaptive.any { it.url in rejectedUrls } || muxed.any { it.url in rejectedUrls })
+        val remainingVideos = buildList {
+            add(workingPrimary)
+            result.videoCandidates.forEach { cand ->
+                if (cand !== workingPrimary &&
+                    cand.url !in rejectedUrls &&
+                    (!dropAdaptive || !cand.isVideoOnly) &&
+                    (!dropUnprobedProgressive || cand.isHls)
+                ) {
+                    add(cand)
+                }
+            }
+        }
+        val remainingAudio = when {
+            dropUnprobedProgressive -> result.candidates.filter { it.isHls }
+            healthyAudio != null -> buildList {
+                add(healthyAudio)
+                result.candidates.forEach { if (it !== healthyAudio) add(it) }
+            }
+            else -> result.candidates
+        }
+        return result.copy(candidates = remainingAudio, videoCandidates = remainingVideos)
+    }
+
     internal fun buildAndroidVrPayload(videoId: String, country: String): String =
         buildPayloadFor(ANDROID_VR_CLIENT, videoId, null, country)
 
@@ -1115,6 +1234,7 @@ object YouTubeInnertubeResolver {
         preferMusicContainer: Boolean = false,
         videoId: String? = null,
         contentPoToken: String? = null,
+        includeVideo: Boolean = false,
     ): ExtractionResult? {
         val root = runCatching { JSONObject(jsonBody) }.getOrNull() ?: return null
         val status = root.optJSONObject("playabilityStatus")?.optString("status").orEmpty()
@@ -1129,41 +1249,67 @@ object YouTubeInnertubeResolver {
 
         val streamingData = root.optJSONObject("streamingData") ?: return null
         val audioCandidates = mutableListOf<ExtractedCandidate>()
+        val videoAdaptiveCandidates = mutableListOf<ExtractedVideoCandidate>()
         val adaptive = streamingData.optJSONArray("adaptiveFormats")
         if (adaptive != null) {
             for (i in 0 until adaptive.length()) {
                 val item = adaptive.optJSONObject(i) ?: continue
                 val mime = item.optString("mimeType").orEmpty()
-                if (!mime.startsWith("audio/", ignoreCase = true)) continue
+                val isAudioMime = mime.startsWith("audio/", ignoreCase = true)
+                val isVideoMime = includeVideo && mime.startsWith("video/", ignoreCase = true)
+                if (!isAudioMime && !isVideoMime) continue
                 val clen = item.optString("contentLength").toLongOrNull()
                 if (isStubContentLength(durationSec, clen)) continue
                 val url = resolveItemUrl(item, videoId, contentPoToken) ?: continue
 
-                val codec = when {
-                    mime.contains("flac", ignoreCase = true) -> "flac"
-                    mime.contains("opus", ignoreCase = true) || mime.contains("webm", ignoreCase = true) -> "opus"
-                    else -> "m4a"
-                }
                 val bitrateBps = item.optInt("averageBitrate", 0).takeIf { it > 0 }
                     ?: item.optInt("bitrate", 0).takeIf { it > 0 }
-                    ?: 128_000
-                val kbps = if (bitrateBps > 1000) bitrateBps / 1000 else bitrateBps
-                val sampleRateHz = item.optString("audioSampleRate").toIntOrNull()?.takeIf { it > 0 }
-                val channels = item.optInt("audioChannels", 0).takeIf { it > 0 }
+                    ?: if (isVideoMime) 1_000_000 else 128_000
 
-                audioCandidates += ExtractedCandidate(
-                    url = url,
-                    format = StreamFormat(
-                        codec = codec,
-                        kbps = kbps,
-                        sampleRateHz = sampleRateHz,
-                        channels = channels,
-                        isLossless = codec == "flac"
-                    ),
-                    headers = streamHeaders,
-                    isHls = false,
-                    bitrateBps = bitrateBps
-                )
+                if (isAudioMime) {
+                    val codec = when {
+                        mime.contains("flac", ignoreCase = true) -> "flac"
+                        mime.contains("opus", ignoreCase = true) || mime.contains("webm", ignoreCase = true) -> "opus"
+                        else -> "m4a"
+                    }
+                    val kbps = if (bitrateBps > 1000) bitrateBps / 1000 else bitrateBps
+                    val sampleRateHz = item.optString("audioSampleRate").toIntOrNull()?.takeIf { it > 0 }
+                    val channels = item.optInt("audioChannels", 0).takeIf { it > 0 }
+
+                    audioCandidates += ExtractedCandidate(
+                        url = url,
+                        format = StreamFormat(
+                            codec = codec,
+                            kbps = kbps,
+                            sampleRateHz = sampleRateHz,
+                            channels = channels,
+                            isLossless = codec == "flac"
+                        ),
+                        headers = streamHeaders,
+                        isHls = false,
+                        bitrateBps = bitrateBps
+                    )
+                } else if (isVideoMime) {
+                    val width = item.optInt("width", 0)
+                    val height = item.optInt("height", 0)
+                    val fps = item.optInt("fps", 30).takeIf { it > 0 } ?: 30
+                    val qualityLabel = item.optString("qualityLabel").ifBlank {
+                        if (height > 0) "${height}p" else ""
+                    }
+                    videoAdaptiveCandidates += ExtractedVideoCandidate(
+                        url = url,
+                        width = width,
+                        height = height,
+                        fps = fps,
+                        codec = extractVideoCodec(mime),
+                        mimeType = mime.substringBefore(';').trim().ifBlank { "video/mp4" },
+                        bitrateBps = bitrateBps,
+                        qualityLabel = qualityLabel,
+                        isVideoOnly = true,
+                        isHls = false,
+                        headers = streamHeaders,
+                    )
+                }
             }
         }
 
@@ -1176,8 +1322,9 @@ object YouTubeInnertubeResolver {
         )
 
         val muxedFallbacks = mutableListOf<ExtractedCandidate>()
+        val videoMuxedCandidates = mutableListOf<ExtractedVideoCandidate>()
         val formats = streamingData.optJSONArray("formats")
-        if (formats != null && sortedAudio.isEmpty()) {
+        if (formats != null && (sortedAudio.isEmpty() || includeVideo)) {
             for (i in 0 until formats.length()) {
                 val item = formats.optJSONObject(i) ?: continue
                 val mime = item.optString("mimeType").orEmpty()
@@ -1191,13 +1338,36 @@ object YouTubeInnertubeResolver {
                 val url = resolveItemUrl(item, videoId, contentPoToken) ?: continue
                 val codec = if (mime.contains("webm", ignoreCase = true)) "opus" else "m4a"
                 val bitrateBps = item.optInt("bitrate", 128_000)
-                muxedFallbacks += ExtractedCandidate(
-                    url = url,
-                    format = StreamFormat(codec = codec, kbps = 128, isLossless = false),
-                    headers = streamHeaders,
-                    isHls = false,
-                    bitrateBps = bitrateBps
-                )
+                if (sortedAudio.isEmpty()) {
+                    muxedFallbacks += ExtractedCandidate(
+                        url = url,
+                        format = StreamFormat(codec = codec, kbps = 128, isLossless = false),
+                        headers = streamHeaders,
+                        isHls = false,
+                        bitrateBps = bitrateBps
+                    )
+                }
+                if (includeVideo && mime.startsWith("video/", ignoreCase = true)) {
+                    val width = item.optInt("width", 0)
+                    val height = item.optInt("height", 0)
+                    val fps = item.optInt("fps", 30).takeIf { it > 0 } ?: 30
+                    val qualityLabel = item.optString("qualityLabel").ifBlank {
+                        if (height > 0) "${height}p" else ""
+                    }
+                    videoMuxedCandidates += ExtractedVideoCandidate(
+                        url = url,
+                        width = width,
+                        height = height,
+                        fps = fps,
+                        codec = extractVideoCodec(mime),
+                        mimeType = mime.substringBefore(';').trim().ifBlank { "video/mp4" },
+                        bitrateBps = bitrateBps,
+                        qualityLabel = qualityLabel,
+                        isVideoOnly = false,
+                        isHls = false,
+                        headers = streamHeaders,
+                    )
+                }
             }
         }
 
@@ -1218,13 +1388,68 @@ object YouTubeInnertubeResolver {
             )
         }
 
-        if (deduped.isEmpty()) return null
+        val dedupedVideo = LinkedHashMap<String, ExtractedVideoCandidate>()
+        if (includeVideo) {
+            val codecRank = { c: String ->
+                when {
+                    c.startsWith("avc", ignoreCase = true) || c.contains("h264", ignoreCase = true) -> 3
+                    c.startsWith("vp9", ignoreCase = true) || c.startsWith("vp09", ignoreCase = true) -> 2
+                    c.startsWith("av01", ignoreCase = true) -> 1
+                    else -> 0
+                }
+            }
+            videoAdaptiveCandidates
+                .sortedWith(
+                    compareByDescending<ExtractedVideoCandidate> { it.height }
+                        .thenByDescending { codecRank(it.codec) }
+                        .thenByDescending { it.fps }
+                        .thenByDescending { it.bitrateBps }
+                )
+                .forEach { dedupedVideo.putIfAbsent(it.url, it) }
+            videoMuxedCandidates
+                .sortedWith(
+                    compareByDescending<ExtractedVideoCandidate> { it.height }
+                        .thenByDescending { it.bitrateBps }
+                )
+                .forEach { dedupedVideo.putIfAbsent(it.url, it) }
+            if (hlsUrl != null) {
+                dedupedVideo.putIfAbsent(
+                    hlsUrl,
+                    ExtractedVideoCandidate(
+                        url = hlsUrl,
+                        width = 0,
+                        height = 0,
+                        fps = 30,
+                        codec = "hls",
+                        mimeType = "application/x-mpegURL",
+                        bitrateBps = 0,
+                        qualityLabel = "Auto",
+                        isVideoOnly = false,
+                        isHls = true,
+                        headers = streamHeaders,
+                    )
+                )
+            }
+        }
+
+        if (deduped.isEmpty() && dedupedVideo.isEmpty()) return null
         return ExtractionResult(
             title = title,
             artist = artist,
             durationSec = durationSec,
-            candidates = deduped.values.toList()
+            candidates = deduped.values.toList(),
+            videoCandidates = dedupedVideo.values.toList(),
         )
+    }
+
+    private fun extractVideoCodec(mime: String): String {
+        val codecsMatch = MIME_CODECS_REGEX.find(mime)?.groupValues?.getOrNull(1)
+        val primary = codecsMatch?.substringBefore(',')?.trim().orEmpty()
+        return when {
+            primary.isNotBlank() -> primary.substringBefore('.').lowercase(Locale.ROOT)
+            mime.contains("webm", ignoreCase = true) -> "vp9"
+            else -> "avc1"
+        }
     }
 
     private fun resolveItemUrl(

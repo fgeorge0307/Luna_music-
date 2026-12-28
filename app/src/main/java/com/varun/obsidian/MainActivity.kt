@@ -64,7 +64,7 @@ import com.varun.obsidian.core.components.SketchTransitionSession
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LibraryBooks
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.OndemandVideo
 import androidx.compose.material.icons.rounded.Radio
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.MaterialTheme
@@ -313,12 +313,14 @@ fun ObsidianApp(
             BottomNavItem("Search", Icons.Rounded.Search, "search"),
             BottomNavItem("Radio", Icons.Rounded.Radio, "radio"),
             BottomNavItem("Library", Icons.Rounded.LibraryBooks, "library"),
-            BottomNavItem("Profile", Icons.Rounded.Person, "profile")
+            BottomNavItem("Video", Icons.Rounded.OndemandVideo, "video")
         )
     }
     val bottomNavRoutes = remember(bottomNavItems) { bottomNavItems.map { it.route }.toSet() }
 
     val isSelectionModeActive by appViewModel.isSelectionModeActive.collectAsStateWithLifecycle()
+    val isVideoFullscreen by appViewModel.isVideoFullscreen.collectAsStateWithLifecycle()
+    val pendingVideoRequest by appViewModel.pendingVideoRequest.collectAsStateWithLifecycle()
     val isSecondaryScreen = currentRoute?.startsWith("category/") == true ||
                             currentRoute == "liked_songs" ||
                             currentRoute == "history" ||
@@ -347,13 +349,13 @@ fun ObsidianApp(
         }
     }
 
-    LaunchedEffect(isPlayerOpen, isSecondaryScreen, currentRoute) {
+    LaunchedEffect(isPlayerOpen, isSecondaryScreen, currentRoute, isVideoFullscreen) {
         if (!isPlayerOpen) {
             com.varun.obsidian.core.utils.StatusBarVisibilityCoordinator.apply(
                 window = immersiveWindow,
                 controller = immersiveController,
-                hide = isSecondaryScreen && currentRoute != "history",
-                force = false,
+                hide = (isSecondaryScreen && currentRoute != "history") || isVideoFullscreen,
+                force = isVideoFullscreen,
             )
         }
     }
@@ -432,7 +434,7 @@ fun ObsidianApp(
     }
     var isMusicExpanded by remember(hasTrack) { mutableStateOf(false) }
     val isAbout = currentRoute == "about" || currentRoute == "sources"
-    val showBottomNav = ((currentRoute in bottomNavRoutes) || (isSecondaryScreen && hasTrack)) && !isAbout
+    val showBottomNav = ((currentRoute in bottomNavRoutes) || (isSecondaryScreen && hasTrack)) && !isAbout && !isVideoFullscreen
     val hazeState = remember { HazeState() }
     val frozenPlayerGlass = remember(currentRoute, hasTrack) { FrozenPlayerGlass() }
     val canPreparePlayerGlass by remember(hasTrack, morphController) {
@@ -555,6 +557,13 @@ fun ObsidianApp(
                 composable("radio") {
                     com.varun.obsidian.features.radio.RadioScreen()
                 }
+                composable("video") {
+                    com.varun.obsidian.features.video.VideoScreen(
+                        pendingRequest = pendingVideoRequest,
+                        onConsumePendingRequest = appViewModel::consumePendingVideoRequest,
+                        onFullscreenChanged = appViewModel::setVideoFullscreen,
+                    )
+                }
                 composable(
                     route = "category/{categoryName}?browseId={browseId}&params={params}",
                     arguments = listOf(
@@ -635,6 +644,7 @@ fun ObsidianApp(
                 composable("profile") { 
                     ProfileScreen(
                         hazeState = hazeState,
+                        onNavigateBack = { navController.popBackStack() },
                         onNavigateToAbout = { navController.safeNavigate("about") },
                         onNavigateToSources = { navController.safeNavigate("sources") },
                         onNavigateToCheckUpdate = { navController.safeNavigate("check_update") },
@@ -838,7 +848,28 @@ fun ObsidianApp(
                             }
                         },
                         onMoveQueueItem = { from, to -> playbackController.moveQueueItem(from, to) },
-                        onRemoveQueueItem = { index -> playbackController.removeQueueItem(index) }
+                        onRemoveQueueItem = { index -> playbackController.removeQueueItem(index) },
+                        onWatchVideo = { videoId, title, artist, artworkUri ->
+                            val posMs = playbackController.currentPosition.value
+                            morphController.snapCollapsed(coroutineScope)
+                            appViewModel.requestVideoPlayback(
+                                videoId = videoId,
+                                title = title,
+                                artist = artist,
+                                thumbnailUrl = artworkUri.orEmpty(),
+                                startPositionMs = posMs,
+                            )
+                            appViewModel.setRoute("video")
+                            if (currentRoute != "video") {
+                                navController.navigate("video") {
+                                    popUpTo("home") {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        }
                     )
                 }
             }

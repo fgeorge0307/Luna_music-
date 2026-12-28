@@ -119,6 +119,7 @@ fun UnifiedPlayerOverlay(
     onAlbumClick: (String) -> Unit,
     onMoveQueueItem: ((Int, Int) -> Unit)? = null,
     onRemoveQueueItem: ((Int) -> Unit)? = null,
+    onWatchVideo: ((videoId: String, title: String, artist: String, artworkUri: String?) -> Unit)? = null,
     sharedSketchSession: SketchTransitionSession? = null,
     modifier: Modifier = Modifier
 ) {
@@ -357,6 +358,7 @@ fun UnifiedPlayerOverlay(
                     onAlbumClick = currentOnAlbumClick,
                     onMoveQueueItem = onMoveQueueItem,
                     onRemoveQueueItem = onRemoveQueueItem,
+                    onWatchVideo = onWatchVideo,
                     morphController = morphController,
                     expansionProgressProvider = { morphController.currentProgress },
                     isPlayerActive = hasTrack,

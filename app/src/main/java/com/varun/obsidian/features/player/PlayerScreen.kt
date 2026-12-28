@@ -4,6 +4,7 @@ package com.varun.obsidian.features.player
 
 import com.varun.obsidian.core.ui.backdropSource
 import com.varun.obsidian.core.ui.detailBackdropPreview
+import androidx.compose.material.icons.rounded.OndemandVideo
 import androidx.compose.material3.ripple
 import com.varun.obsidian.features.player.lyrics.dynamic.DynamicLyricsView as ModernDynamicLyricsView
 import com.varun.obsidian.features.player.lyrics.kinetic.KineticLyricsView
@@ -1061,6 +1062,8 @@ fun PlayerScreen(
 
     onRemoveQueueItem: ((Int) -> Unit)? = null,
 
+    onWatchVideo: ((videoId: String, title: String, artist: String, artworkUri: String?) -> Unit)? = null,
+
     onDragDown: ((Float) -> Unit)? = null,
 
     onReleaseDragDown: ((Float) -> Unit)? = null,
@@ -1173,11 +1176,162 @@ fun PlayerScreen(
         prioritizeSpotifyCanvas = prioritizeSpotifyCanvas,
     )
 
+    val watchableInlineVideoId = playbackState.currentMediaItem?.mediaId?.takeIf {
+        com.varun.obsidian.core.data.repository.AudioStreamRepository.isValidYouTubeVideoId(it)
+    }
+    val inlineVideoSession = remember { InlineVideoSessionState() }
+    inlineVideoSession.currentVideoId = watchableInlineVideoId
+    inlineVideoSession.currentTitle = playbackState.nowPlaying.title.orEmpty()
+    inlineVideoSession.currentThumbnailUrl = playbackState.nowPlaying.artworkUri
+
+    val inlineVideoController = remember(context) { InlineVideoPlaybackController(context) }
+
+    val exitInlineVideoToSong: (resumeAudio: Boolean) -> Unit = { resumeAudio ->
+        if (inlineVideoSession.mode == PlayerMediaMode.VIDEO) {
+            val handoff = InlineVideoPolicy.computeAudioHandoff(
+                resumeAudioRequested = resumeAudio,
+                videoWantsPlayback = inlineVideoController.wantsPlayback,
+                isResolvingVideo = inlineVideoSession.isResolving,
+                isSameYouTubeTrack = inlineVideoSession.currentVideoId != null,
+                hasResolvedTrack = inlineVideoSession.track != null,
+                videoPositionMs = inlineVideoController.currentPositionMs(),
+                pendingStartMs = inlineVideoSession.pendingStartMs,
+            )
+            inlineVideoSession.resetToSong()
+            inlineVideoController.release()
+            actionViewModel.resumeAudioFromInlineVideo(
+                positionMs = handoff.seekPositionMs,
+                shouldResume = handoff.shouldResume,
+            )
+        }
+    }
+
+    val latestOnNextForVideo by rememberUpdatedState(onNext)
+    val latestRepeatModeForVideo by rememberUpdatedState(playbackState.repeatMode)
+    val latestExitInlineVideo by rememberUpdatedState(exitInlineVideoToSong)
+
+    androidx.compose.runtime.DisposableEffect(inlineVideoController) {
+        inlineVideoController.onTrackEnded = {
+            if (inlineVideoSession.mode == PlayerMediaMode.VIDEO) {
+                if (InlineVideoPolicy.shouldLoopOnEnded(latestRepeatModeForVideo)) {
+                    inlineVideoController.playFromStart()
+                } else {
+                    inlineVideoController.stopAndReset(0L)
+                    latestOnNextForVideo()
+                }
+            }
+        }
+        inlineVideoController.onPlaybackError = { msg ->
+            if (inlineVideoSession.mode == PlayerMediaMode.VIDEO) {
+                val activeId = inlineVideoSession.loadedVideoId
+                if (!inlineVideoSession.autoRetried && !activeId.isNullOrBlank()) {
+                    inlineVideoSession.autoRetried = true
+                    inlineVideoSession.pendingStartMs = inlineVideoController.currentPositionMs()
+                    inlineVideoSession.pendingAutoPlay = inlineVideoController.wantsPlayback || true
+                    actionViewModel.invalidateInlineVideo(activeId)
+                    inlineVideoSession.retryNonce++
+                } else {
+                    inlineVideoSession.isResolving = false
+                    inlineVideoSession.errorMessage = msg ?: "Video playback failed. Tap Retry or switch to Song."
+                }
+            }
+        }
+        onDispose {
+            inlineVideoController.onTrackEnded = null
+            inlineVideoController.onPlaybackError = null
+            inlineVideoController.release()
+        }
+    }
+
+    // Hand playback back to audio on ON_STOP (backgrounding) so transient dialogs never interrupt video.
+    val inlineVideoLifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(inlineVideoLifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP &&
+                inlineVideoSession.mode == PlayerMediaMode.VIDEO
+            ) {
+                latestExitInlineVideo(true)
+            }
+        }
+        inlineVideoLifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            inlineVideoLifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    // Exit inline video back to audio cleanly if player closes, lyrics open, or track is non-YouTube.
+    LaunchedEffect(mainContentState.isLyricsOpen, isPlayerActive, watchableInlineVideoId) {
+        if (inlineVideoSession.mode == PlayerMediaMode.VIDEO &&
+            (mainContentState.isLyricsOpen || !isPlayerActive || watchableInlineVideoId == null)
+        ) {
+            exitInlineVideoToSong(true)
+        }
+    }
+
+    // Suppress accidental audio playback underneath video (e.g., Next/Queue skip starting audio crossfade).
+    LaunchedEffect(inlineVideoSession.mode, playbackState.isPlaying) {
+        if (inlineVideoSession.mode == PlayerMediaMode.VIDEO && playbackState.isPlaying) {
+            actionViewModel.pauseAudioForInlineVideo()
+        }
+    }
+
+    // Resolve and prepare video stream whenever Video mode is active or track changes.
+    LaunchedEffect(inlineVideoSession.mode, watchableInlineVideoId, inlineVideoSession.retryNonce) {
+        if (inlineVideoSession.mode != PlayerMediaMode.VIDEO) return@LaunchedEffect
+        val videoId = watchableInlineVideoId ?: return@LaunchedEffect
+        val isTrackSwitch = inlineVideoSession.loadedVideoId != null && inlineVideoSession.loadedVideoId != videoId
+        if (isTrackSwitch) {
+            inlineVideoSession.pendingStartMs = 0L
+            inlineVideoSession.pendingAutoPlay = true
+            inlineVideoSession.autoRetried = false
+        }
+        val forceRefresh = inlineVideoSession.retryNonce > 0 && inlineVideoSession.loadedVideoId == videoId
+        inlineVideoSession.loadedVideoId = videoId
+        actionViewModel.pauseAudioForInlineVideo()
+        inlineVideoController.stopAndReset(inlineVideoSession.pendingStartMs)
+        inlineVideoSession.isResolving = true
+        inlineVideoSession.errorMessage = null
+        inlineVideoSession.track = null
+
+        val bundle = actionViewModel.resolveInlineVideo(videoId, forceRefresh = forceRefresh)
+        if (inlineVideoSession.mode != PlayerMediaMode.VIDEO || watchableInlineVideoId != videoId) return@LaunchedEffect
+
+        if (bundle == null || bundle.tracks.isEmpty()) {
+            inlineVideoSession.isResolving = false
+            inlineVideoSession.errorMessage = bundle?.blockedReason
+                ?: "Could not load video stream. Tap Retry or switch back to Song."
+            return@LaunchedEffect
+        }
+
+        val clampedStart = com.varun.obsidian.features.video.VideoViewModel.clampStartPosition(
+            inlineVideoSession.pendingStartMs,
+            bundle.durationSec,
+        )
+        val chosen = com.varun.obsidian.core.video.VideoStreamResolver.selectTrack(bundle, inlineVideoSession.quality)
+        inlineVideoSession.bundle = bundle
+        inlineVideoSession.availableQualities = com.varun.obsidian.core.video.VideoStreamResolver.availableQualities(bundle)
+        inlineVideoSession.track = chosen
+        inlineVideoSession.isResolving = false
+        if (chosen != null) {
+            inlineVideoController.prepare(chosen, clampedStart, autoPlay = inlineVideoSession.pendingAutoPlay)
+        } else {
+            inlineVideoSession.errorMessage = "No playable video format available."
+        }
+    }
+
+    // Poll inline video position while Video mode is active so PlayerScreen's progress bar stays synced.
+    LaunchedEffect(inlineVideoSession.mode, inlineVideoSession.track) {
+        while (inlineVideoSession.mode == PlayerMediaMode.VIDEO && inlineVideoSession.track != null) {
+            inlineVideoController.pollPosition()
+            kotlinx.coroutines.delay(250L)
+        }
+    }
+
     val isCurrentVideo = playbackState.currentMediaItem?.isVideo == true
 
     val isSpotifyCanvas = allowSpotifyCanvas && !isCurrentVideo && !currentCanvasUrl.isNullOrEmpty() && isSpotifyCanvasUrl(currentCanvasUrl)
 
-    val isCanvasActive = isSpotifyCanvas
+    val isCanvasActive = isSpotifyCanvas && inlineVideoSession.mode != PlayerMediaMode.VIDEO
 
     val isPlayerOpenSettled = if (animatedVisibilityScope != null) {
         animatedVisibilityScope.transition.currentState == androidx.compose.animation.EnterExitState.Visible &&
@@ -1492,6 +1646,7 @@ fun PlayerScreen(
         val shouldAutoHide = when {
             !visibleNow -> false
             !settledNow -> false
+            inlineVideoSession.mode == PlayerMediaMode.VIDEO -> false
             mainContentState.isLyricsOpen -> false
 
             isAnyOverlayOpen -> false
@@ -2818,6 +2973,7 @@ fun PlayerScreen(
                         onDragStart = {
                             val currentP = expansionProgressProvider()
                             val blocked = mainContentState.isLyricsOpen ||
+                                inlineVideoSession.isFullscreen ||
                                 mainContentState.showQueueSheet ||
                                 mainContentState.showMenuSheet ||
                                 mainContentState.showPlaylistSheet ||
@@ -2884,7 +3040,7 @@ fun PlayerScreen(
         val isLiveMeshActive = isLiveBackgroundEnabled
 
         val allowMotionArt = allowAnimatedArtwork(showCanvas, isLyricsVisible, showCanvasInLyrics)
-        val showFullScreenCanvas = allowMotionArt && prioritizeSpotifyCanvas && !isCurrentVideo && (isCanvasActive || (retainedCanvasUrl != null && canvasFadeAlpha > 0.05f) ||
+        val showFullScreenCanvas = inlineVideoSession.mode != PlayerMediaMode.VIDEO && allowMotionArt && prioritizeSpotifyCanvas && !isCurrentVideo && (isCanvasActive || (retainedCanvasUrl != null && canvasFadeAlpha > 0.05f) ||
             (mainContentState.xfadeState.isTransitioning && (isSpotifyCanvasUrl(mainContentState.xfadeState.outgoingCanvasUrlSnapshot) || isSpotifyCanvasUrl(mainContentState.xfadeState.incomingCanvasUrlSnapshot))))
 
         val landscapeImmersiveBlurTarget = if (isLandscape && isExpandedShow && !showFullScreenCanvas && !mainContentState.isLyricsOpen) 1f else 0f
@@ -3468,10 +3624,64 @@ fun PlayerScreen(
 
         
 
+        // Exit inline video cleanly whenever the player collapses or snaps collapsed (e.g., Artist/Album/Watch Video).
+        val morphVisibleForVideo = isMorphVisibleState.value
+        LaunchedEffect(isCollapsingToDock, morphVisibleForVideo) {
+            if ((isCollapsingToDock || !morphVisibleForVideo) && inlineVideoSession.mode == PlayerMediaMode.VIDEO) {
+                exitInlineVideoToSong(true)
+            }
+        }
+
+        val showInlineVideo = inlineVideoSession.mode == PlayerMediaMode.VIDEO &&
+            !effectiveLyricsOpen &&
+            !isCollapsingToDock &&
+            isPlayerOpenSettled
+
+        val inlineVideoSurface = remember(inlineVideoController, inlineVideoSession) {
+            androidx.compose.runtime.movableContentOf<Modifier> { surfaceMod ->
+                InlinePlayerVideoSurface(
+                    controller = inlineVideoController,
+                    session = inlineVideoSession,
+                    onSelectQuality = { option ->
+                        val bundle = inlineVideoSession.bundle ?: return@InlinePlayerVideoSurface
+                        val nextTrack = com.varun.obsidian.core.video.VideoStreamResolver.selectTrack(bundle, option)
+                            ?: return@InlinePlayerVideoSurface
+                        if (nextTrack == inlineVideoSession.track) {
+                            inlineVideoSession.quality = option
+                            return@InlinePlayerVideoSurface
+                        }
+                        val resumePos = inlineVideoController.currentPositionMs()
+                        val shouldPlay = inlineVideoController.wantsPlayback
+                        inlineVideoSession.quality = option
+                        inlineVideoSession.track = nextTrack
+                        inlineVideoSession.errorMessage = null
+                        inlineVideoController.prepare(nextTrack, resumePos, autoPlay = shouldPlay)
+                    },
+                    onToggleFullscreen = {
+                        inlineVideoSession.isFullscreen = !inlineVideoSession.isFullscreen
+                    },
+                    onRetry = {
+                        val activeId = inlineVideoSession.currentVideoId ?: return@InlinePlayerVideoSurface
+                        inlineVideoSession.autoRetried = false
+                        if (inlineVideoSession.track != null) {
+                            inlineVideoSession.pendingStartMs = inlineVideoController.currentPositionMs()
+                        }
+                        inlineVideoSession.pendingAutoPlay = true
+                        actionViewModel.invalidateInlineVideo(activeId)
+                        inlineVideoSession.retryNonce++
+                    },
+                    onSwitchToSong = {
+                        latestExitInlineVideo(true)
+                    },
+                    modifier = surfaceMod,
+                )
+            }
+        }
+
         // Artwork Box Container: Handles animated dimensions, expanding in immersive mode and shrinking for lyrics
         NonInlineBlock {
             val visibleNow = isMorphVisibleState.value
-            val allowPlayerLoop = visibleNow && allowMotionArt && !isCurrentVideo
+            val allowPlayerLoop = visibleNow && allowMotionArt && !isCurrentVideo && !showInlineVideo
             PlayerArtworkCard(
                 st = mainContentState,
                 hazeState = localHazeState,
@@ -3525,6 +3735,9 @@ fun PlayerScreen(
                 ),
                 onToggleCanvasImmersive = onToggleCanvasImmersive,
                 onToggleArtworkImmersive = onToggleArtworkImmersive,
+                videoOverlay = if (showInlineVideo && !inlineVideoSession.isFullscreen) {
+                    { inlineVideoSurface(Modifier.fillMaxSize()) }
+                } else null,
             )
         }
 
@@ -4010,24 +4223,15 @@ fun PlayerScreen(
 
                 )
 
-                if (nowPlayingAlpha > 0.01f) {
-
+                if (nowPlayingAlpha > 0.01f && watchableInlineVideoId == null) {
                     Text(
-
                         text = "Now Playing",
-
                         style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.5.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-
                         color = Color.White,
-
                         modifier = Modifier
-
                             .align(Alignment.Center)
-
                             .graphicsLayer { alpha = nowPlayingAlpha }
-
                     )
-
                 }
 
 
@@ -4092,7 +4296,53 @@ fun PlayerScreen(
 
             }
 
-            
+            // Always-reachable YouTube Music-style Song / Video toggle pill (visible in Normal & Immersive modes)
+            if (watchableInlineVideoId != null) {
+                val modeToggleAlpha by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (!mainContentState.isLyricsOpen) 1f else 0f,
+                    animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
+                    label = "song_video_toggle_alpha",
+                )
+                if (modeToggleAlpha > 0.01f) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .landscapeSafeHorizontalPadding()
+                            .height(if (isLandscape) 56.dp else 72.dp)
+                            .align(Alignment.TopCenter)
+                            .zIndex(21f)
+                            .graphicsLayer {
+                                val topReveal = if (useUnifiedMorphSlots) FluidMorphCurve.transform(phaseProgress(expansionProgressProvider(), 0.30f, 0.86f)) else 1f
+                                alpha = modeToggleAlpha * topReveal
+                                translationY = if (useUnifiedMorphSlots) 18.dp.toPx() * (1f - topReveal) else 0f
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        SongVideoTogglePill(
+                            mode = inlineVideoSession.mode,
+                            isLoadingVideo = inlineVideoSession.isResolving,
+                            isInteractiveProvider = {
+                                (!useUnifiedMorphSlots || isMorphSettledState.value) && !mainContentState.isLyricsOpen
+                            },
+                            onSelectMode = { targetMode ->
+                                mainContentState.interactionCounter++
+                                if (targetMode == inlineVideoSession.mode) return@SongVideoTogglePill
+                                if (targetMode == PlayerMediaMode.VIDEO) {
+                                    mainContentState.isArtworkExpanded = false
+                                    mainContentState.isControlsHidden = false
+                                    inlineVideoSession.pendingStartMs = currentPositionFlow.value.coerceAtLeast(0L)
+                                    inlineVideoSession.pendingAutoPlay = playbackState.isPlaying || playbackState.isBuffering
+                                    inlineVideoSession.autoRetried = false
+                                    inlineVideoSession.loadedVideoId = null
+                                    inlineVideoSession.mode = PlayerMediaMode.VIDEO
+                                } else {
+                                    exitInlineVideoToSong(true)
+                                }
+                            },
+                        )
+                    }
+                }
+            }
 
             var pendingShatterSkipJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
             val dispatchSkipWithShatterNormalMode: (() -> Unit) -> Unit = { skipAction ->
@@ -4117,15 +4367,61 @@ fun PlayerScreen(
                 }
             }
 
+            val isInlineVideoMode = inlineVideoSession.mode == PlayerMediaMode.VIDEO
+            val effectiveMainPlaybackState = if (isInlineVideoMode) {
+                playbackState.copy(
+                    isPlaying = inlineVideoController.isPlaying,
+                    isBuffering = inlineVideoSession.isResolving || inlineVideoController.isBuffering,
+                    duration = inlineVideoController.durationMs.takeIf { it > 0L } ?: playbackState.duration,
+                )
+            } else {
+                playbackState
+            }
+            val effectiveMainPositionFlow = if (isInlineVideoMode) {
+                inlineVideoController.positionFlow
+            } else {
+                currentPositionFlow
+            }
+            val effectiveMainOnPlayPause: () -> Unit = if (isInlineVideoMode) {
+                { inlineVideoController.togglePlayPause() }
+            } else {
+                onPlayPause
+            }
+            val effectiveMainOnSeek: (Long) -> Unit = if (isInlineVideoMode) {
+                { pos -> inlineVideoController.seekTo(pos) }
+            } else {
+                onSeek
+            }
+            val effectiveMainOnNext: () -> Unit = if (isInlineVideoMode) {
+                {
+                    inlineVideoController.stopAndReset(0L)
+                    dispatchSkipWithShatterNormalMode(onNext)
+                }
+            } else {
+                { dispatchSkipWithShatterNormalMode(onNext) }
+            }
+            val effectiveMainOnPrevious: () -> Unit = if (isInlineVideoMode) {
+                {
+                    if (InlineVideoPolicy.shouldRestartOnPrevious(inlineVideoController.currentPositionMs())) {
+                        inlineVideoController.seekTo(0L)
+                    } else {
+                        inlineVideoController.stopAndReset(0L)
+                        dispatchSkipWithShatterNormalMode(onPrevious)
+                    }
+                }
+            } else {
+                { dispatchSkipWithShatterNormalMode(onPrevious) }
+            }
+
             PlayerMainContent(
 
                 st = mainContentState,
 
                 hazeState = localHazeState,
 
-                playbackState = playbackState,
+                playbackState = effectiveMainPlaybackState,
 
-                currentPositionFlow = currentPositionFlow,
+                currentPositionFlow = effectiveMainPositionFlow,
 
                 currentMediaItem = currentMediaItem,
 
@@ -4173,11 +4469,11 @@ fun PlayerScreen(
 
                 onToggleArtworkImmersive = onToggleArtworkImmersive,
 
-                onNext = { dispatchSkipWithShatterNormalMode(onNext) },
+                onNext = effectiveMainOnNext,
 
-                onPrevious = { dispatchSkipWithShatterNormalMode(onPrevious) },
+                onPrevious = effectiveMainOnPrevious,
 
-                onPlayPause = onPlayPause,
+                onPlayPause = effectiveMainOnPlayPause,
 
                 onShuffleClick = onShuffleClick,
 
@@ -4188,7 +4484,7 @@ fun PlayerScreen(
                 lyricsAnimProgressProvider = lyricsAnimProgressProvider,
                 isLyricsVisible = isLyricsVisible,
 
-                onSeek = onSeek,
+                onSeek = effectiveMainOnSeek,
 
                 onArtistClick = onArtistClick,
 
@@ -4212,6 +4508,17 @@ fun PlayerScreen(
             )
 
         } // closes top-level Column
+
+        if (inlineVideoSession.mode == PlayerMediaMode.VIDEO && inlineVideoSession.isFullscreen) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .zIndex(28f),
+            ) {
+                inlineVideoSurface(Modifier.fillMaxSize())
+            }
+        }
 
         if (sharedControlsOverlay != null) {
             Box(
@@ -4260,6 +4567,7 @@ fun PlayerScreen(
             onStartSleepTimerEndOfTrack = onStartSleepTimerEndOfTrack,
             onCancelSleepTimer = onCancelSleepTimer,
             actionViewModel = actionViewModel,
+            onWatchVideo = onWatchVideo,
             onAlert = mainContentState::showAlert,
             liquidSourceBounds = mainContentState.menuTriggerBounds,
             onLiquidTriggerAlpha = { mainContentState.menuTriggerAlpha = it }
@@ -8429,6 +8737,8 @@ private fun PlayerMenuSheetDialog(
 
     actionViewModel: PlayerActionViewModel,
 
+    onWatchVideo: ((videoId: String, title: String, artist: String, artworkUri: String?) -> Unit)? = null,
+
     onAlert: (String) -> Unit = {},
 
     liquidSourceBounds: androidx.compose.ui.geometry.Rect? = null,
@@ -8567,6 +8877,39 @@ private fun PlayerMenuSheetDialog(
                 0 -> {
 
                     Column {
+
+                        val watchableVideoId = currentMediaItem?.mediaId?.takeIf {
+                            com.varun.obsidian.core.data.repository.AudioStreamRepository.isValidYouTubeVideoId(it)
+                        }
+                        if (onWatchVideo != null && watchableVideoId != null) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                                    .clickable(enabled = showMenuSheet) {
+                                        val title = currentMediaItem.mediaMetadata.title?.toString().orEmpty()
+                                        val artist = currentMediaItem.mediaMetadata.artist?.toString().orEmpty()
+                                        val art = currentMediaItem.mediaMetadata.artworkUri?.toString()
+                                        closeMenu()
+                                        onWatchVideo(watchableVideoId, title, artist, art)
+                                    }
+                                    .padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.OndemandVideo,
+                                    contentDescription = "Watch Video",
+                                    tint = Color.White,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Text(
+                                    text = "Watch Video",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = Color.White
+                                )
+                            }
+                        }
 
                         Row(
 
@@ -11640,6 +11983,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PlayerArtworkCard(
     morphConfig: PlayerArtworkMorphConfig,
     onToggleCanvasImmersive: () -> Unit = {},
     onToggleArtworkImmersive: () -> Unit = {},
+    videoOverlay: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
 ) {
     val surfaceModifier = Modifier
         .fillMaxSize()
@@ -11672,11 +12016,17 @@ private fun androidx.compose.foundation.layout.BoxScope.PlayerArtworkCard(
             },
         )
         .background(if (mediaConfig.artworkUri.isNullOrEmpty()) Color(0xFF1E2028) else Color.Transparent)
-        .clickable(
-            interactionSource = remember { MutableInteractionSource() },
-            indication = null,
-            enabled = !geometry.isLyricsOpen && morphConfig.kineticHeroMorphProvider == null && morphConfig.timelineBackdropMorphProvider == null,
-            onClick = { if (mediaConfig.isCanvasMode) onToggleCanvasImmersive() else onToggleArtworkImmersive() }
+        .then(
+            if (videoOverlay == null) {
+                Modifier.clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    enabled = !geometry.isLyricsOpen && morphConfig.kineticHeroMorphProvider == null && morphConfig.timelineBackdropMorphProvider == null,
+                    onClick = { if (mediaConfig.isCanvasMode) onToggleCanvasImmersive() else onToggleArtworkImmersive() }
+                )
+            } else {
+                Modifier
+            }
         )
 
     Box(
@@ -11684,6 +12034,7 @@ private fun androidx.compose.foundation.layout.BoxScope.PlayerArtworkCard(
             .align(Alignment.TopEnd)
             .zIndex(
                 when {
+                    videoOverlay != null -> 16f
                     morphConfig.timelineBackdropMorphProvider != null -> 3f
                     geometry.isLyricsOpen || morphConfig.kineticHeroMorphProvider != null -> 10f
                     else -> 0f
@@ -11706,6 +12057,16 @@ private fun androidx.compose.foundation.layout.BoxScope.PlayerArtworkCard(
                 mediaConfig = mediaConfig,
                 morphConfig = morphConfig,
             )
+        }
+        if (videoOverlay != null) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clip(RoundedCornerShape(geometry.artworkRadius.coerceAtLeast(0.dp))),
+                contentAlignment = Alignment.Center,
+            ) {
+                videoOverlay()
+            }
         }
     }
 }
